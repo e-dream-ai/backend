@@ -8,16 +8,18 @@ export class AccountDeletedError extends Error {
   }
 }
 
+export const normalizeEmail = (email: string) => email.trim().toLowerCase();
+
 export const normalizedEmailCondition = (email: string) =>
   Raw((column) => `LOWER(${column}) = :accountEmail`, {
-    accountEmail: email.trim().toLowerCase(),
+    accountEmail: normalizeEmail(email),
   });
 
 export const isAccountDeleted = async (
   email: string,
   workOSId?: string,
 ): Promise<boolean> => {
-  const normalizedEmail = email.trim().toLowerCase();
+  const normalizedEmail = normalizeEmail(email);
 
   const accounts = await userRepository
     .createQueryBuilder("account")

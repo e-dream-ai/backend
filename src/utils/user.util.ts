@@ -1,4 +1,9 @@
-import { FindOptionsRelations, FindOptionsSelect, LessThan } from "typeorm";
+import {
+  FindOptionsRelations,
+  FindOptionsSelect,
+  LessThan,
+  QueryFailedError,
+} from "typeorm";
 import {
   AWS_COGNITO_APP_CLIENT_ID,
   cognitoIdentityProviderClient,
@@ -134,6 +139,36 @@ export const getUserIdentifier = (user: User) => {
 export const isAdmin = (user?: User): boolean =>
   user?.role?.name === ROLES.ADMIN_GROUP;
 
+const syncedUserRelations: FindOptionsRelations<User> = {
+  role: true,
+  currentPlaylist: { user: true, displayedOwner: true },
+  currentDream: {
+    user: true,
+    displayedOwner: true,
+    endKeyframe: true,
+    startKeyframe: true,
+  },
+};
+
+const findSyncedUserByEmail = (email: string) =>
+  userRepository.findOne({
+    where: { email: normalizedEmailCondition(email) },
+    relations: syncedUserRelations,
+  });
+
+const isUniqueEmailViolation = (error: unknown) => {
+  if (!(error instanceof QueryFailedError)) {
+    return false;
+  }
+
+  const { code, constraint } = error.driverError as {
+    code?: string;
+    constraint?: string;
+  };
+
+  return code === "23505" && constraint === "UQ_USER_EMAIL_LOWER";
+};
+
 /**
  * This function checks if a user with the same email as the provided `workOSUser` already exists in the database.
  * @param workOSUser - WorkOS user object to be synchronized.
@@ -147,21 +182,17 @@ export const syncWorkOSUser = async (
   },
 ) => {
   await assertAccountActive(workOSUser.email, workOSUser.id);
-  let user = await userRepository.findOne({
-    where: {
-      email: normalizedEmailCondition(workOSUser.email),
-    },
-    relations: {
-      role: true,
-      currentPlaylist: { user: true, displayedOwner: true },
-      currentDream: {
-        user: true,
-        displayedOwner: true,
-        endKeyframe: true,
-        startKeyframe: true,
-      },
-    },
+
+  const linkedUser = await userRepository.findOne({
+    where: { workOSId: workOSUser.id },
+    relations: syncedUserRelations,
   });
+
+  if (linkedUser) {
+    return linkedUser;
+  }
+
+  let user = await findSyncedUserByEmail(workOSUser.email);
 
   /**
    * Get user group role
@@ -199,8 +230,21 @@ export const syncWorkOSUser = async (
   user.name = workOSUser.firstName;
   user.lastName = workOSUser.lastName;
 
-  const newUser = await userRepository.save(user);
-  return newUser;
+  try {
+    return await userRepository.save(user);
+  } catch (error) {
+    if (!isUniqueEmailViolation(error)) {
+      throw error;
+    }
+
+    const existingUser = await findSyncedUserByEmail(workOSUser.email);
+
+    if (!existingUser) {
+      throw error;
+    }
+
+    return existingUser;
+  }
 };
 
 /**

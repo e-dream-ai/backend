@@ -74,6 +74,7 @@ import { workos, workOSCookieConfig } from "utils/workos.util";
 import {
   assertAccountActive,
   isAccountDeleted,
+  normalizeEmail,
 } from "utils/account-status.util";
 import env from "shared/env";
 import {
@@ -296,7 +297,7 @@ export const handleSignUp = async (
 
     const user = new User();
     user.cognitoId = cognitoResponse.UserSub!;
-    user.email = email!;
+    user.email = normalizeEmail(email!);
     user.signupInvite = invite;
     user.role = invite?.signupRole || role!;
     await userRepository.save(user);

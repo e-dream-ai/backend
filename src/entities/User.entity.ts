@@ -27,6 +27,7 @@ import { Report } from "./Report.entity";
 
 @Entity()
 @Index("IDX_USER_EMAIL_LOWER", { synchronize: false })
+@Index("UQ_USER_EMAIL_LOWER", { synchronize: false })
 export class User {
   @PrimaryGeneratedColumn()
   id: number;

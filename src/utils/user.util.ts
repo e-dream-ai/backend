@@ -28,7 +28,6 @@ import { AUTH_MESSAGES } from "constants/messages/auth.constant";
 import { VoteType } from "types/vote.types";
 import {
   assertAccountActive,
-  normalizeEmail,
   normalizedEmailCondition,
 } from "./account-status.util";
 
@@ -225,7 +224,7 @@ export const syncWorkOSUser = async (
   // If the user does not exist, create a new user
   user = new User();
   user.workOSId = workOSUser.id;
-  user.email = normalizeEmail(workOSUser.email);
+  user.email = workOSUser.email;
   user.signupInvite = opts?.invite;
   user.role = userRole;
   user.name = workOSUser.firstName;

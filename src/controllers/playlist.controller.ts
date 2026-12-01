@@ -402,7 +402,9 @@ export const handleGetPlaylistPlaybackItems = async (
       return handleNotFound(req as RequestType, res);
     }
 
-    const items = await getPlaylistPlaybackItems(playlist.id);
+    const items = await transformPlaylistItemsWithSignedUrls(
+      await getPlaylistPlaybackItems(playlist.id),
+    );
 
     return res
       .status(httpStatus.OK)

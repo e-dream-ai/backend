@@ -56,10 +56,9 @@ export const ALLOWED_DOMAIN_PATTERNS = [
   /^https:\/\/.*\.infinidream\.ai\/?$/,
 ];
 
-export const ORIGINS = [
-  env.FRONTEND_URL,
-  // Add any other specific origins here
-];
+export const ORIGINS = [env.FRONTEND_URL, env.STUDIO_URL].filter(
+  (origin): origin is string => Boolean(origin),
+);
 
 export const CLIENT_TYPES = {
   WEB: "web",

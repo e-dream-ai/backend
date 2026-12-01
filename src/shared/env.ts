@@ -113,6 +113,7 @@ export const env = cleanEnv(process.env, {
    * FRONTEND
    */
   FRONTEND_URL: url(),
+  STUDIO_URL: url({ default: undefined }),
 
   /**
    * API_KEYS

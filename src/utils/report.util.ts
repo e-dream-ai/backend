@@ -7,7 +7,7 @@ import {
 import appDataSource from "database/app-data-source";
 import env from "shared/env";
 import { sendEmail } from "./ses.util";
-import { getEmailPrefix } from "./email.util";
+import { escapeHtml, getEmailPrefix } from "./email.util";
 import { ReportType } from "entities/ReportType.entity";
 import { NATIVE_REPORT_TYPE_ID } from "constants/report.constantes";
 
@@ -67,7 +67,23 @@ export const findOneReport = async ({
   return playlist;
 };
 
+export const findOpenReport = (
+  user: Pick<User, "id">,
+  dream: Pick<Dream, "id">,
+): Promise<Report | null> =>
+  reportRepository.findOne({
+    where: {
+      reportedBy: { id: user.id },
+      dream: { id: dream.id },
+      processed: false,
+    },
+    select: getReportSelectedColumns(),
+    relations: getReportFindOptionsRelations(),
+  });
+
 export const generateReportFromNative = async (user: User, dream: Dream) => {
+  if (await findOpenReport(user, dream)) return;
+
   const report = new Report();
   report.reportedBy = user!;
   report.type = {
@@ -87,17 +103,21 @@ export const generateReportFromNative = async (user: User, dream: Dream) => {
  * @returns
  */
 export const sendReportEmail = async (report: Report): Promise<void> => {
-  const dreamUUID = report.dream.uuid;
-  const dreamName = report.dream.name ?? "-";
-  const reportType = report.type.description;
-  const reportedBy =
-    report.reportedBy.name ?? report.reportedBy.email ?? report.reportedBy.uuid;
-  const reportComments = report.comments || "-";
+  const dreamUUID = escapeHtml(report.dream.uuid);
+  const dreamName = escapeHtml(report.dream.name ?? "-");
+  const reportType = escapeHtml(report.type.description ?? "-");
+  const reportedBy = escapeHtml(
+    report.reportedBy.name ?? report.reportedBy.email ?? report.reportedBy.uuid,
+  );
+  const reportComments = escapeHtml(report.comments || "-");
+  const link = escapeHtml(report.link ?? "");
 
-  const reportUuidLink = `<a href="${env.FRONTEND_URL}/reports" target="_blank"><b>${report.uuid}</b></a>`;
+  const reportUuidLink = `<a href="${
+    env.FRONTEND_URL
+  }/reports" target="_blank"><b>${escapeHtml(report.uuid)}</b></a>`;
   const dreamLink = `<a href="${env.FRONTEND_URL}/dream/${dreamUUID}" target="_blank"><b>${dreamUUID}</b></a>`;
-  const reportLink = report.link
-    ? `<a href="${report.link}" target="_blank"><b>${report.link}</b></a>`
+  const reportLink = link
+    ? `<a href="${link}" target="_blank" rel="noopener noreferrer"><b>${link}</b></a>`
     : "-";
 
   const EMAIL_PREFIX = getEmailPrefix();

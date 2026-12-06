@@ -5,6 +5,7 @@ import { workos } from "utils/workos.util";
 import { RoleType } from "types/role.types";
 import env from "shared/env";
 import { roleRepository, userRepository } from "database/repositories";
+import { disconnectRoom, getSessionRoom } from "socket/io";
 
 /**
  * Handles workos webhooks
@@ -36,6 +37,10 @@ export const handleWorkosWebhook = async (
       sigHeader: sigHeader,
       secret: env.WORKOS_WEBHOOK_SECRET,
     });
+
+    if (webhook.event === "session.revoked") {
+      disconnectRoom(getSessionRoom(webhook.data.id));
+    }
 
     if (webhook.event === "organization_membership.updated") {
       const workosId = webhook.data.userId ?? undefined;

@@ -19,7 +19,6 @@ import clientRouter from "routes/v1/client.routes";
 import inviteRouter from "routes/v1/invite.routes";
 import reportRouter from "routes/v1/report.routes";
 import marketingRouter from "routes/v1/marketing.routes";
-import heapSnapshotRouter from "routes/v1/heap-snapshot.routes";
 import simulateAuthFailureRouter from "routes/v1/simulate-auth-failure.routes";
 import simulateHelloRouter from "routes/v1/simulate-hello.routes";
 import authRouterV2 from "routes/v2/auth.routes";
@@ -633,9 +632,6 @@ export const registerRoutes = (app: express.Application) => {
 
   // register marketing router
   app.use("/api/v1/marketing", marketingRouter);
-
-  // register heap snapshot router (internal, protected by x-snapshot-key header)
-  app.use("/api/v1/internal/heap-snapshot", heapSnapshotRouter);
 
   // register simulate auth failure router (internal, protected by x-internal-key header)
   app.use("/api/v1/internal/simulate-auth-failure", simulateAuthFailureRouter);

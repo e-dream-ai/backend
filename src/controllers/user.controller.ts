@@ -1,8 +1,5 @@
-import { PutObjectCommand } from "@aws-sdk/client-s3";
-import { r2Client } from "clients/r2.client";
-
 import { prepareImageUpload } from "utils/image.util";
-import { requestImageNormalization } from "services/image-ingest.service";
+import { storeImageUpload } from "services/image-ingest.service";
 import { AVATAR } from "constants/multimedia.constants";
 import { PAGINATION } from "constants/pagination.constants";
 import { ROLES } from "constants/role.constants";
@@ -49,8 +46,9 @@ import {
 } from "utils/user.util";
 import { workos, workOSCookieConfig } from "utils/workos.util";
 import { softDeleteAccount } from "services/account-deletion.service";
-import { getIo } from "socket/io";
-import { APP_LOGGER } from "shared/logger";
+import { disconnectRoom, getUserRoom } from "socket/io";
+import { pickDefined } from "utils/object.util";
+import { PUBLIC_USER_COLUMNS, PUBLIC_USER_FIELDS } from "utils/visibility.util";
 import {
   transformUsersWithSignedUrls,
   transformUserWithSignedUrls,
@@ -81,14 +79,7 @@ export const handleDeleteAccount = async (
   }
 
   res.clearCookie("wos-session", workOSCookieConfig);
-  try {
-    getIo()
-      ?.of("/remote-control")
-      .in(`USER:${user.id}`)
-      .disconnectSockets(true);
-  } catch (error) {
-    APP_LOGGER.error("Failed to disconnect deleted account sockets", error);
-  }
+  disconnectRoom(getUserRoom(user.id));
   return res.status(httpStatus.NO_CONTENT).send();
 };
 
@@ -180,21 +171,21 @@ export const handleGetUsers = async (
       verified: true,
       role: roleFilter,
     };
-    const whereSentence = search
-      ? [
-        {
-          ...baseConditions,
-          name: ILike(`%${search}%`),
-        },
-        {
-          ...baseConditions,
-          email: ILike(`%${search}%`),
-        },
-      ]
-      : (baseConditions as FindOptionsWhere<User>);
+    const canSeePrivateFields = isAdmin(res.locals.user);
+    const searchedColumns = canSeePrivateFields
+      ? (["name", "email"] as const)
+      : (["name"] as const);
+    const whereSentence: FindOptionsWhere<User>[] = search
+      ? searchedColumns.map((column) => ({
+        ...baseConditions,
+        [column]: ILike(`%${search}%`),
+      }))
+      : [baseConditions];
     const [users, count] = await userRepository.findAndCount({
       where: whereSentence,
-      select: getUserSelectedColumns(),
+      select: canSeePrivateFields
+        ? getUserSelectedColumns()
+        : PUBLIC_USER_COLUMNS,
       order: { created_at: "DESC" },
       take,
       skip,
@@ -248,23 +239,14 @@ export const handleGetUser = async (
       userRole: user?.role?.name,
     });
 
-    // Transform user to include signed URLs first
     const transformedUser = await transformUserWithSignedUrls(foundUser);
 
-    /**
-     * remove owner/admin-only fields (email, signup invite, provider credit
-     * balances) when the viewer is neither the owner nor an admin
-     */
-    const responseUser = {
-      ...transformedUser,
-      email: isAllowedView ? transformedUser.email : undefined,
-      signupInvite: isAllowedView ? transformedUser.signupInvite : undefined,
-      providerCreditsUsd: isAllowedView
-        ? transformedUser.providerCreditsUsd
-        : undefined,
-      dailyQuotaUsd: isAllowedView ? transformedUser.dailyQuotaUsd : undefined,
-      creditsResetAt: getNextQuotaResetAt().toISOString(),
-    };
+    const responseUser = isAllowedView
+      ? {
+        ...transformedUser,
+        creditsResetAt: getNextQuotaResetAt().toISOString(),
+      }
+      : pickDefined(transformedUser, [...PUBLIC_USER_FIELDS, "role"]);
 
     return res.status(httpStatus.OK).json(
       jsonResponse({
@@ -294,6 +276,7 @@ export const handleGetVotedDreams = async (
   res: ResponseType,
 ) => {
   const uuid = req.params.uuid!;
+  const viewer = res.locals.user!;
   const take = Math.min(
     Number(req.query.take) || PAGINATION.TAKE,
     PAGINATION.MAX_TAKE,
@@ -302,8 +285,12 @@ export const handleGetVotedDreams = async (
   const type = req.query.type;
   const search = req.query.search ? String(req.query.search) : undefined;
 
+  if (uuid !== viewer.uuid && !isAdmin(viewer)) {
+    return handleForbidden(req as RequestType, res);
+  }
+
   try {
-    const { count, dreams } = await getVotedDreams(uuid, {
+    const { count, dreams } = await getVotedDreams(uuid, viewer, {
       take,
       skip,
       voteType: type,
@@ -614,23 +601,11 @@ export const handleUpdateUserAvatar = async (
       avatar = `${getUserIdentifier(user)}/${AVATAR}-${Date.now()}.${
         upload.extension
       }`;
-      await r2Client.send(
-        new PutObjectCommand({
-          Bucket: env.R2_BUCKET_NAME,
-          Key: avatar,
-          Body: upload.buffer,
-          ContentType: upload.contentType || "image/jpeg",
-          CacheControl: "no-store",
-          Expires: new Date(),
-        }),
-      );
-      if (upload.needsNormalization) {
-        requestImageNormalization({
-          object_key: avatar,
-          preset: "avatar",
-          cache_control: "no-store",
-        });
-      }
+      await storeImageUpload({
+        upload,
+        objectKey: avatar,
+        cacheControl: "no-store",
+      });
     }
     const update = await userRepository.update(
       { id: user.id, deleted_at: IsNull() },

@@ -1,6 +1,8 @@
 import { getOwnerId, getRetainedOwner } from "utils/ownership.util";
 import { PAGINATION } from "constants/pagination.constants";
 import { ROLES } from "constants/role.constants";
+import { KEYFRAME_UPDATE_FIELDS } from "constants/update-fields.constants";
+import { pickDefined } from "utils/object.util";
 import { Keyframe, User } from "entities";
 import httpStatus from "http-status";
 import { ILike } from "typeorm";
@@ -17,7 +19,9 @@ import {
   findOneKeyframe,
   getKeyframeFindOptionsRelations,
   getKeyframeSelectedColumns,
+  keepVisibleKeyframeDreams,
 } from "utils/keyframe.util";
+import { getListOwnerUUID } from "utils/visibility.util";
 import {
   handleNotFound,
   handleForbidden,
@@ -60,6 +64,7 @@ export const handleGetKeyframe = async (
   res: ResponseType,
 ) => {
   const uuid: string = req.params.uuid!;
+  const user = res.locals.user!;
   try {
     const keyframe = await findOneKeyframe({
       where: { uuid },
@@ -71,7 +76,9 @@ export const handleGetKeyframe = async (
     }
 
     // Transform keyframe to include signed URLs
-    const transformedKeyframe = await transformKeyframeWithSignedUrls(keyframe);
+    const transformedKeyframe = await transformKeyframeWithSignedUrls(
+      keepVisibleKeyframeDreams(keyframe, user),
+    );
 
     return res.status(httpStatus.OK).json(
       jsonResponse({
@@ -105,7 +112,8 @@ export const handleGetKeyframes = async (
     PAGINATION.MAX_TAKE,
   );
   const skip = Number(req.query.skip) || PAGINATION.SKIP;
-  const userUUID: string = req.query.userUUID!;
+  const user = res.locals.user!;
+  const userUUID = getListOwnerUUID(user, req.query.userUUID);
 
   const search = req.query?.search
     ? { name: ILike(`%${req.query.search}%`) }
@@ -122,8 +130,9 @@ export const handleGetKeyframes = async (
     });
 
     // Transform keyframes to include signed URLs
-    const transformedKeyframes =
-      await transformKeyframesWithSignedUrls(keyframes);
+    const transformedKeyframes = await transformKeyframesWithSignedUrls(
+      keyframes.map((keyframe) => keepVisibleKeyframeDreams(keyframe, user)),
+    );
 
     return res.status(httpStatus.OK).json(
       jsonResponse({
@@ -379,9 +388,10 @@ export const handleUpdateKeyframe = async (
     }
 
     // Define an object to hold the fields that are allowed to be updated
-    let updateData: Partial<Keyframe> = {
-      ...(req.body as Omit<UpdateKeyframeRequest, "displayedOwner">),
-    };
+    let updateData: Partial<Keyframe> = pickDefined(
+      req.body,
+      KEYFRAME_UPDATE_FIELDS,
+    );
 
     let displayedOwner: User | null = null;
     if (isAdmin(user) && req.body.displayedOwner) {
@@ -406,11 +416,15 @@ export const handleUpdateKeyframe = async (
       select: getKeyframeSelectedColumns({}),
     });
 
-    return res
-      .status(httpStatus.OK)
-      .json(
-        jsonResponse({ success: true, data: { keyframe: updatedKeyframe } }),
-      );
+    return res.status(httpStatus.OK).json(
+      jsonResponse({
+        success: true,
+        data: {
+          keyframe:
+            updatedKeyframe && keepVisibleKeyframeDreams(updatedKeyframe, user),
+        },
+      }),
+    );
   } catch (err) {
     const error = err as Error;
     return handleInternalServerError(error, req as RequestType, res);

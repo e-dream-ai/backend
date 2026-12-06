@@ -20,7 +20,7 @@ import {
   AuthErrorCode,
 } from "constants/messages/auth.constant";
 import { User } from "entities";
-import { AccountDeletedError } from "./account-status.util";
+import { AccountUnavailableError } from "./account-status.util";
 import {
   WORKOS_SESSION_COOKIE,
   workOSCookieConfig,
@@ -134,7 +134,7 @@ export const handleWorkosError = (
   req: RequestType,
   res: ResponseType,
 ) => {
-  if (error instanceof AccountDeletedError) {
+  if (error instanceof AccountUnavailableError) {
     res.clearCookie(WORKOS_SESSION_COOKIE, workOSCookieConfig);
     return res.status(httpStatus.UNAUTHORIZED).json(
       jsonResponse({

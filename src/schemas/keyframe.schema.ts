@@ -1,5 +1,8 @@
 import { CompletedPart } from "@aws-sdk/client-s3";
-import { ALLOWED_IMAGE_TYPES } from "constants/file.constants";
+import {
+  ALLOWED_IMAGE_TYPES,
+  MAX_MULTIPART_PARTS,
+} from "constants/file.constants";
 import Joi from "joi";
 import {
   CompleteMultipartUploadKeyframeRequest,
@@ -38,6 +41,7 @@ export const createKeyframeSchema: RequestValidationSchema = {
 export const updateKeyframeSchema: RequestValidationSchema = {
   body: Joi.object<UpdateKeyframeRequest>().keys({
     name: Joi.string().required().max(100),
+    displayedOwner: Joi.number().greater(0).integer(),
   }),
   params: Joi.object<KeyframeParamsRequest>().keys({
     uuid: Joi.string().uuid().required(),
@@ -61,7 +65,7 @@ export const completeMultipartUploadKeyframeSchema: RequestValidationSchema = {
       .valid(...ALLOWED_IMAGE_TYPES)
       .required(),
     uploadId: Joi.string().required(),
-    parts: Joi.array<CompletedPart>().required(),
+    parts: Joi.array<CompletedPart>().max(MAX_MULTIPART_PARTS).required(),
   }),
   params: Joi.object<KeyframeParamsRequest>().keys({
     uuid: Joi.string().uuid().required(),

@@ -1,17 +1,16 @@
+import { randomInt } from "crypto";
 import env from "shared/env";
 import appDataSource from "database/app-data-source";
 import { Invite } from "entities";
 import { Role } from "entities/Role.entity";
-import {
-  EntityManager,
-  FindOptionsRelations,
-  FindOptionsSelect,
-} from "typeorm";
+import { FindOptionsRelations, FindOptionsSelect, MoreThan } from "typeorm";
 import { sendEmail } from "./ses.util";
 import { ROLES } from "constants/role.constants";
+import {
+  INVITE_CODE_CHARACTERS,
+  INVITE_CODE_LENGTH,
+} from "constants/invite.constants";
 import { getEmailPrefix } from "./email.util";
-
-const DEFAULT_CODE_LENGTH = 4;
 
 /**
  * Repositories
@@ -23,13 +22,12 @@ const inviteRepository = appDataSource.getRepository(Invite);
  * @param length
  * @returns generated code
  */
-export const generateRandomCode = (codeLength: number = 4): string => {
-  // only use this characters to create code
-  const characters = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789";
-  return Array.from({ length: codeLength }, () =>
-    characters.charAt(Math.floor(Math.random() * characters.length)),
+export const generateRandomCode = (
+  codeLength: number = INVITE_CODE_LENGTH.DEFAULT,
+): string =>
+  Array.from({ length: codeLength }, () =>
+    INVITE_CODE_CHARACTERS.charAt(randomInt(INVITE_CODE_CHARACTERS.length)),
   ).join("");
-};
 
 /**
  * generates a invite
@@ -42,7 +40,7 @@ export const generateInvite = async ({
   /**
    * default code lenght
    */
-  codeLength = DEFAULT_CODE_LENGTH,
+  codeLength = INVITE_CODE_LENGTH.DEFAULT,
 }: {
   signupRole: Role;
   size?: number;
@@ -97,49 +95,20 @@ export const createInviteFromCode = async ({
   return createdInvite;
 };
 
-/**
- *
- * @param code
- * @returns
- */
-export const validateAndUseCode = async (
-  code: string,
-): Promise<Invite | undefined> => {
-  return await inviteRepository.manager.transaction(
-    async (transactionalEntityManager: EntityManager) => {
-      const inviteCode = await transactionalEntityManager.findOne(Invite, {
-        where: {
-          code,
-        },
-        /**
-         * load role for invite
-         */
-        relations: {
-          signupRole: true,
-        },
-      });
+export const findUsableInvite = (code: string): Promise<Invite | null> =>
+  inviteRepository.findOne({
+    where: { code, size: MoreThan(0) },
+    relations: { signupRole: true },
+  });
 
-      if (!inviteCode) {
-        return undefined;
-      }
-
-      if (inviteCode.size <= 0) {
-        return undefined;
-      }
-
-      // Decrement the size
-      inviteCode.size -= 1;
-
-      // Ensure size is not less than 0
-      if (inviteCode.size < 0) {
-        inviteCode.size = 0;
-      }
-
-      await transactionalEntityManager.save(inviteCode);
-
-      return inviteCode;
-    },
+export const consumeInvite = async (invite: Invite): Promise<boolean> => {
+  const { affected } = await inviteRepository.decrement(
+    { id: invite.id, size: MoreThan(0) },
+    "size",
+    1,
   );
+
+  return Boolean(affected);
 };
 
 /**

@@ -8,7 +8,7 @@ import {
   reportRepository,
   reportTypeRepository,
 } from "database/repositories";
-import { Report } from "entities";
+import { Dream, Report } from "entities";
 import httpStatus from "http-status";
 import { RequestType, ResponseType } from "types/express.types";
 import {
@@ -18,8 +18,10 @@ import {
   UpdateReportRequest,
 } from "types/report.types";
 import { canExecuteAction } from "utils/permissions.util";
+import { whereVisible } from "utils/visibility.util";
 import {
   findOneReport,
+  findOpenReport,
   getReportFindOptionsRelations,
   getReportSelectedColumns,
   sendReportEmail,
@@ -158,7 +160,9 @@ export const handleCreateReport = async (
   const user = res.locals.user!;
 
   const [dream, type] = await Promise.all([
-    dreamRepository.findOne({ where: { uuid: dreamUUID } }),
+    dreamRepository.findOne({
+      where: whereVisible<Dream>(user, { uuid: dreamUUID }),
+    }),
     reportTypeRepository.findOne({ where: { id: typeId } }),
   ]);
 
@@ -176,6 +180,14 @@ export const handleCreateReport = async (
   }
 
   try {
+    const openReport = await findOpenReport(user, dream);
+
+    if (openReport) {
+      return res
+        .status(httpStatus.OK)
+        .json(jsonResponse({ success: true, data: { report: openReport } }));
+    }
+
     // create report
     const report = new Report();
     report.reportedBy = user!;
@@ -188,9 +200,14 @@ export const handleCreateReport = async (
 
     await sendReportEmail(createdReport);
 
+    const savedReport = await findOneReport({
+      where: { id: createdReport.id },
+      select: getReportSelectedColumns(),
+    });
+
     return res
       .status(httpStatus.CREATED)
-      .json(jsonResponse({ success: true, data: { report: createdReport } }));
+      .json(jsonResponse({ success: true, data: { report: savedReport } }));
   } catch (err) {
     const error = err as Error;
     return handleInternalServerError(error, req, res);

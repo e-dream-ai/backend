@@ -1,10 +1,3 @@
-export const MYME_TYPES = {
-  MP4: "video/mp4",
-  JPG: "image/jpeg",
-  JPEG: "image/jpeg",
-  PNG: "image/png",
-};
-
 export const FILE_EXTENSIONS = {
   MP4: "mp4",
   JPG: "jpg",
@@ -39,18 +32,10 @@ export const ALLOWED_IMAGE_TYPES = [
   "bmp",
   "webp",
   "tiff",
-  "svg",
   "ico",
   "heif",
   "heic",
 ];
-
-export const MYME_TYPES_EXTENSIONS = {
-  [MYME_TYPES.MP4]: FILE_EXTENSIONS.MP4,
-  [MYME_TYPES.JPG]: FILE_EXTENSIONS.JPG,
-  [MYME_TYPES.JPEG]: FILE_EXTENSIONS.JPEG,
-  [MYME_TYPES.PNG]: FILE_EXTENSIONS.PNG,
-};
 
 /**
  * Comprehensive MIME type mapping for file extensions
@@ -84,7 +69,6 @@ export const EXTENSION_TO_MIME_TYPE: Record<string, string> = {
   webp: "image/webp",
   tiff: "image/tiff",
   tif: "image/tiff",
-  svg: "image/svg+xml",
   ico: "image/x-icon",
   heif: "image/heif",
   heic: "image/heic",
@@ -108,3 +92,5 @@ export const getMimeTypeFromExtension = (extension: string): string => {
   const cleanExtension = extension.toLowerCase().replace(/^\./, "");
   return EXTENSION_TO_MIME_TYPE[cleanExtension] || "application/octet-stream";
 };
+
+export const MAX_MULTIPART_PARTS = 1000;

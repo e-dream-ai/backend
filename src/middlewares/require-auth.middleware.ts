@@ -16,7 +16,7 @@ import { GenericServerException } from "@workos-inc/node";
 import env from "shared/env";
 import { APP_LOGGER } from "shared/logger";
 import { applySimulatedAuthFailure } from "utils/simulate-auth-failure.util";
-import { AccountDeletedError } from "utils/account-status.util";
+import { AccountUnavailableError } from "utils/account-status.util";
 
 const AUTH_TIMEOUT_MS = 10_000;
 
@@ -121,7 +121,7 @@ const workOSAuth = async (
     );
     return next();
   } catch (e) {
-    if (e instanceof AccountDeletedError) {
+    if (e instanceof AccountUnavailableError) {
       return handleWorkOSAuthFailure(res);
     }
     APP_LOGGER.error("workOSAuth error", e);

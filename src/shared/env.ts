@@ -5,6 +5,7 @@ import {
   EnvError,
   json,
   makeValidator,
+  num,
   port,
   str,
   url,
@@ -14,6 +15,20 @@ import Joi from "joi";
 const playlistsByModelSchema = Joi.object<Record<string, string>>()
   .pattern(Joi.string(), Joi.string().uuid())
   .required();
+
+const originList = makeValidator<string[]>((input) =>
+  input
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean)
+    .map((value) => {
+      try {
+        return new URL(value).origin;
+      } catch {
+        throw new EnvError(`Invalid origin: ${value}`);
+      }
+    }),
+);
 
 const playlistsByModel = makeValidator<Record<string, string>>((input) => {
   const { error, value } = playlistsByModelSchema.validate(JSON.parse(input));
@@ -25,6 +40,7 @@ export const env = cleanEnv(process.env, {
   npm_package_version: str(),
   NODE_ENV: str(),
   PORT: port(),
+  TRUST_PROXY_HOPS: num({ default: 1 }),
   LOGGING: bool(),
   LOGGING_LEVEL: str(),
 
@@ -114,17 +130,12 @@ export const env = cleanEnv(process.env, {
    */
   FRONTEND_URL: url(),
   STUDIO_URL: url({ default: undefined }),
+  EXTRA_ALLOWED_ORIGINS: originList({ default: [] }),
 
   /**
    * API_KEYS
    */
   API_KEYS: json(),
-
-  /**
-   * HEAP_SNAPSHOT_API_KEY
-   * If not set, heap snapshot endpoint and scheduler are disabled
-   */
-  HEAP_SNAPSHOT_API_KEY: str({ default: "" }),
 
   /**
    * SESSION_SECRET

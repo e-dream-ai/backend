@@ -47,18 +47,12 @@ export const ALLOWED_HEADERS = [
   "Edream-Client-Version",
 ];
 
-/**
- * Allowed origin values
- */
-export const ALLOWED_DOMAIN_PATTERNS = [
-  /^https:\/\/.*\.netlify\.app\/?$/,
-  /^https:\/\/.*\.e-dream\.ai\/?$/,
-  /^https:\/\/.*\.infinidream\.ai\/?$/,
-];
-
-export const ORIGINS = [env.FRONTEND_URL, env.STUDIO_URL].filter(
-  (origin): origin is string => Boolean(origin),
-);
+export const ALLOWED_ORIGINS: ReadonlySet<string> = new Set([
+  ...[env.FRONTEND_URL, env.STUDIO_URL]
+    .filter((value): value is string => Boolean(value))
+    .map((value) => new URL(value).origin),
+  ...env.EXTRA_ALLOWED_ORIGINS,
+]);
 
 export const CLIENT_TYPES = {
   WEB: "web",

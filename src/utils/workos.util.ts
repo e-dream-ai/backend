@@ -8,6 +8,7 @@ import httpStatus from "http-status";
 import { AUTH_MESSAGES } from "constants/messages/auth.constant";
 import type { SessionCookieData, User as WorkOSUser } from "@workos-inc/node";
 import { APP_LOGGER } from "shared/logger";
+import { decode as decodeJwt } from "jsonwebtoken";
 
 /**
  * WorkOS client
@@ -43,6 +44,41 @@ export const authenticateAndGetWorkOSSession = async (
     sessionData: authToken,
     cookiePassword: env.WORKOS_COOKIE_PASSWORD,
   });
+};
+
+const ACTIVE_SESSIONS_PAGE_SIZE = 100;
+
+export const getWorkOSSessionId = (
+  session: Pick<SessionCookieData, "accessToken">,
+): string | undefined => {
+  const claims = decodeJwt(session.accessToken);
+  const sessionId = typeof claims === "object" ? claims?.sid : undefined;
+
+  return typeof sessionId === "string" ? sessionId : undefined;
+};
+
+export const getSealedSessionId = async (
+  sealedSession: string,
+): Promise<string | undefined> => {
+  const session = await workos.userManagement.getSessionFromCookie({
+    sessionData: sealedSession,
+    cookiePassword: env.WORKOS_COOKIE_PASSWORD,
+  });
+
+  return session ? getWorkOSSessionId(session) : undefined;
+};
+
+export const isWorkOSSessionActive = async (
+  workOSUserId: string,
+  sessionId: string,
+): Promise<boolean> => {
+  const sessions = await workos.userManagement.listSessions(workOSUserId, {
+    limit: ACTIVE_SESSIONS_PAGE_SIZE,
+  });
+
+  return sessions.data.some(
+    (session) => session.id === sessionId && session.status === "active",
+  );
 };
 
 // Common authentication logic

@@ -27,9 +27,11 @@ import { fetchCognitoUser } from "controllers/auth.controller";
 import { AUTH_MESSAGES } from "constants/messages/auth.constant";
 import { VoteType } from "types/vote.types";
 import {
+  EmailNotVerifiedError,
   assertAccountActive,
   normalizedEmailCondition,
 } from "./account-status.util";
+import { findSessionUser } from "./session-user.util";
 
 /**
  * Repositories
@@ -139,22 +141,8 @@ export const getUserIdentifier = (user: User) => {
 export const isAdmin = (user?: User): boolean =>
   user?.role?.name === ROLES.ADMIN_GROUP;
 
-const syncedUserRelations: FindOptionsRelations<User> = {
-  role: true,
-  currentPlaylist: { user: true, displayedOwner: true },
-  currentDream: {
-    user: true,
-    displayedOwner: true,
-    endKeyframe: true,
-    startKeyframe: true,
-  },
-};
-
 const findSyncedUserByEmail = (email: string) =>
-  userRepository.findOne({
-    where: { email: normalizedEmailCondition(email) },
-    relations: syncedUserRelations,
-  });
+  findSessionUser({ email: normalizedEmailCondition(email) });
 
 const isUniqueEmailViolation = (error: unknown) => {
   if (!(error instanceof QueryFailedError)) {
@@ -169,82 +157,76 @@ const isUniqueEmailViolation = (error: unknown) => {
   return code === "23505" && constraint === "UQ_USER_EMAIL_LOWER";
 };
 
-/**
- * This function checks if a user with the same email as the provided `workOSUser` already exists in the database.
- * @param workOSUser - WorkOS user object to be synchronized.
- * @param roleSlug - (Optional) Slug of the role to be assigned to the new user.
- * @returns A Promise that resolves to the synchronized user.
- */
-export const syncWorkOSUser = async (
+export const getSignupRole = async (invite?: Invite | null): Promise<Role> =>
+  invite?.signupRole ??
+  roleRepository.findOneByOrFail({ name: ROLES.USER_GROUP });
+
+const createUserFromWorkOS = async (
   workOSUser: WorkOSUser,
-  opts?: {
-    invite?: Invite;
-  },
-) => {
-  await assertAccountActive(workOSUser.email, workOSUser.id);
-
-  const linkedUser = await userRepository.findOne({
-    where: { workOSId: workOSUser.id },
-    relations: syncedUserRelations,
-  });
-
-  if (linkedUser) {
-    return linkedUser;
-  }
-
-  let user = await findSyncedUserByEmail(workOSUser.email);
-
-  /**
-   * Get user group role
-   */
-  const role = await roleRepository.findOneBy({ name: ROLES.USER_GROUP });
-  const userRole = opts?.invite?.signupRole || role!;
-
-  // If the user exists and does not have a workOSId, update it
-  if (user && !user.workOSId) {
-    /**
-     * Update user on database and for response
-     */
-    await userRepository.update(user.id, {
-      workOSId: workOSUser.id,
-      role: userRole,
-      signupInvite: opts?.invite,
-      name: workOSUser.firstName,
-      lastName: workOSUser.lastName,
-    });
-    user.workOSId = workOSUser.id;
-    return user;
-  }
-
-  // If the user exists, return the existing user
-  if (user) {
-    return user;
-  }
-
-  // If the user does not exist, create a new user
-  user = new User();
+  invite?: Invite | null,
+): Promise<User | undefined> => {
+  const user = new User();
   user.workOSId = workOSUser.id;
   user.email = workOSUser.email;
-  user.signupInvite = opts?.invite;
-  user.role = userRole;
+  user.signupInvite = invite;
+  user.role = await getSignupRole(invite);
   user.name = workOSUser.firstName;
   user.lastName = workOSUser.lastName;
 
   try {
     return await userRepository.save(user);
   } catch (error) {
-    if (!isUniqueEmailViolation(error)) {
-      throw error;
-    }
-
-    const existingUser = await findSyncedUserByEmail(workOSUser.email);
-
-    if (!existingUser) {
-      throw error;
-    }
-
-    return existingUser;
+    if (isUniqueEmailViolation(error)) return undefined;
+    throw error;
   }
+};
+
+const linkWorkOSUser = async (
+  user: User,
+  workOSUser: WorkOSUser,
+): Promise<User> => {
+  if (!workOSUser.emailVerified) {
+    throw new EmailNotVerifiedError();
+  }
+
+  if (!user.workOSId) {
+    await userRepository.update(user.id, { workOSId: workOSUser.id });
+    user.workOSId = workOSUser.id;
+  }
+
+  return user;
+};
+
+export const syncWorkOSUser = async (workOSUser: WorkOSUser): Promise<User> => {
+  await assertAccountActive(workOSUser.email, workOSUser.id);
+
+  const linkedUser = await findSessionUser({ workOSId: workOSUser.id });
+  if (linkedUser) return linkedUser;
+
+  const existingUser = await findSyncedUserByEmail(workOSUser.email);
+  if (existingUser) return linkWorkOSUser(existingUser, workOSUser);
+
+  const createdUser = await createUserFromWorkOS(workOSUser);
+  if (createdUser) return createdUser;
+
+  const concurrentUser = await findSyncedUserByEmail(workOSUser.email);
+  if (!concurrentUser) {
+    throw new Error("User could not be created or found by email");
+  }
+
+  return linkWorkOSUser(concurrentUser, workOSUser);
+};
+
+export const createSignedUpUser = async (
+  workOSUser: WorkOSUser,
+  invite?: Invite | null,
+): Promise<User | undefined> => {
+  await assertAccountActive(workOSUser.email, workOSUser.id);
+
+  const existingUser = await findSyncedUserByEmail(workOSUser.email);
+  if (existingUser) return undefined;
+
+  return createUserFromWorkOS(workOSUser, invite);
 };
 
 /**

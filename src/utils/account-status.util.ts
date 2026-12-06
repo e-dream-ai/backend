@@ -1,10 +1,19 @@
 import { userRepository } from "database/repositories";
 import { Raw } from "typeorm";
 
-export class AccountDeletedError extends Error {
+export class AccountUnavailableError extends Error {}
+
+export class AccountDeletedError extends AccountUnavailableError {
   constructor() {
     super("This account is no longer available.");
     this.name = "AccountDeletedError";
+  }
+}
+
+export class EmailNotVerifiedError extends AccountUnavailableError {
+  constructor() {
+    super("This email address is not verified.");
+    this.name = "EmailNotVerifiedError";
   }
 }
 

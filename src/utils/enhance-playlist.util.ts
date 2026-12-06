@@ -1,4 +1,5 @@
-import { isAdmin } from "./user.util";
+import { canViewContent } from "./visibility.util";
+import { getOwnerId } from "./ownership.util";
 import {
   Dream,
   Keyframe,
@@ -51,20 +52,30 @@ export class EnhanceSourceAccessError extends Error {
   }
 }
 
-const canReadSource = (
-  content: Pick<Playlist, "hidden" | "nsfw" | "userId">,
-  user: User,
-): boolean =>
-  content.userId === user.id ||
-  isAdmin(user) ||
-  (!content.hidden && (!content.nsfw || user.nsfw));
+type EnhancePlaylist = Pick<Playlist, "id" | "uuid" | "userId" | "user">;
+
+const getManagedOwnerIds = (
+  playlist: EnhancePlaylist,
+  user: Pick<User, "id">,
+): number[] => [...new Set([getOwnerId(playlist), user.id])];
+
+const isOwnedBy = (
+  ownerIds: readonly number[],
+  dream: Dream | null | undefined,
+): dream is Dream =>
+  dream != null && dream.userId !== null && ownerIds.includes(dream.userId);
 
 const getOrderedDreamItems = (
   manager: EntityManager,
   playlistId: number,
+  ownerIds?: readonly number[],
 ): Promise<PlaylistItem[]> =>
   manager.find(PlaylistItem, {
-    where: { playlist: { id: playlistId }, type: PlaylistItemType.DREAM },
+    where: {
+      playlist: { id: playlistId },
+      type: PlaylistItemType.DREAM,
+      ...(ownerIds && { dreamItem: { userId: In(ownerIds) } }),
+    },
     relations: { dreamItem: { startKeyframe: true, endKeyframe: true } },
     order: { order: "ASC" },
   });
@@ -80,14 +91,16 @@ const linkEnhancePlaylistKeyframes = async (
   {
     playlistId,
     userId,
+    ownerIds,
     sourceDreams,
   }: {
     playlistId: number;
     userId: number;
+    ownerIds: readonly number[];
     sourceDreams: Dream[];
   },
 ): Promise<number> => {
-  const dreams = (await getOrderedDreamItems(manager, playlistId))
+  const dreams = (await getOrderedDreamItems(manager, playlistId, ownerIds))
     .map((item) => item.dreamItem)
     .filter((dream): dream is Dream => Boolean(dream));
 
@@ -156,11 +169,12 @@ const linkEnhancePlaylistKeyframes = async (
       `UPDATE dream AS dream
          SET "startKeyframeId" = links.start_id, "endKeyframeId" = links.end_id, updated_at = NOW()
          FROM unnest($1::int[], $2::int[], $3::int[]) AS links(id, start_id, end_id)
-         WHERE dream.id = links.id AND dream.deleted_at IS NULL`,
+         WHERE dream.id = links.id AND dream."userId" = ANY($4::int[]) AND dream.deleted_at IS NULL`,
       [
         batch.map((update) => update.id),
         batch.map((update) => update.startId),
         batch.map((update) => update.endId),
+        ownerIds,
       ],
     );
   }
@@ -170,7 +184,7 @@ const linkEnhancePlaylistKeyframes = async (
 };
 
 type EnhanceRunArgs = {
-  playlist: Pick<Playlist, "id" | "uuid">;
+  playlist: EnhancePlaylist;
   prompt: EnhancePlaylistPromptJson;
   user: User;
 };
@@ -228,7 +242,7 @@ const loadEnhanceRun = async (
     select: { id: true, uuid: true, userId: true, hidden: true, nsfw: true },
   });
 
-  if (!source || !canReadSource(source, user)) {
+  if (!source || !canViewContent(user, source)) {
     throw new EnhanceSourceAccessError();
   }
 
@@ -238,11 +252,15 @@ const loadEnhanceRun = async (
     .filter((dream): dream is Dream => Boolean(dream));
 
   // Check every source before mutating the destination or queuing work.
-  if (sourceDreams.some((dream) => !canReadSource(dream, user))) {
+  if (sourceDreams.some((dream) => !canViewContent(user, dream))) {
     throw new EnhanceSourceAccessError();
   }
 
-  const derivedItems = await getOrderedDreamItems(manager, playlist.id);
+  const derivedItems = await getOrderedDreamItems(
+    manager,
+    playlist.id,
+    getManagedOwnerIds(playlist, user),
+  );
   const candidates = await findEnhanceCandidates(
     manager,
     user.id,
@@ -369,9 +387,15 @@ const writeEnhanceRun = async (
     );
   }
 
+  const ownerIds = getManagedOwnerIds(playlist, user);
   const finalItems = await getOrderedDreamItems(manager, playlist.id);
   const srcUuidByItemId = new Map<number, string | null>(
-    finalItems.map((item) => [item.id, getSourceDreamUuid(item.dreamItem)]),
+    finalItems.map((item) => [
+      item.id,
+      isOwnedBy(ownerIds, item.dreamItem)
+        ? getSourceDreamUuid(item.dreamItem)
+        : null,
+    ]),
   );
   const orderedManaged = finalItems
     .filter((item) => srcUuidByItemId.get(item.id) !== null)
@@ -405,6 +429,7 @@ const writeEnhanceRun = async (
   const linked = await linkEnhancePlaylistKeyframes(manager, {
     playlistId: playlist.id,
     userId: user.id,
+    ownerIds,
     sourceDreams,
   });
 
@@ -449,11 +474,18 @@ export const runEnhancePlaylist = async (
   return result;
 };
 
-export const cancelEnhancePlaylist = async (
-  playlistId: number,
-): Promise<{ cancelled: number }> => {
+export const cancelEnhancePlaylist = async ({
+  playlist,
+  user,
+}: Pick<EnhanceRunArgs, "playlist" | "user">): Promise<{
+  cancelled: number;
+}> => {
   const items = await playlistItemRepository.find({
-    where: { playlist: { id: playlistId }, type: PlaylistItemType.DREAM },
+    where: {
+      playlist: { id: playlist.id },
+      type: PlaylistItemType.DREAM,
+      dreamItem: { userId: In(getManagedOwnerIds(playlist, user)) },
+    },
     relations: { dreamItem: true },
   });
 

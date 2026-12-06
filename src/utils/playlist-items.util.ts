@@ -4,6 +4,7 @@ import { In } from "typeorm";
 import { DreamStatusType } from "types/dream.types";
 import { AddPlaylistItemRequest, PlaylistItemType } from "types/playlist.types";
 import { isAdmin } from "./user.util";
+import { canViewContent } from "./visibility.util";
 
 export type AddPlaylistItemsResult =
   | { status: "created"; playlist: Playlist; items: PlaylistItem[] }
@@ -53,6 +54,13 @@ export const addPlaylistItems = (
     if (
       dreams.length !== dreamUuids.length ||
       playlists.length !== playlistUuids.length
+    ) {
+      return { status: "not-found" };
+    }
+    if (
+      [...dreams, ...playlists].some(
+        (content) => !canViewContent(user, content),
+      )
     ) {
       return { status: "not-found" };
     }

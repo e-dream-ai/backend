@@ -44,14 +44,14 @@ describe("transform.util", () => {
     expect(out.user.avatar).toBe(expectedUrl("u/a.jpg"));
   });
 
-  it("returns entity unchanged when no keys to sign", async () => {
+  it("returns an equal entity when no keys to sign", async () => {
     const { transformDreamWithSignedUrls } = await import(
       "utils/transform.util"
     );
 
     const dream = { name: "no urls" } as Record<string, unknown>;
     const out = await transformDreamWithSignedUrls(dream as unknown as Dream);
-    expect(out).toBe(dream);
+    expect(out).toEqual(dream);
   });
 
   it("transformEntities batches unique keys and maps results", async () => {

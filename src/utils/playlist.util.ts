@@ -1,4 +1,10 @@
-import { Dream, Playlist, PlaylistItem, PlaylistKeyframe } from "entities";
+import {
+  Dream,
+  Playlist,
+  PlaylistItem,
+  PlaylistKeyframe,
+  User,
+} from "entities";
 import {
   EntityManager,
   FindOptionsSelect,
@@ -8,6 +14,7 @@ import {
   ILike,
 } from "typeorm";
 import { getUserSelectedColumns } from "./user.util";
+import { andWhereVisible } from "./visibility.util";
 import appDataSource from "database/app-data-source";
 import { DreamMediaType, DreamStatusType } from "types/dream.types";
 import { PlaylistItemType } from "types/playlist.types";
@@ -610,8 +617,9 @@ export const getPaginatedPlaylistKeyframes = async ({
 
 export const getPlaylistPlaybackItems = async (
   playlistId: number,
+  viewer: User,
 ): Promise<PlaylistItem[]> => {
-  const rows = await playlistItemRepository
+  const query = playlistItemRepository
     .createQueryBuilder("item")
     .select([
       "item.id",
@@ -637,7 +645,9 @@ export const getPlaylistPlaybackItems = async (
     .andWhere(
       "(dreamItem.mediaType IS NULL OR dreamItem.mediaType != :imageType)",
       { imageType: DreamMediaType.IMAGE },
-    )
+    );
+
+  const rows = await andWhereVisible(query, "dreamItem", viewer)
     .orderBy("item_order", "ASC")
     .getRawMany<{
       item_id: number;

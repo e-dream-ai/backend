@@ -3,6 +3,7 @@ import { CompletedPart } from "@aws-sdk/client-s3";
 import {
   ALLOWED_IMAGE_TYPES,
   ALLOWED_VIDEO_TYPES,
+  MAX_MULTIPART_PARTS,
 } from "constants/file.constants";
 import {
   AbortMultipartUploadDreamRequest,
@@ -21,6 +22,10 @@ import {
   UpdateDreamRequest,
 } from "types/dream.types";
 import { RequestValidationSchema } from "types/validator.types";
+import {
+  forbiddenUnlessAdmin,
+  strippedUnlessAdmin,
+} from "schemas/admin.schema";
 
 const sourceUrlSchema = Joi.alternatives()
   .try(
@@ -50,11 +55,7 @@ export const createDreamSchema: RequestValidationSchema = {
     description: Joi.string().optional().allow("").max(4000),
     sourceUrl: sourceUrlSchema,
     nsfw: Joi.boolean(),
-    hidden: Joi.boolean().when("$isUserAdmin", {
-      is: true,
-      then: Joi.allow(),
-      otherwise: Joi.forbidden(),
-    }),
+    hidden: forbiddenUnlessAdmin(Joi.boolean()),
     ccbyLicense: Joi.boolean(),
     draft: Joi.boolean().optional(),
     mediaType: Joi.string()
@@ -88,22 +89,14 @@ export const updateDreamSchema: RequestValidationSchema = {
   body: Joi.object<UpdateDreamRequest>().keys({
     name: Joi.string(),
     activityLevel: Joi.number(),
-    featureRank: Joi.number().integer(),
+    featureRank: strippedUnlessAdmin(Joi.number().integer()),
     displayedOwner: Joi.number().greater(0),
-    user: Joi.string().uuid().when("$isUserAdmin", {
-      is: true,
-      then: Joi.allow(),
-      otherwise: Joi.forbidden(),
-    }),
+    user: forbiddenUnlessAdmin(Joi.string().uuid()),
     description: Joi.string().optional().allow("").max(4000),
     prompt: Joi.string().optional().allow("").max(30000),
     sourceUrl: sourceUrlSchema,
     nsfw: Joi.boolean(),
-    hidden: Joi.boolean().when("$isUserAdmin", {
-      is: true,
-      then: Joi.allow(),
-      otherwise: Joi.forbidden(),
-    }),
+    hidden: forbiddenUnlessAdmin(Joi.boolean()),
     ccbyLicense: Joi.boolean(),
     startKeyframe: Joi.string().uuid().allow(null),
     endKeyframe: Joi.string().uuid().allow(null),
@@ -111,6 +104,10 @@ export const updateDreamSchema: RequestValidationSchema = {
     mediaType: Joi.string()
       .valid(...Object.values(DreamMediaType))
       .optional(),
+    original_video: forbiddenUnlessAdmin(Joi.string().max(1024)),
+    status: forbiddenUnlessAdmin(
+      Joi.string().valid(...Object.values(DreamStatusType)),
+    ),
   }),
   params: Joi.object<DreamParamsRequest>().keys({
     uuid: Joi.string().uuid().required(),
@@ -147,7 +144,11 @@ export const createMultipartUploadDreamSchema: RequestValidationSchema = {
     extension: Joi.string()
       .valid(...ALLOWED_VIDEO_TYPES, ...ALLOWED_IMAGE_TYPES)
       .required(),
-    parts: Joi.number().greater(0).integer().required(),
+    parts: Joi.number()
+      .greater(0)
+      .integer()
+      .max(MAX_MULTIPART_PARTS)
+      .required(),
     description: Joi.string().optional().allow("").max(4000),
     sourceUrl: Joi.string()
       .uri({
@@ -162,11 +163,7 @@ export const createMultipartUploadDreamSchema: RequestValidationSchema = {
           "Invalid URL format. URL must start with http:// or https://",
       }),
     nsfw: Joi.boolean(),
-    hidden: Joi.boolean().when("$isUserAdmin", {
-      is: true,
-      then: Joi.allow(),
-      otherwise: Joi.forbidden(),
-    }),
+    hidden: forbiddenUnlessAdmin(Joi.boolean()),
     ccbyLicense: Joi.boolean(),
     mediaType: Joi.string()
       .valid(...Object.values(DreamMediaType))
@@ -182,7 +179,11 @@ export const createMultipartUploadFileSchema: RequestValidationSchema = {
     extension: Joi.string()
       .valid(...ALLOWED_VIDEO_TYPES, ...ALLOWED_IMAGE_TYPES)
       .required(),
-    parts: Joi.number().greater(0).integer().required(),
+    parts: Joi.number()
+      .greater(0)
+      .integer()
+      .max(MAX_MULTIPART_PARTS)
+      .required(),
     frameNumber: Joi.number().when("type", {
       is: DreamFileType.FILMSTRIP,
       then: Joi.required(),
@@ -234,7 +235,7 @@ export const completeMultipartUploadDreamSchema: RequestValidationSchema = {
       .valid(...ALLOWED_VIDEO_TYPES, ...ALLOWED_IMAGE_TYPES)
       .required(),
     uploadId: Joi.string().required(),
-    parts: Joi.array<CompletedPart>().required(),
+    parts: Joi.array<CompletedPart>().max(MAX_MULTIPART_PARTS).required(),
     frameNumber: Joi.number().when("type", {
       is: DreamFileType.FILMSTRIP,
       then: Joi.required(),

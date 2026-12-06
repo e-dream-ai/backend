@@ -73,6 +73,7 @@ describe("user.controller", () => {
     jest.mock("utils/user.util", () => ({
       __esModule: true,
       getUserSelectedColumns: () => ({}),
+      isAdmin: () => false,
     }));
     jest.mock("utils/transform.util", () => ({
       __esModule: true,
@@ -92,7 +93,7 @@ describe("user.controller", () => {
     });
   });
 
-  it("handleGetUser masks email when not admin/owner and signs URLs", async () => {
+  it("handleGetUser returns only public fields when not admin/owner", async () => {
     const { req, res, json, status } = createReqRes();
     req.params.uuid = "u2";
 
@@ -142,12 +143,7 @@ describe("user.controller", () => {
     expect(json).toHaveBeenCalledWith({
       success: true,
       data: {
-        user: expect.objectContaining({
-          email: undefined,
-          signupInvite: undefined,
-          avatar: "signed",
-          creditsResetAt: "2026-06-24T07:00:00.000Z",
-        }),
+        user: { id: 2, uuid: "u2", avatar: "signed" },
       },
     });
   });
@@ -304,8 +300,11 @@ describe("user.controller", () => {
     const { req, res, json, status } = createReqRes();
     req.params.uuid = "u1";
     (req as unknown as { file: { buffer: Buffer; mimetype: string } }).file = {
-      buffer: Buffer.from("x"),
-      mimetype: "image/jpeg",
+      buffer: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+        "base64",
+      ),
+      mimetype: "image/png",
     } as unknown as { buffer: Buffer; mimetype: string };
 
     const user = { id: 1, uuid: "u1" };
@@ -338,11 +337,6 @@ describe("user.controller", () => {
     jest.mock("clients/r2.client", () => ({
       __esModule: true,
       r2Client: { send },
-    }));
-    jest.mock("constants/file.constants", () => ({
-      __esModule: true,
-      MYME_TYPES: { JPEG: "image/jpeg" },
-      MYME_TYPES_EXTENSIONS: { "image/jpeg": "jpeg" },
     }));
     jest.mock("utils/responses.util", () => ({
       __esModule: true,

@@ -6,6 +6,7 @@ import {
 } from "database/repositories";
 import httpStatus from "http-status";
 import { In, Not } from "typeorm";
+import { Dream } from "entities";
 import {
   ClientDream,
   ClientPlaylist,
@@ -45,6 +46,7 @@ import {
   setUserLastClientPingAt,
 } from "utils/user.util";
 import { applySimulatedHello } from "utils/simulate-hello.util";
+import { whereVisible } from "utils/visibility.util";
 
 /**
  * Handles hello
@@ -219,15 +221,15 @@ export const handleGetDownloadUrl = async (
   req: RequestType<unknown, unknown, DreamParamsRequest>,
   res: ResponseType,
 ) => {
-  const user = res.locals.user;
+  const user = res.locals.user!;
   const dreamUUID: string = req.params.uuid!;
 
   try {
     const [dream] = await dreamRepository.find({
-      where: {
-        uuid: dreamUUID!,
+      where: whereVisible<Dream>(user, {
+        uuid: dreamUUID,
         mediaType: Not(DreamMediaType.IMAGE),
-      },
+      }),
       relations: { user: true, displayedOwner: true, playlistItems: true },
       select: getDreamSelectedColumns({
         originalVideo: true,
@@ -239,7 +241,7 @@ export const handleGetDownloadUrl = async (
       return handleNotFound(req as RequestType, res);
     }
 
-    await reduceUserQuota(user!, dream?.processedVideoSize ?? 0);
+    await reduceUserQuota(user, dream?.processedVideoSize ?? 0);
 
     // Transform dream to include presigned URLs
     const transformedDream = await transformDreamWithSignedUrls(dream);
@@ -270,13 +272,14 @@ export const handleGetDreams = async (
   res: ResponseType,
 ) => {
   const uuids: string[] = req.query.uuids ? req.query.uuids?.split(",") : [];
+  const user = res.locals.user!;
 
   try {
     const dreams = await dreamRepository.find({
-      where: {
+      where: whereVisible<Dream>(user, {
         uuid: In(uuids),
         mediaType: Not(DreamMediaType.IMAGE), // Exclude image dreams for native client
-      },
+      }),
       relations: {
         user: true,
         displayedOwner: true,
@@ -326,13 +329,14 @@ export const handleDreamsRequest = async (
   res: ResponseType,
 ) => {
   const uuids: string[] = (req.body.uuids as string[]) ?? [];
+  const user = res.locals.user!;
 
   try {
     const dreams = await dreamRepository.find({
-      where: {
+      where: whereVisible<Dream>(user, {
         uuid: In(uuids),
         mediaType: Not(DreamMediaType.IMAGE), // Exclude image dreams for native client
-      },
+      }),
       relations: {
         user: true,
         displayedOwner: true,

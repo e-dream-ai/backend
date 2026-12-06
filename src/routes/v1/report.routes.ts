@@ -1,6 +1,7 @@
 import { ROLES } from "constants/role.constants";
 import * as reportController from "controllers/report.controller";
 import { Router } from "express";
+import { reportRateLimiter } from "middlewares/rate-limit.middleware";
 import { requireAuth } from "middlewares/require-auth.middleware";
 import { checkRoleMiddleware } from "middlewares/role.middleware";
 import validatorMiddleware from "middlewares/validator.middleware";
@@ -204,6 +205,7 @@ reportRouter.post(
     ROLES.CREATOR_GROUP,
     ROLES.ADMIN_GROUP,
   ]),
+  reportRateLimiter,
   validatorMiddleware(createReportSchema),
   reportController.handleCreateReport,
 );

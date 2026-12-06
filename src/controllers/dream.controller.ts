@@ -1,13 +1,16 @@
 import { getOwnerId, getRetainedOwner } from "utils/ownership.util";
 import { ILike } from "typeorm";
-import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { tracker } from "clients/google-analytics";
-import { r2Client } from "clients/r2.client";
 import { redisClient } from "clients/redis.client";
 
 import { DREAM_MESSAGES } from "constants/messages/dream.constants";
 import { PAGINATION } from "constants/pagination.constants";
 import { ROLES } from "constants/role.constants";
+import {
+  DREAM_ADMIN_UPDATE_FIELDS,
+  DREAM_OWNER_UPDATE_FIELDS,
+} from "constants/update-fields.constants";
+import { pickDefined } from "utils/object.util";
 import {
   dreamRepository,
   userRepository,
@@ -18,7 +21,6 @@ import {
 } from "database/repositories";
 import { Dream, Keyframe, Report, User } from "entities";
 import httpStatus from "http-status";
-import env from "shared/env";
 import { APP_LOGGER } from "shared/logger";
 import {
   AbortMultipartUploadDreamRequest,
@@ -44,6 +46,7 @@ import {
   getDreamSelectedColumns,
   getIdleDreamStatus,
   handleVoteDream,
+  canViewDream,
   processDreamRequest,
   QUEUE_FAILURE_MESSAGE,
   refundReservedDreamCost,
@@ -71,6 +74,11 @@ import {
 } from "utils/r2.util";
 import { truncateString } from "utils/string.util";
 import { getUserIdentifier, isAdmin } from "utils/user.util";
+import {
+  getListOwnerUUID,
+  isContentOwner,
+  whereVisible,
+} from "utils/visibility.util";
 import { framesToSeconds } from "utils/video.utils";
 import {
   signKey,
@@ -95,7 +103,7 @@ import {
 import { markDreamProcessed } from "services/dream-processing.service";
 import {
   finalizeUploadedImageDream,
-  requestImageNormalization,
+  storeImageUpload,
 } from "services/image-ingest.service";
 
 const PENDING_DREAM_STATUSES = new Set<string>([
@@ -133,13 +141,24 @@ export const handleGetDreams = async (
     const skip = Number(req.query.skip) || PAGINATION.SKIP;
     const status =
       (req.query.status as DreamStatusType) || DreamStatusType.PROCESSED;
-    const userUUID = req.query.userUUID;
+    const viewer = res.locals.user!;
+    const ownerUUID = getListOwnerUUID(viewer, req.query.userUUID);
+    const canSeePrivate = isAdmin(viewer) || ownerUUID === viewer.uuid;
+
+    if (!canSeePrivate && status !== DreamStatusType.PROCESSED) {
+      return res
+        .status(httpStatus.OK)
+        .json(jsonResponse({ success: true, data: { dreams: [], count: 0 } }));
+    }
 
     const [dreams, count] = await dreamRepository.findAndCount({
-      where: { user: { uuid: userUUID }, status },
+      where: whereVisible<Dream>(viewer, {
+        user: { uuid: ownerUUID },
+        status,
+      }),
       relations: { user: true, displayedOwner: true },
       select: getDreamSelectedColumns({
-        originalVideo: isBrowser,
+        originalVideo: isBrowser && canSeePrivate,
         filmstrip: false,
       }),
       order: { created_at: "DESC" },
@@ -326,6 +345,10 @@ export const handleCreateMultipartUpload = async (
 
     if (!dream) {
       return handleNotFound(req as RequestType, res);
+    }
+
+    if (!isContentOwner(user, dream) && !isAdmin(user)) {
+      return handleForbidden(req as RequestType, res);
     }
 
     const uuid = dream.uuid;
@@ -937,12 +960,11 @@ export const handleGetDream = async (
     dream.reports = reports;
 
     /**
-     * remove original video if is not admin or owner or browser requested.
-     * EdreamSDK requests (worker / internal SDK) are always allowed regardless
-     * of ownership, since they are trusted server-side callers.
+     * original video is only for the owner or an admin, on browser or
+     * EdreamSDK (worker / internal SDK) requests
      */
     const isEdreamSdk = req.get("User-Agent")?.includes("EdreamSDK") ?? false;
-    if (!isEdreamSdk && (!isAllowed || !isBrowser)) {
+    if (!isAllowed || !(isBrowser || isEdreamSdk)) {
       delete dream.original_video;
     }
 
@@ -1347,29 +1369,11 @@ export const handleUpdateDream = async (
       return handleForbidden(req as RequestType, res);
     }
 
-    /*
-     * Check if the user is an admin
-     * remove fields from the updateData object if is not an admin
-     */
-    if (!isAdmin(user)) {
-      delete dream.featureRank;
-    }
-
-    /* eslint-disable @typescript-eslint/no-unused-vars */
-    const {
-      displayedOwner: _displayedOwner,
-      user: _user,
-      startKeyframe: _startKeyframe,
-      endKeyframe: _endKeyframe,
-      ...sanitizedDreamData
-    } = req.body;
-    /* eslint-enable @typescript-eslint/no-unused-vars */
-
     // Define an object to hold the fields that are allowed to be updated
-    let updateData: Partial<Dream> = sanitizedDreamData as Omit<
-      UpdateDreamRequest,
-      "displayedOwner" | "user" | "startKeyframe" | "endKeyframe"
-    >;
+    let updateData: Partial<Dream> = pickDefined(
+      req.body,
+      isUserAdmin ? DREAM_ADMIN_UPDATE_FIELDS : DREAM_OWNER_UPDATE_FIELDS,
+    );
 
     if (
       !isUserAdmin &&
@@ -1560,23 +1564,11 @@ export const handleUpdateThumbnailDream = async (
         extension: upload.extension,
         renderVersion: Date.now(),
       });
-      await r2Client.send(
-        new PutObjectCommand({
-          Bucket: env.R2_BUCKET_NAME,
-          Key: filePath,
-          Body: upload.buffer,
-          ContentType: upload.contentType || "image/jpeg",
-          CacheControl: "no-cache",
-          Expires: new Date(),
-        }),
-      );
-      if (upload.needsNormalization) {
-        requestImageNormalization({
-          object_key: filePath,
-          preset: "thumbnail",
-          cache_control: "no-cache",
-        });
-      }
+      await storeImageUpload({
+        upload,
+        objectKey: filePath,
+        cacheControl: "no-cache",
+      });
     }
 
     const updatedDream = await dreamRepository.save({
@@ -1932,6 +1924,10 @@ export const handleGetDreamPreview = async (
   const dreamUUID = req.params.uuid;
 
   try {
+    if (!(await canViewDream(res.locals.user!, dreamUUID))) {
+      return handleNotFound(req, res);
+    }
+
     const previewKey = `job:preview:${dreamUUID}`;
     const previewFrame = await redisClient.get(previewKey);
 

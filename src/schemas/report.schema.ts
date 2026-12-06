@@ -7,6 +7,9 @@ import {
 } from "types/report.types";
 import { RequestValidationSchema } from "types/validator.types";
 
+const MAX_COMMENTS_LENGTH = 4000;
+const MAX_LINK_LENGTH = 2000;
+
 export const requestReportSchema: RequestValidationSchema = {
   params: Joi.object<ReportParamsRequest>().keys({
     uuid: Joi.string().uuid().required(),
@@ -27,8 +30,11 @@ export const createReportSchema: RequestValidationSchema = {
   body: Joi.object<CreateReportRequest>().keys({
     dreamUUID: Joi.string().uuid().required(),
     typeId: Joi.number().positive().required(),
-    comments: Joi.string().empty().allow(""),
-    link: Joi.string().empty().allow(""),
+    comments: Joi.string().max(MAX_COMMENTS_LENGTH).allow(""),
+    link: Joi.string()
+      .uri({ scheme: ["http", "https"] })
+      .max(MAX_LINK_LENGTH)
+      .allow(""),
   }),
 };
 

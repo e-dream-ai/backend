@@ -27,8 +27,6 @@ export type GetDreamsQuery = {
 
 export type UpdateDreamRequest = {
   name?: string;
-  video?: string;
-  thumbnail?: string;
   activityLevel?: number;
   featureRank?: number;
   displayedOwner?: number;
@@ -36,6 +34,8 @@ export type UpdateDreamRequest = {
   startKeyframe?: string | null;
   endKeyframe?: string | null;
   render_duration?: number;
+  original_video?: string;
+  status?: DreamStatusType;
   nsfw?: boolean;
   hidden?: boolean;
   description?: string;

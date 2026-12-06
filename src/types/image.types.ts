@@ -17,6 +17,7 @@ export interface PreparedImageUpload {
   buffer: Buffer;
   contentType: string;
   extension: string;
+  preset: ImagePresetName;
   needsNormalization: boolean;
 }
 
@@ -24,4 +25,5 @@ export interface ImageNormalizeJobData {
   object_key: string;
   preset: ImagePresetName;
   cache_control?: string;
+  delete_on_failure?: boolean;
 }

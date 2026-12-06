@@ -2,6 +2,7 @@ import { getOwnerId } from "utils/ownership.util";
 import { Dream, FeedItem, PlaylistItem, User, Vote } from "entities";
 import appDataSource from "database/app-data-source";
 import { FindOptionsSelect, FindOptionsWhere, ILike } from "typeorm";
+import { validate as isUuid } from "uuid";
 import { getUserSelectedColumns } from "./user.util";
 import { FeedItemType } from "types/feed-item.types";
 import { APP_LOGGER } from "shared/logger";
@@ -9,6 +10,7 @@ import { VOTE_FIELDS, VoteType } from "types/vote.types";
 import { DreamMediaType, DreamStatusType } from "types/dream.types";
 import { getKeyframeSelectedColumns } from "./keyframe.util";
 import { getPlaylistFindOptionsWhere } from "./playlist.util";
+import { whereVisible } from "./visibility.util";
 import {
   parsePromptJson,
   getAlgorithmFromPrompt,
@@ -19,6 +21,11 @@ import {
 import { queueWorkerJob, queueVideoIngestJob } from "./worker-queue.util";
 import { getModelById } from "constants/models.constants";
 import { calculateJobCostUsd, InvalidJobParamsError } from "./cost.util";
+import {
+  JobParams,
+  assertSourceDreamsVisible,
+  buildJobParams,
+} from "./job-params.util";
 import { PROVIDERS } from "types/model.types";
 import {
   InsufficientCreditsError,
@@ -72,6 +79,14 @@ export const refundReservedDreamCost = async (
   }
 };
 
+export const canViewDream = async (
+  viewer: User,
+  uuid: unknown,
+): Promise<boolean> =>
+  typeof uuid === "string" &&
+  isUuid(uuid) &&
+  dreamRepository.exists({ where: whereVisible<Dream>(viewer, { uuid }) });
+
 export const resolveDreamQueue = (dream: PromptCarrier): string | null => {
   const promptJson = parsePromptJson(dream);
   if (!promptJson) return null;
@@ -106,21 +121,23 @@ export const processDreamRequest = async (
 
         let useGlobalKey = true;
         let chargedUsd: number | null = null;
-        const model = getModelById(algorithm);
-        if (model?.provider === PROVIDERS.FAL && model.pricing) {
-          try {
+        let jobParams: JobParams;
+        try {
+          jobParams = buildJobParams(algorithm, promptJson);
+          await assertSourceDreamsVisible(getOwnerId(dream), jobParams);
+
+          const model = getModelById(algorithm);
+          if (model?.provider === PROVIDERS.FAL && model.pricing) {
             const costUsd = calculateJobCostUsd(algorithm, {
               durationSec:
-                typeof promptJson.duration === "number"
-                  ? promptJson.duration
+                typeof jobParams.duration === "number"
+                  ? jobParams.duration
                   : undefined,
               imageSize:
-                typeof promptJson.size === "string"
-                  ? promptJson.size
-                  : undefined,
+                typeof jobParams.size === "string" ? jobParams.size : undefined,
               creativity:
-                typeof promptJson.creativity === "string"
-                  ? promptJson.creativity
+                typeof jobParams.creativity === "string"
+                  ? jobParams.creativity
                   : undefined,
             });
             useGlobalKey = await resolveProviderKeyDecision({
@@ -129,24 +146,24 @@ export const processDreamRequest = async (
               costUsd: costUsd!,
             });
             if (useGlobalKey) chargedUsd = costUsd;
-          } catch (error) {
-            if (
-              error instanceof InsufficientCreditsError ||
-              error instanceof InvalidJobParamsError
-            ) {
-              await failDreamWithError(dream, error.message);
-              return {
-                status: "rejected",
-                errorCode: error.code,
-                isPromptBased: true,
-              };
-            }
-            throw error;
           }
+        } catch (error) {
+          if (
+            error instanceof InsufficientCreditsError ||
+            error instanceof InvalidJobParamsError
+          ) {
+            await failDreamWithError(dream, error.message);
+            return {
+              status: "rejected",
+              errorCode: error.code,
+              isPromptBased: true,
+            };
+          }
+          throw error;
         }
 
         const jobData = {
-          ...promptJson,
+          ...jobParams,
           dream_uuid: dream.uuid,
           user_id: getOwnerId(dream),
           use_global_key: useGlobalKey,
@@ -395,42 +412,39 @@ export const handleVoteDream = async ({
   user: User;
   voteType: VoteType;
 }) => {
-  let [vote] = await voteRepository.find({
-    where: { dream: { id: dream.id }, user: { id: user?.id } },
+  await appDataSource.transaction(async (manager) => {
+    await manager.findOne(Dream, {
+      where: { id: dream.id },
+      select: { id: true },
+      lock: { mode: "pessimistic_write" },
+    });
+
+    const previousVote = await manager.findOne(Vote, {
+      where: { dream: { id: dream.id }, user: { id: user.id } },
+    });
+    const vote = previousVote ?? manager.create(Vote, { dream, user });
+    const previousType = previousVote?.vote;
+
+    vote.vote = voteType;
+    await manager.save(vote);
+
+    const countChange = (type: VoteType): number =>
+      Number(voteType === type) - Number(previousType === type);
+
+    await manager
+      .createQueryBuilder()
+      .update(Dream)
+      .whereInIds([dream.id])
+      .set({
+        upvotes: () => "GREATEST(upvotes + :upvoteChange, 0)",
+        downvotes: () => "GREATEST(downvotes + :downvoteChange, 0)",
+      })
+      .setParameters({
+        upvoteChange: countChange(VoteType.UPVOTE),
+        downvoteChange: countChange(VoteType.DOWNVOTE),
+      })
+      .execute();
   });
-
-  // current operation is upvote or downvote
-  const isUpvote = voteType === VoteType.UPVOTE;
-  const isDownvote = voteType === VoteType.DOWNVOTE;
-
-  // previous data was upvote or downvote
-  const wasUpvote = vote ? vote.vote === VoteType.UPVOTE : false;
-  const wasDownvote = vote ? vote.vote === VoteType.DOWNVOTE : false;
-
-  if (!vote) {
-    vote = new Vote();
-    vote.dream = dream;
-    vote.user = user!;
-  }
-
-  vote.vote = voteType;
-  // save vote
-  await voteRepository.save(vote);
-
-  // calculate upvotes and downvotes changes
-  const upvoteChange: number = (isUpvote ? 1 : 0) - (wasUpvote ? 1 : 0);
-  const downvoteChange: number = (isDownvote ? 1 : 0) - (wasDownvote ? 1 : 0);
-
-  // Actualiza los conteos de votos
-  await dreamRepository
-    .createQueryBuilder()
-    .update(Dream)
-    .whereInIds([dream.id])
-    .set({
-      upvotes: () => `GREATEST(upvotes + ${upvoteChange}, 0)`,
-      downvotes: () => `GREATEST(downvotes + ${downvoteChange}, 0)`,
-    })
-    .execute();
 };
 
 /**
@@ -516,6 +530,7 @@ export const getTopDreams = async (take: number = 50) => {
  */
 export const getVotedDreams = async (
   uuid: string,
+  viewer: User,
   options: {
     voteType?: VoteType;
     take: number;
@@ -532,13 +547,17 @@ export const getVotedDreams = async (
     ...(voteType && { vote: voteType }),
   };
 
-  const where = searchILike
-    ? [
-      { ...baseWhere, dream: { name: searchILike } },
-      { ...baseWhere, dream: { user: { name: searchILike } } },
-      { ...baseWhere, dream: { displayedOwner: { name: searchILike } } },
-    ]
-    : baseWhere;
+  const dreamWhere = whereVisible<Dream>(
+    viewer,
+    searchILike
+      ? [
+        { name: searchILike },
+        { user: { name: searchILike } },
+        { displayedOwner: { name: searchILike } },
+      ]
+      : {},
+  );
+  const where = dreamWhere.map((dream) => ({ ...baseWhere, dream }));
 
   const [votes, count] = await voteRepository.findAndCount({
     where,

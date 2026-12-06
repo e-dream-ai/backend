@@ -31,6 +31,7 @@ describe("keyframe.controller", () => {
       __esModule: true,
       findOneKeyframe: jest.fn().mockResolvedValue({ id: 9 }),
       getKeyframeSelectedColumns: () => ({}),
+      keepVisibleKeyframeDreams: <T>(keyframe: T) => keyframe,
     }));
     jest.mock("utils/transform.util", () => ({
       __esModule: true,
@@ -68,6 +69,7 @@ describe("keyframe.controller", () => {
       __esModule: true,
       getKeyframeSelectedColumns: () => ({}),
       getKeyframeFindOptionsRelations: () => ({}),
+      keepVisibleKeyframeDreams: <T>(keyframe: T) => keyframe,
     }));
     jest.mock("utils/transform.util", () => ({
       __esModule: true,
@@ -267,6 +269,7 @@ describe("keyframe.controller", () => {
         .mockResolvedValueOnce(keyframe)
         .mockResolvedValueOnce(updated),
       getKeyframeSelectedColumns: () => ({}),
+      keepVisibleKeyframeDreams: <T>(keyframe: T) => keyframe,
     }));
     jest.mock("utils/permissions.util", () => ({
       __esModule: true,

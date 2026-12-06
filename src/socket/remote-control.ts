@@ -9,7 +9,10 @@ import { Socket } from "socket.io";
 import { REMOTE_CONTROLS, RemoteControlEvent } from "types/socket.types";
 import { VoteType } from "types/vote.types";
 import { getRequestContext } from "utils/api.util";
+import { isWorkOSSessionActive } from "utils/workos.util";
+import { getSessionRoom } from "socket/io";
 import {
+  canViewDream,
   findOneDream,
   getDreamSelectedColumns,
   handleVoteDream,
@@ -52,19 +55,52 @@ const STATE_SYNC_TTL_SECONDS = 300;
 const getUserStateSyncKey = (userId: number) => `user:state_sync:${userId}`;
 
 const ACCOUNT_STATUS_CHECK_INTERVAL_MS = 60_000;
+const SESSION_STATUS_CHECK_INTERVAL_MS = 15 * 60_000;
+
+const createIntervalGate = (intervalMs: number) => {
+  let checkedAt = Date.now();
+
+  return (): boolean => {
+    if (Date.now() - checkedAt < intervalMs) return false;
+    checkedAt = Date.now();
+    return true;
+  };
+};
 
 export const remoteControlConnectionListener = async (socket: Socket) => {
   const user: User = socket.data.user;
+  const sessionId: string | undefined = socket.data.sessionId;
 
-  let accountCheckedAt = Date.now();
+  const isAccountCheckDue = createIntervalGate(
+    ACCOUNT_STATUS_CHECK_INTERVAL_MS,
+  );
+  const isSessionCheckDue = createIntervalGate(
+    SESSION_STATUS_CHECK_INTERVAL_MS,
+  );
+
+  const isAccountActive = async (): Promise<boolean> => {
+    const account = await userRepository.findOne({
+      where: { id: user.id },
+      select: { id: true, role: { id: true, name: true } },
+      relations: { role: true },
+    });
+    if (account) user.role = account.role;
+
+    return Boolean(account);
+  };
+
+  const isSessionActive = async (): Promise<boolean> =>
+    !sessionId ||
+    !user.workOSId ||
+    isWorkOSSessionActive(user.workOSId, sessionId);
+
   socket.use(async (_packet, next) => {
-    if (Date.now() - accountCheckedAt < ACCOUNT_STATUS_CHECK_INTERVAL_MS) {
-      return next();
-    }
-    accountCheckedAt = Date.now();
-
     try {
-      if (!(await userRepository.existsBy({ id: user.id }))) {
+      const isActive =
+        (!isAccountCheckDue() || (await isAccountActive())) &&
+        (!isSessionCheckDue() || (await isSessionActive()));
+
+      if (!isActive) {
         socket.disconnect(true);
         return;
       }
@@ -74,6 +110,8 @@ export const remoteControlConnectionListener = async (socket: Socket) => {
       next();
     }
   });
+
+  if (sessionId) socket.join(getSessionRoom(sessionId));
 
   const clientInfo = getRequestContext(socket.request.headers);
 
@@ -189,7 +227,7 @@ export const remoteControlConnectionListener = async (socket: Socket) => {
   socket.on(STATE_SYNC_EVENT, handleStateSyncEvent({ socket, roomId, user }));
 
   socket.on(JOIN_DREAM_ROOM_EVENT, async (dreamUuid: string) => {
-    if (dreamUuid) {
+    if (await canViewDream(user, dreamUuid).catch(() => false)) {
       const dreamRoomId = `DREAM:${dreamUuid}`;
       socket.join(dreamRoomId);
       APP_LOGGER.info(`Socket ${socket.id} joined dream room ${dreamRoomId}`);

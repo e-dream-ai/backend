@@ -2,6 +2,10 @@ import { ROLES } from "constants/role.constants";
 import * as authController from "controllers/auth.controller";
 import * as userController from "controllers/user.controller";
 import { Router } from "express";
+import {
+  loginRateLimiter,
+  signupRateLimiter,
+} from "middlewares/rate-limit.middleware";
 import { requireAuth } from "middlewares/require-auth.middleware";
 import validatorMiddleware from "middlewares/validator.middleware";
 import { checkRoleMiddleware } from "middlewares/role.middleware";
@@ -141,6 +145,7 @@ authRouter.get(
  */
 authRouter.post(
   "/login",
+  loginRateLimiter,
   validatorMiddleware(loginSchemaV2),
   authController.loginWithPassword,
 );
@@ -231,6 +236,7 @@ authRouter.post(
  */
 authRouter.post(
   "/magic",
+  loginRateLimiter,
   validatorMiddleware(magicSchemaV2),
   authController.loginWithMagicAuth,
 );
@@ -238,7 +244,7 @@ authRouter.post(
 /**
  * @swagger
  * /api/v2/auth/logout:
- *  get:
+ *  post:
  *    tags:
  *      - auth-v2
  *    summary: Logout user
@@ -257,7 +263,10 @@ authRouter.post(
  *            schema:
  *              $ref: '#/components/schemas/BadApiResponse'
  */
-authRouter.get("/logout", requireAuth, authController.logout);
+authRouter
+  .route("/logout")
+  .post(requireAuth, authController.logout)
+  .get(requireAuth, authController.logout);
 
 /**
  * @swagger
@@ -345,6 +354,7 @@ authRouter.post("/refresh", authController.refreshWorkOS);
  */
 authRouter.post(
   "/signup",
+  signupRateLimiter,
   validatorMiddleware(signupSchemaV2),
   authController.handleSignUpV2,
 );
@@ -383,6 +393,7 @@ authRouter.post(
  */
 authRouter.post(
   "/create-password-reset",
+  loginRateLimiter,
   validatorMiddleware(createPasswordResetV2),
   authController.handleCreatePasswordReset,
 );

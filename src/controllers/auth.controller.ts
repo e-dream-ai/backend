@@ -65,7 +65,6 @@ import {
   transformDreamWithSignedUrls,
   transformCurrentPlaylistWithSignedUrls,
 } from "utils/transform.util";
-import { userRepository } from "database/repositories";
 import { setUserDefaultPlaylist } from "utils/socket.util";
 import { findSessionUser } from "utils/session-user.util";
 import { disconnectRoom, getSessionRoom } from "socket/io";
@@ -160,13 +159,8 @@ export const fetchCognitoUser = async (accessToken: string) => {
  * @returns {User} Returns user
  *
  */
-export const fetchUserByCognitoId = async (cognitoId: string) => {
-  const user = await userRepository.findOne({
-    where: { cognitoId },
-    relations: { role: true, currentPlaylist: true, currentDream: true },
-  });
-  return user;
-};
+export const fetchUserByCognitoId = (cognitoId: string) =>
+  findSessionUser({ cognitoId });
 
 /**
  * Fetch user by id

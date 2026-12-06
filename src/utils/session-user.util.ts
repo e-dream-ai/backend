@@ -33,6 +33,17 @@ const getSessionUserSelect = (): FindOptionsSelect<User> => ({
   },
 });
 
+const CURRENT_CONTENT_KEYS = ["currentDream", "currentPlaylist"] as const;
+
+const hideUnviewableCurrentContent = (user: User): User => {
+  for (const key of CURRENT_CONTENT_KEYS) {
+    const content = user[key];
+    if (content && !canViewContent(user, content)) user[key] = null;
+  }
+
+  return user;
+};
+
 export const findSessionUser = async (
   where: FindOptionsWhere<User>,
 ): Promise<User | null> => {
@@ -42,9 +53,5 @@ export const findSessionUser = async (
     select: getSessionUserSelect(),
   });
 
-  if (user?.currentDream && !canViewContent(user, user.currentDream)) {
-    user.currentDream = null;
-  }
-
-  return user;
+  return user && hideUnviewableCurrentContent(user);
 };

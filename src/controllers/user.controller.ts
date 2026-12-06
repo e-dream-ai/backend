@@ -186,7 +186,7 @@ export const handleGetUsers = async (
       select: canSeePrivateFields
         ? getUserSelectedColumns()
         : PUBLIC_USER_COLUMNS,
-      order: { created_at: "DESC" },
+      order: { id: "DESC" },
       take,
       skip,
     });

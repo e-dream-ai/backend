@@ -188,6 +188,12 @@ describe("user.controller", () => {
       findOnePlaylist: jest.fn().mockResolvedValue({ id: 99 }),
       getPlaylistSelectedColumns: () => ({}),
     }));
+    jest.mock("utils/transform.util", () => ({
+      __esModule: true,
+      transformCurrentPlaylistWithSignedUrls: jest
+        .fn()
+        .mockImplementation(async (playlist: unknown) => playlist),
+    }));
     jest.mock("utils/responses.util", () => ({
       __esModule: true,
       jsonResponse: (p: unknown) => p,

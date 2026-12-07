@@ -6,7 +6,7 @@ import {
 } from "database/repositories";
 import httpStatus from "http-status";
 import { In, Not } from "typeorm";
-import { Dream } from "entities";
+import { Dream, Playlist } from "entities";
 import {
   ClientDream,
   ClientPlaylist,
@@ -173,7 +173,7 @@ export const handleGetPlaylist = async (
 
   try {
     const playlist = await findOnePlaylist({
-      where: { uuid },
+      where: whereVisible<Playlist>(user, { uuid }),
       select: getPlaylistSelectedColumns({ featureRank: true }),
       /**
        * Filter to get only processed dreams for client

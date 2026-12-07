@@ -53,6 +53,7 @@ import {
   transformUsersWithSignedUrls,
   transformUserWithSignedUrls,
   transformDreamsWithSignedUrls,
+  transformCurrentPlaylistWithSignedUrls,
 } from "utils/transform.util";
 
 export const handleDeleteAccount = async (
@@ -385,7 +386,9 @@ export const handleGetAuthenticatedUserPlaylist = async (
     return res.status(httpStatus.OK).json(
       jsonResponse({
         success: true,
-        data: { playlist },
+        data: {
+          playlist: await transformCurrentPlaylistWithSignedUrls(playlist),
+        },
       }),
     );
   } catch (err) {

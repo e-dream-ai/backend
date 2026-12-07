@@ -27,11 +27,7 @@ const KEYFRAME_DREAM_COLUMNS: FindOptionsSelect<Dream> = {
   displayedOwner: PUBLIC_USER_COLUMNS,
 };
 
-export const getKeyframeSelectedColumns = ({
-  userEmail,
-}: {
-  userEmail?: boolean;
-} = {}): FindOptionsSelect<Keyframe> => {
+export const getKeyframeSelectedColumns = (): FindOptionsSelect<Keyframe> => {
   return {
     id: true,
     userId: true,
@@ -41,7 +37,7 @@ export const getKeyframeSelectedColumns = ({
     created_at: true,
     updated_at: true,
     deleted_at: true,
-    user: getUserSelectedColumns({ userEmail }),
+    user: getUserSelectedColumns(),
     displayedOwner: PUBLIC_USER_COLUMNS,
     dreamsStartingWith: KEYFRAME_DREAM_COLUMNS,
     dreamsEndingWith: KEYFRAME_DREAM_COLUMNS,

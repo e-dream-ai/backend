@@ -10,17 +10,20 @@ import {
   populatePlaylistThumbnails,
 } from "utils/playlist-summary.util";
 import { getOwnerId } from "utils/ownership.util";
-import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { tracker } from "clients/google-analytics";
-import { r2Client } from "clients/r2.client";
 
 import { prepareImageUpload } from "utils/image.util";
-import { requestImageNormalization } from "services/image-ingest.service";
+import { storeImageUpload } from "services/image-ingest.service";
 import { GENERAL_MESSAGES } from "constants/messages/general.constants";
 import { THUMBNAIL } from "constants/multimedia.constants";
 import { PAGINATION } from "constants/pagination.constants";
 import { PLAYLIST_PREFIX } from "constants/playlist.constants";
 import { ROLES } from "constants/role.constants";
+import {
+  PLAYLIST_ADMIN_UPDATE_FIELDS,
+  PLAYLIST_OWNER_UPDATE_FIELDS,
+} from "constants/update-fields.constants";
+import { pickDefined } from "utils/object.util";
 import appDataSource from "database/app-data-source";
 import {
   defaultPlaylistRepository,
@@ -33,7 +36,6 @@ import {
 } from "database/repositories";
 import { FeedItem, Playlist, PlaylistKeyframe, User } from "entities";
 import httpStatus from "http-status";
-import env from "shared/env";
 import { ILike } from "typeorm";
 import { RequestType, ResponseType } from "types/express.types";
 import { FeedItemType } from "types/feed-item.types";
@@ -88,6 +90,7 @@ import {
   handleInternalServerError,
 } from "utils/responses.util";
 import { getUserIdentifier, isAdmin } from "utils/user.util";
+import { getListOwnerUUID, whereVisible } from "utils/visibility.util";
 import {
   transformPlaylistsWithSignedUrls,
   transformPlaylistWithSignedUrls,
@@ -402,7 +405,9 @@ export const handleGetPlaylistPlaybackItems = async (
       return handleNotFound(req as RequestType, res);
     }
 
-    const items = await getPlaylistPlaybackItems(playlist.id);
+    const items = await transformPlaylistItemsWithSignedUrls(
+      await getPlaylistPlaybackItems(playlist.id, user),
+    );
 
     return res
       .status(httpStatus.OK)
@@ -629,20 +634,28 @@ export const handleGetPlaylists = async (
   req: RequestType<unknown, GetPlaylistQuery>,
   res: ResponseType,
 ) => {
-  const take = Math.min(Number(req.query.take) || PAGINATION.TAKE, 5000);
+  const take = Math.min(
+    Number(req.query.take) || PAGINATION.TAKE,
+    PAGINATION.MAX_TAKE,
+  );
   const skip = Number(req.query.skip) || PAGINATION.SKIP;
-  const userUUID: string = req.query.userUUID!;
+  const currentUser = res.locals.user!;
 
   const searchTerm = req.query?.search ? String(req.query.search) : undefined;
   const searchILike = searchTerm ? ILike(`%${searchTerm}%`) : undefined;
 
-  const userCondition = { uuid: userUUID };
-  const where = searchILike
-    ? [
-      { user: userCondition, name: searchILike },
-      { user: userCondition, displayedOwner: { name: searchILike } },
-    ]
-    : { user: userCondition };
+  const userCondition = {
+    uuid: getListOwnerUUID(currentUser, req.query.userUUID),
+  };
+  const where = whereVisible<Playlist>(
+    currentUser,
+    searchILike
+      ? [
+        { user: userCondition, name: searchILike },
+        { user: userCondition, displayedOwner: { name: searchILike } },
+      ]
+      : { user: userCondition },
+  );
 
   try {
     const [playlists, count] = await playlistRepository.findAndCount({
@@ -654,10 +667,9 @@ export const handleGetPlaylists = async (
       skip,
     });
 
-    const currentUser = res.locals.user;
     const isUserAdmin = isAdmin(currentUser);
     await populatePlaylistThumbnails(playlists, {
-      userId: currentUser!.id,
+      userId: currentUser.id,
       isAdmin: isUserAdmin,
       nsfw: currentUser?.nsfw,
     });
@@ -667,7 +679,7 @@ export const handleGetPlaylists = async (
       await transformPlaylistsWithSignedUrls(playlists);
 
     await attachPlaylistProgress(transformedPlaylists, {
-      userId: currentUser!.id,
+      userId: currentUser.id,
       isAdmin: isUserAdmin,
       nsfw: currentUser?.nsfw,
     });
@@ -793,20 +805,11 @@ export const handleUpdatePlaylist = async (
       return handleForbidden(req as RequestType, res);
     }
 
-    /* eslint-disable @typescript-eslint/no-unused-vars */
-    const {
-      displayedOwner: _displayedOwner,
-      user: _user,
-      prompt: _prompt,
-      ...sanitizedData
-    } = req.body;
-    /* eslint-enable @typescript-eslint/no-unused-vars */
-
     // Define an object to hold the fields that are allowed to be updated
-    let updateData: Partial<Playlist> = sanitizedData as Omit<
-      UpdatePlaylistRequest,
-      "displayedOwner" | "user" | "prompt"
-    >;
+    let updateData: Partial<Playlist> = pickDefined(
+      req.body,
+      isUserAdmin ? PLAYLIST_ADMIN_UPDATE_FIELDS : PLAYLIST_OWNER_UPDATE_FIELDS,
+    );
 
     if (req.body.prompt !== undefined) {
       updateData = {
@@ -852,14 +855,6 @@ export const handleUpdatePlaylist = async (
         { playlistItem: { id: playlist.id } },
         { user: newOwner },
       );
-    }
-
-    if (!isAdmin(user)) {
-      /*
-       * Check if the user is an admin
-       * remove fields from the updateData object if is not an admin
-       */
-      updateData = { ...updateData };
     }
 
     await playlistRepository.update(playlist.id, {
@@ -978,23 +973,11 @@ export const handleUpdateThumbnailPlaylist = async (
       newThumbnail = `${playlistFolder}/${THUMBNAIL}-${Date.now()}.${
         upload.extension
       }`;
-      await r2Client.send(
-        new PutObjectCommand({
-          Bucket: env.R2_BUCKET_NAME,
-          Key: newThumbnail,
-          Body: upload.buffer,
-          ContentType: upload.contentType || "image/jpeg",
-          CacheControl: "no-cache",
-          Expires: new Date(),
-        }),
-      );
-      if (upload.needsNormalization) {
-        requestImageNormalization({
-          object_key: newThumbnail,
-          preset: "thumbnail",
-          cache_control: "no-cache",
-        });
-      }
+      await storeImageUpload({
+        upload,
+        objectKey: newThumbnail,
+        cacheControl: "no-cache",
+      });
     }
 
     await playlistRepository.update(
@@ -1629,10 +1612,13 @@ export const handleCancelPlaylist = async (
   res: ResponseType,
 ) => {
   try {
-    const playlist = await loadPlaylistForOwnerAction(req, res);
-    if (!playlist) return;
+    const loaded = await loadEnhancePlaylistForRun(req, res);
+    if (!loaded) return;
 
-    const result = await cancelEnhancePlaylist(playlist.id);
+    const result = await cancelEnhancePlaylist({
+      playlist: loaded.playlist,
+      user: res.locals.user!,
+    });
 
     return res
       .status(httpStatus.OK)

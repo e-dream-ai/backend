@@ -16,6 +16,10 @@ import {
   UpdatePlaylistRequest,
 } from "types/playlist.types";
 import { RequestValidationSchema } from "types/validator.types";
+import {
+  forbiddenUnlessAdmin,
+  strippedUnlessAdmin,
+} from "schemas/admin.schema";
 
 export const requestPlaylistSchema: RequestValidationSchema = {
   query: Joi.object<GetPlaylistQuery>().keys({
@@ -34,16 +38,12 @@ export const createPlaylistSchema: RequestValidationSchema = {
     name: Joi.string().required(),
     description: Joi.string().max(4000).allow(""),
     nsfw: Joi.boolean(),
-    hidden: Joi.boolean().when("$isUserAdmin", {
-      is: true,
-      then: Joi.allow(),
-      otherwise: Joi.forbidden(),
-    }),
+    hidden: forbiddenUnlessAdmin(Joi.boolean()),
     loops: Joi.number().integer().min(0),
     transitionTime: Joi.number().min(0).max(60).allow(null),
     prompt: Joi.alternatives().try(
-      Joi.object().unknown(true),
       Joi.string().max(30000),
+      Joi.object().unknown(true),
     ),
   }),
 };
@@ -52,23 +52,16 @@ export const updatePlaylistSchema: RequestValidationSchema = {
   body: Joi.object<UpdatePlaylistRequest>().keys({
     name: Joi.string().required().max(100),
     description: Joi.string().max(4000).allow(""),
-    featureRank: Joi.number().integer(),
+    featureRank: strippedUnlessAdmin(Joi.number().integer()),
     displayedOwner: Joi.number().greater(0).integer(),
-    hidden: Joi.boolean().when("$isUserAdmin", {
-      is: true,
-      then: Joi.allow(),
-      otherwise: Joi.forbidden(),
-    }),
+    nsfw: Joi.boolean(),
+    hidden: forbiddenUnlessAdmin(Joi.boolean()),
     loops: Joi.number().integer().min(0),
     transitionTime: Joi.number().min(0).max(60).allow(null),
-    user: Joi.string().uuid().when("$isUserAdmin", {
-      is: true,
-      then: Joi.allow(),
-      otherwise: Joi.forbidden(),
-    }),
+    user: forbiddenUnlessAdmin(Joi.string().uuid()),
     prompt: Joi.alternatives().try(
-      Joi.object().unknown(true),
       Joi.string().max(30000),
+      Joi.object().unknown(true),
     ),
   }),
   params: Joi.object<PlaylistParamsRequest>().keys({
@@ -90,7 +83,7 @@ export const previewRunPlaylistSchema: RequestValidationSchema = {
     source_playlist_uuid: Joi.string().uuid(),
     params: Joi.object().pattern(
       Joi.string(),
-      Joi.alternatives(Joi.number(), Joi.string(), Joi.boolean()),
+      Joi.alternatives(Joi.string(), Joi.number(), Joi.boolean()),
     ),
   }),
 };

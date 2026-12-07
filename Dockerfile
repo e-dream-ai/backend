@@ -1,14 +1,16 @@
-FROM node:20-alpine
+FROM node:22-alpine
+
+RUN corepack enable
 
 WORKDIR /app
 
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
+
 COPY . .
-
-RUN npm install
-RUN npm run build
-
-EXPOSE 4000
-
-CMD [ "npm", "run", "start" ]
+RUN pnpm run build
 
 ENV PORT=4000
+EXPOSE 4000
+
+CMD [ "pnpm", "run", "start" ]

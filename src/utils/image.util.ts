@@ -3,17 +3,18 @@ import type { Readable } from "stream";
 import { imageSize } from "image-size";
 import {
   IMAGE_MAX_DIMENSIONS,
+  MAX_IMAGE_INPUT_PIXELS,
+  UNSUPPORTED_IMAGE_MESSAGE,
+  UPLOADABLE_IMAGE_TYPES,
   WEBP_EXTENSION,
-  WEBP_MIME_TYPE,
 } from "constants/image.constants";
-import { MYME_TYPES_EXTENSIONS } from "constants/file.constants";
+import { getMimeTypeFromExtension } from "constants/file.constants";
 import type {
   ImageDigest,
   ImageInfo,
   ImagePresetName,
   PreparedImageUpload,
 } from "types/image.types";
-import { extractFileExtension } from "utils/r2.util";
 
 export const digestImageStream = async (
   stream: Readable,
@@ -59,27 +60,27 @@ export const isNormalizedImage = (
   (info.orientation === undefined || info.orientation === 1) &&
   Math.max(info.width, info.height) <= IMAGE_MAX_DIMENSIONS[preset];
 
+export const inspectUploadableImage = (
+  buffer: Uint8Array,
+): ImageInfo | null => {
+  const info = inspectImage(buffer);
+  if (!info || !UPLOADABLE_IMAGE_TYPES.has(info.type)) return null;
+  if (info.width * info.height > MAX_IMAGE_INPUT_PIXELS) return null;
+  return info;
+};
+
 export const prepareImageUpload = (
   file: Express.Multer.File,
   preset: ImagePresetName,
 ): PreparedImageUpload => {
-  const info = inspectImage(file.buffer);
-
-  if (info && isNormalizedImage(info, preset)) {
-    return {
-      buffer: file.buffer,
-      contentType: WEBP_MIME_TYPE,
-      extension: WEBP_EXTENSION,
-      needsNormalization: false,
-    };
-  }
+  const info = inspectUploadableImage(file.buffer);
+  if (!info) throw new Error(UNSUPPORTED_IMAGE_MESSAGE);
 
   return {
     buffer: file.buffer,
-    contentType: file.mimetype,
-    extension:
-      MYME_TYPES_EXTENSIONS[file.mimetype] ??
-      extractFileExtension(file.originalname),
-    needsNormalization: true,
+    contentType: getMimeTypeFromExtension(info.type),
+    extension: info.type,
+    preset,
+    needsNormalization: !isNormalizedImage(info, preset),
   };
 };

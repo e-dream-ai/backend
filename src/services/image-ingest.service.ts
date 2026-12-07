@@ -1,3 +1,5 @@
+import { PutObjectCommand } from "@aws-sdk/client-s3";
+import { r2Client } from "clients/r2.client";
 import {
   IMAGE_HEADER_BYTES,
   IMAGE_READ_TIMEOUT_MS,
@@ -5,9 +7,13 @@ import {
   WEBP_EXTENSION,
 } from "constants/image.constants";
 import { Dream } from "entities";
+import env from "shared/env";
 import { APP_LOGGER } from "shared/logger";
 import { DreamMediaType } from "types/dream.types";
-import type { ImageNormalizeJobData } from "types/image.types";
+import type {
+  ImageNormalizeJobData,
+  PreparedImageUpload,
+} from "types/image.types";
 import {
   digestImageStream,
   inspectImage,
@@ -25,6 +31,36 @@ export const requestImageNormalization = (
   jobData: ImageNormalizeJobData,
 ): void => {
   void queueImageNormalizeJob(jobData);
+};
+
+export const storeImageUpload = async ({
+  upload,
+  objectKey,
+  cacheControl,
+}: {
+  upload: PreparedImageUpload;
+  objectKey: string;
+  cacheControl: string;
+}): Promise<void> => {
+  await r2Client.send(
+    new PutObjectCommand({
+      Bucket: env.R2_BUCKET_NAME,
+      Key: objectKey,
+      Body: upload.buffer,
+      ContentType: upload.contentType,
+      CacheControl: cacheControl,
+      Expires: new Date(),
+    }),
+  );
+
+  if (upload.needsNormalization) {
+    requestImageNormalization({
+      object_key: objectKey,
+      preset: upload.preset,
+      cache_control: cacheControl,
+      delete_on_failure: true,
+    });
+  }
 };
 
 const canFinalizeInline = (dream: Dream, objectKey: string): boolean =>

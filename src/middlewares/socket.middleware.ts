@@ -3,7 +3,10 @@ import { ExtendedError } from "socket.io/dist/namespace";
 import { fetchUserByCognitoId } from "controllers/auth.controller";
 import { APP_LOGGER } from "shared/logger";
 import { validateCognitoJWT } from "utils/auth.util";
-import { authenticateAndGetWorkOSSession } from "utils/workos.util";
+import {
+  authenticateAndGetWorkOSSession,
+  getWorkOSSessionId,
+} from "utils/workos.util";
 import { SOCKET_AUTH_ERROR_MESSAGES } from "constants/messages/auth.constant";
 import { syncWorkOSUser } from "utils/user.util";
 
@@ -105,6 +108,7 @@ export const socketWorkOSAuth = async (
 
     const user = await syncWorkOSUser(session!.user);
     socket.data.user = user;
+    socket.data.sessionId = getWorkOSSessionId(session);
 
     /**
      * continue if user exists

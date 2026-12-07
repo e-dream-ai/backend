@@ -8,6 +8,8 @@ import { User } from "entities/User.entity";
 import { PlaylistItem } from "entities/PlaylistItem.entity";
 import { PlaylistKeyframe } from "entities/PlaylistKeyframe";
 import { Frame } from "types/dream.types";
+import { pickDefined } from "utils/object.util";
+import { PUBLIC_USER_FIELDS } from "utils/visibility.util";
 
 export function signKey(key: string): string {
   const sig = createHmac("sha256", env.IMAGE_WORKER_SIGNING_SECRET)
@@ -15,6 +17,14 @@ export function signKey(key: string): string {
     .digest("hex");
   return `${env.IMAGE_WORKER_URL}/${key}?sig=${sig}`;
 }
+
+const signKeys = (keys: Iterable<string>): Record<string, string> =>
+  Object.fromEntries([...keys].map((key) => [key, signKey(key)]));
+
+type EntityRecord = Record<string, unknown>;
+
+const toContentOwner = (user: EntityRecord): EntityRecord =>
+  pickDefined(user, [...PUBLIC_USER_FIELDS, "email"]);
 
 interface FieldMapping {
   field: string;
@@ -25,6 +35,7 @@ interface FieldMapping {
 
 interface EntityConfig {
   readonly fields: readonly FieldMapping[];
+  readonly project?: (entity: EntityRecord) => EntityRecord;
   readonly nestedEntities?: readonly {
     readonly path: string;
     readonly entityType: keyof typeof ENTITY_CONFIGS;
@@ -45,8 +56,8 @@ const ENTITY_CONFIGS = {
       { field: "filmstrip", isFilmstrip: true },
     ],
     nestedEntities: [
-      { path: "user", entityType: "user" as const },
-      { path: "displayedOwner", entityType: "user" as const },
+      { path: "user", entityType: "owner" as const },
+      { path: "displayedOwner", entityType: "owner" as const },
       { path: "startKeyframe", entityType: "keyframe" as const },
       { path: "endKeyframe", entityType: "keyframe" as const },
     ],
@@ -61,8 +72,8 @@ const ENTITY_CONFIGS = {
   keyframe: {
     fields: [{ field: "image" }],
     nestedEntities: [
-      { path: "user", entityType: "user" as const },
-      { path: "displayedOwner", entityType: "user" as const },
+      { path: "user", entityType: "owner" as const },
+      { path: "displayedOwner", entityType: "owner" as const },
     ],
     arrayEntities: [
       { path: "dreamsStartingWith", entityType: "dream" as const },
@@ -73,11 +84,15 @@ const ENTITY_CONFIGS = {
   user: {
     fields: [{ field: "avatar" }],
   },
+  owner: {
+    fields: [{ field: "avatar" }],
+    project: toContentOwner,
+  },
   playlist: {
     fields: [{ field: "thumbnail" }],
     nestedEntities: [
-      { path: "user", entityType: "user" as const },
-      { path: "displayedOwner", entityType: "user" as const },
+      { path: "user", entityType: "owner" as const },
+      { path: "displayedOwner", entityType: "owner" as const },
     ],
   },
   playlistKeyframe: {
@@ -174,10 +189,8 @@ class UnifiedTransformer {
       return cached;
     }
 
-    const transformed = { ...(entity as Record<string, unknown>) } as Record<
-      string,
-      unknown
-    >;
+    const source = entity as EntityRecord;
+    const transformed = config.project ? config.project(source) : { ...source };
     cache.set(entityObj, transformed);
 
     for (const mapping of config.fields) {
@@ -257,51 +270,22 @@ class UnifiedTransformer {
     entity: T,
     entityType: keyof typeof ENTITY_CONFIGS,
   ): Promise<T> {
-    const config = ENTITY_CONFIGS[entityType];
-    const keysToSign = this.collectKeysFromEntity(entity, config);
-
-    if (keysToSign.length === 0) {
-      return entity;
-    }
-
-    const signedUrls: Record<string, string> = {};
-    for (const key of keysToSign) {
-      signedUrls[key] = signKey(key);
-    }
-    const cache = new WeakMap<object, unknown>();
-    return this.applySignedUrlsToEntity(entity, config, signedUrls, cache) as T;
+    const [transformed] = await this.transformEntities([entity], entityType);
+    return transformed;
   }
 
   async transformEntities<T>(
     entities: T[],
     entityType: keyof typeof ENTITY_CONFIGS,
   ): Promise<T[]> {
-    if (entities.length === 0) {
-      return entities;
-    }
-
     const config = ENTITY_CONFIGS[entityType];
-    const keysToSign = new Set<string>();
+    const signedUrls = signKeys(
+      entities.flatMap((entity) => this.collectKeysFromEntity(entity, config)),
+    );
 
-    entities.forEach((entity) => {
-      this.collectKeysFromEntity(entity, config).forEach((key) =>
-        keysToSign.add(key),
-      );
-    });
-
-    if (keysToSign.size === 0) {
-      return entities;
-    }
-
-    const signedUrls: Record<string, string> = {};
-    for (const key of keysToSign) {
-      signedUrls[key] = signKey(key);
-    }
-
-    return entities.map((entity) => {
-      const cache = new WeakMap<object, unknown>();
-      return this.applySignedUrlsToEntity(entity, config, signedUrls, cache);
-    }) as T[];
+    return entities.map((entity) =>
+      this.applySignedUrlsToEntity(entity, config, signedUrls),
+    ) as T[];
   }
 }
 
@@ -342,7 +326,7 @@ export class TransformSession {
       this.addEntityKeys(feedItem.playlistItem, "playlist");
     }
     if (feedItem.user) {
-      this.addEntityKeys(feedItem.user, "user");
+      this.addEntityKeys(feedItem.user, "owner");
     }
   }
 
@@ -359,11 +343,7 @@ export class TransformSession {
   }
 
   async executeBatch(): Promise<Record<string, string>> {
-    const signedUrls: Record<string, string> = {};
-    for (const key of this.allKeys) {
-      signedUrls[key] = signKey(key);
-    }
-    return signedUrls;
+    return signKeys(this.allKeys);
   }
 
   applyToEntity<T>(
@@ -419,10 +399,7 @@ export class TransformSession {
       );
     }
     if (feedItem.user) {
-      transformed.user = this.applyToEntity(feedItem.user, "user", signedUrls);
-      transformed.user.setQuota = function () {
-        this.quota = 0;
-      };
+      transformed.user = this.applyToEntity(feedItem.user, "owner", signedUrls);
     }
 
     return transformed;

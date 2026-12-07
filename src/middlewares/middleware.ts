@@ -1,7 +1,7 @@
 import express, { NextFunction, Request, Response } from "express";
 import bodyParser from "body-parser";
 import cors from "cors";
-import pinoHttp from "pino-http";
+import helmet from "helmet";
 import { Namespace } from "socket.io/dist/namespace";
 import {
   socketAuthMiddleware,
@@ -26,6 +26,8 @@ import {
   socketRequestContextMiddleware,
 } from "./request-context-middleware";
 import { requestLogger } from "./request-logger.middleware";
+import { httpLogger } from "./http-logger.middleware";
+import { requireAuth } from "./require-auth.middleware";
 
 const swaggerPath = "/api/v1/api-docs";
 
@@ -57,6 +59,20 @@ const options: swaggerJSDoc.Options = {
 
 const swaggerSpec = swaggerJSDoc(options);
 
+const apiSecurityHeaders = helmet({
+  contentSecurityPolicy: {
+    useDefaults: false,
+    directives: {
+      defaultSrc: ["'none'"],
+      frameAncestors: ["'none'"],
+    },
+  },
+});
+
+const docsContentSecurityPolicy = helmet.contentSecurityPolicy({
+  directives: { upgradeInsecureRequests: null },
+});
+
 export const registerMiddlewares = (app: express.Application) => {
   const version = env.npm_package_version;
 
@@ -65,6 +81,10 @@ export const registerMiddlewares = (app: express.Application) => {
     res.setHeader("X-Powered-By", `e-dream.ai ${version}`);
     next();
   };
+
+  app.set("trust proxy", env.TRUST_PROXY_HOPS);
+
+  app.use(apiSecurityHeaders);
 
   // parse cookies
   app.use(cookieParser());
@@ -96,7 +116,7 @@ export const registerMiddlewares = (app: express.Application) => {
   app.use(customHeaders);
 
   // pino-http express middleware
-  app.use(pinoHttp());
+  app.use(httpLogger);
 
   app.use(requestContextMiddleware);
 
@@ -105,7 +125,13 @@ export const registerMiddlewares = (app: express.Application) => {
   app.use(passport.initialize());
 
   // Serve Swagger UI
-  app.use(swaggerPath, swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+  app.use(
+    swaggerPath,
+    requireAuth,
+    docsContentSecurityPolicy,
+    swaggerUi.serve,
+    swaggerUi.setup(swaggerSpec),
+  );
 };
 
 export const socketRegisterMiddlewares = (namespace: Namespace) => {

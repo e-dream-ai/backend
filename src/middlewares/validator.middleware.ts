@@ -23,10 +23,12 @@ export const mapValidatorErrors = (error: Joi.ValidationError | undefined) =>
  *
  */
 const validatorMiddleware = (schema: RequestValidationSchema) => {
+  const requestSchema = Joi.object(schema);
+
   return (req: Request, res: ResponseType, next: NextFunction) => {
     const isUserAdmin = isAdmin(res.locals.user!);
 
-    const { error } = Joi.object(schema).validate(
+    const { error, value } = requestSchema.validate(
       {
         body: req.body,
         query: req.query,
@@ -43,6 +45,9 @@ const validatorMiddleware = (schema: RequestValidationSchema) => {
 
     // if there's no error, next()
     if (!error) {
+      if (schema.body) {
+        req.body = value.body;
+      }
       next();
     } else {
       // mapping erros to response

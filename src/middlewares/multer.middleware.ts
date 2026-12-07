@@ -6,6 +6,8 @@ import httpStatus from "http-status";
 import { APP_LOGGER } from "shared/logger";
 import { jsonResponse } from "utils/responses.util";
 import { ALLOWED_IMAGE_TYPES } from "constants/file.constants";
+import { UNSUPPORTED_IMAGE_MESSAGE } from "constants/image.constants";
+import { inspectUploadableImage } from "utils/image.util";
 
 export const multerInstance = multer({
   storage: multer.memoryStorage(),
@@ -57,6 +59,13 @@ export const multerSingleFileMiddleware = (
           message: GENERAL_MESSAGES.INTERNAL_SERVER_ERROR,
         }),
       );
+    }
+    if (req.file && !inspectUploadableImage(req.file.buffer)) {
+      return res
+        .status(httpStatus.BAD_REQUEST)
+        .json(
+          jsonResponse({ success: false, message: UNSUPPORTED_IMAGE_MESSAGE }),
+        );
     }
     // Everything went fine.
     next();

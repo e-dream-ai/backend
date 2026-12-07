@@ -74,6 +74,7 @@ import {
   findOnePlaylist,
   findOnePlaylistWithoutItems,
   getPaginatedPlaylistItems,
+  hidePrivateItemContent,
   getPaginatedPlaylistKeyframes,
   getPlaylistFindOptionsRelations,
   getPlaylistFindOptionsWhere,
@@ -1216,7 +1217,12 @@ const handleAddItems = async (
           jsonResponse({
             success: true,
             data: single
-              ? { playlistItem: result.items[0] }
+              ? {
+                playlistItem: hidePrivateItemContent(result.items, {
+                  userId: user.id,
+                  isAdmin: isAdmin(user),
+                })[0],
+              }
               : { added: result.items.length },
           }),
         );

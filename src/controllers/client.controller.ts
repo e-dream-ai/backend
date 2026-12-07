@@ -46,7 +46,7 @@ import {
   setUserLastClientPingAt,
 } from "utils/user.util";
 import { applySimulatedHello } from "utils/simulate-hello.util";
-import { whereVisible } from "utils/visibility.util";
+import { canViewContent, whereVisible } from "utils/visibility.util";
 
 /**
  * Handles hello
@@ -186,7 +186,7 @@ export const handleGetPlaylist = async (
       },
     });
 
-    if (!playlist) {
+    if (!playlist || !canViewContent(user, playlist)) {
       return handleNotFound(req as RequestType, res);
     }
 

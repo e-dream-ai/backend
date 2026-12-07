@@ -24,7 +24,7 @@ const signKeys = (keys: Iterable<string>): Record<string, string> =>
 type EntityRecord = Record<string, unknown>;
 
 const toContentOwner = (user: EntityRecord): EntityRecord =>
-  pickDefined(user, [...PUBLIC_USER_FIELDS, "email"]);
+  pickDefined(user, PUBLIC_USER_FIELDS);
 
 interface FieldMapping {
   field: string;

@@ -14,7 +14,7 @@ import {
   ILike,
 } from "typeorm";
 import { getUserSelectedColumns } from "./user.util";
-import { andWhereVisible } from "./visibility.util";
+import { andWhereVisible, isContentOwner } from "./visibility.util";
 import appDataSource from "database/app-data-source";
 import { DreamMediaType, DreamStatusType } from "types/dream.types";
 import { PlaylistItemType } from "types/playlist.types";
@@ -91,6 +91,41 @@ export const getPlaylistSelectedColumns = ({
   };
 };
 
+/**
+ * The item queries load every dream column and do not filter the items of a
+ * nested playlist. For anyone but an admin this removes the original video of
+ * dreams they do not own, and nested items that are hidden from them.
+ */
+export const hidePrivateItemContent = (
+  items: PlaylistItem[],
+  viewer: { userId: number; isAdmin?: boolean },
+): PlaylistItem[] => {
+  if (viewer.isAdmin) return items;
+
+  const owner = { id: viewer.userId };
+  const isHidden = (content?: Dream | Playlist | null) =>
+    Boolean(content?.hidden) && !isContentOwner(owner, content!);
+
+  const visit = (item: PlaylistItem) => {
+    const dream = item.dreamItem;
+    if (dream && !isContentOwner(owner, dream)) {
+      delete dream.original_video;
+    }
+
+    const nested = item.playlistItem;
+    if (nested?.items) {
+      nested.items = nested.items.filter(
+        (child) => !isHidden(child.dreamItem) && !isHidden(child.playlistItem),
+      );
+      nested.items.forEach(visit);
+    }
+  };
+
+  items.forEach(visit);
+
+  return items;
+};
+
 export const getPlaylistFindOptionsRelations =
   (): FindOptionsRelations<Playlist> => {
     return {
@@ -157,7 +192,10 @@ export const findOnePlaylist = async ({
   if (!playlist) return null;
 
   // Get playlist items using query builder
-  playlist.items = await getPlaylistItemsQueryBuilder(playlist.id, filter);
+  playlist.items = hidePrivateItemContent(
+    await getPlaylistItemsQueryBuilder(playlist.id, filter),
+    filter,
+  );
   return playlist;
 };
 
@@ -536,6 +574,7 @@ export const getPaginatedPlaylistItems = async ({
   const [items, totalCount] = await queryBuilder.getManyAndCount();
 
   sortNestedPlaylistItems(items);
+  hidePrivateItemContent(items, { userId, isAdmin });
 
   return {
     items,

@@ -6,7 +6,7 @@ import {
 } from "database/repositories";
 import httpStatus from "http-status";
 import { In, Not } from "typeorm";
-import { Dream } from "entities";
+import { Dream, Playlist } from "entities";
 import {
   ClientDream,
   ClientPlaylist,
@@ -46,7 +46,7 @@ import {
   setUserLastClientPingAt,
 } from "utils/user.util";
 import { applySimulatedHello } from "utils/simulate-hello.util";
-import { canViewContent, whereVisible } from "utils/visibility.util";
+import { whereVisible } from "utils/visibility.util";
 
 /**
  * Handles hello
@@ -173,7 +173,7 @@ export const handleGetPlaylist = async (
 
   try {
     const playlist = await findOnePlaylist({
-      where: { uuid },
+      where: whereVisible<Playlist>(user, { uuid }),
       select: getPlaylistSelectedColumns({ featureRank: true }),
       /**
        * Filter to get only processed dreams for client
@@ -186,7 +186,7 @@ export const handleGetPlaylist = async (
       },
     });
 
-    if (!playlist || !canViewContent(user, playlist)) {
+    if (!playlist) {
       return handleNotFound(req as RequestType, res);
     }
 

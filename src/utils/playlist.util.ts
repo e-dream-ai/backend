@@ -62,10 +62,8 @@ export const getPlaylistFindOptionsWhere = (
 };
 
 export const getPlaylistSelectedColumns = ({
-  userEmail,
   featureRank,
 }: {
-  userEmail?: boolean;
   featureRank?: boolean;
   status?: boolean;
 } = {}): FindOptionsSelect<Playlist> => {
@@ -86,36 +84,38 @@ export const getPlaylistSelectedColumns = ({
     loops: true,
     transitionTime: true,
     featureRank,
-    user: getUserSelectedColumns({ userEmail }),
-    displayedOwner: getUserSelectedColumns({ userEmail }),
+    user: getUserSelectedColumns(),
+    displayedOwner: getUserSelectedColumns(),
   };
 };
 
 /**
  * The item queries load every dream column and do not filter the items of a
- * nested playlist. For anyone but an admin this removes the original video of
- * dreams they do not own, and nested items that are hidden from them.
+ * nested playlist. This removes the original video of dreams the viewer does
+ * not own, and applies the hidden and nsfw rules of the item queries to the
+ * nested items.
  */
 export const hidePrivateItemContent = (
   items: PlaylistItem[],
-  viewer: { userId: number; isAdmin?: boolean },
+  viewer: Pick<GetPlaylistFilterOptions, "userId" | "isAdmin" | "nsfw">,
 ): PlaylistItem[] => {
-  if (viewer.isAdmin) return items;
-
-  const owner = { id: viewer.userId };
-  const isHidden = (content?: Dream | Playlist | null) =>
-    Boolean(content?.hidden) && !isContentOwner(owner, content!);
+  const isOwn = (content: Dream | Playlist) =>
+    isContentOwner({ id: viewer.userId }, content);
+  const isVisible = (content?: Dream | Playlist | null) =>
+    !content ||
+    ((viewer.nsfw !== false || !content.nsfw) &&
+      (viewer.isAdmin || !content.hidden || isOwn(content)));
 
   const visit = (item: PlaylistItem) => {
     const dream = item.dreamItem;
-    if (dream && !isContentOwner(owner, dream)) {
+    if (dream && !viewer.isAdmin && !isOwn(dream)) {
       delete dream.original_video;
     }
 
     const nested = item.playlistItem;
     if (nested?.items) {
       nested.items = nested.items.filter(
-        (child) => !isHidden(child.dreamItem) && !isHidden(child.playlistItem),
+        (child) => isVisible(child.dreamItem) && isVisible(child.playlistItem),
       );
       nested.items.forEach(visit);
     }
@@ -574,10 +574,9 @@ export const getPaginatedPlaylistItems = async ({
   const [items, totalCount] = await queryBuilder.getManyAndCount();
 
   sortNestedPlaylistItems(items);
-  hidePrivateItemContent(items, { userId, isAdmin });
 
   return {
-    items,
+    items: hidePrivateItemContent(items, filter),
     totalCount,
   };
 };

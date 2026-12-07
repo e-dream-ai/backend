@@ -68,7 +68,7 @@ export const handleGetKeyframe = async (
   try {
     const keyframe = await findOneKeyframe({
       where: { uuid },
-      select: getKeyframeSelectedColumns({}),
+      select: getKeyframeSelectedColumns(),
     });
 
     if (!keyframe) {
@@ -370,7 +370,7 @@ export const handleUpdateKeyframe = async (
   try {
     const keyframe = await findOneKeyframe({
       where: { uuid },
-      select: getKeyframeSelectedColumns({}),
+      select: getKeyframeSelectedColumns(),
     });
 
     if (!keyframe) {
@@ -413,7 +413,7 @@ export const handleUpdateKeyframe = async (
 
     const updatedKeyframe = await findOneKeyframe({
       where: { id: keyframe.id },
-      select: getKeyframeSelectedColumns({}),
+      select: getKeyframeSelectedColumns(),
     });
 
     return res.status(httpStatus.OK).json(

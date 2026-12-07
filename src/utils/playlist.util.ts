@@ -14,7 +14,7 @@ import {
   ILike,
 } from "typeorm";
 import { getUserSelectedColumns } from "./user.util";
-import { andWhereVisible } from "./visibility.util";
+import { andWhereVisible, isContentOwner } from "./visibility.util";
 import appDataSource from "database/app-data-source";
 import { DreamMediaType, DreamStatusType } from "types/dream.types";
 import { PlaylistItemType } from "types/playlist.types";
@@ -62,10 +62,8 @@ export const getPlaylistFindOptionsWhere = (
 };
 
 export const getPlaylistSelectedColumns = ({
-  userEmail,
   featureRank,
 }: {
-  userEmail?: boolean;
   featureRank?: boolean;
   status?: boolean;
 } = {}): FindOptionsSelect<Playlist> => {
@@ -86,9 +84,46 @@ export const getPlaylistSelectedColumns = ({
     loops: true,
     transitionTime: true,
     featureRank,
-    user: getUserSelectedColumns({ userEmail }),
-    displayedOwner: getUserSelectedColumns({ userEmail }),
+    user: getUserSelectedColumns(),
+    displayedOwner: getUserSelectedColumns(),
   };
+};
+
+/**
+ * The item queries load every dream column and do not filter the items of a
+ * nested playlist. This removes the original video of dreams the viewer does
+ * not own, and applies the hidden and nsfw rules of the item queries to the
+ * nested items.
+ */
+export const hidePrivateItemContent = (
+  items: PlaylistItem[],
+  viewer: Pick<GetPlaylistFilterOptions, "userId" | "isAdmin" | "nsfw">,
+): PlaylistItem[] => {
+  const isOwn = (content: Dream | Playlist) =>
+    isContentOwner({ id: viewer.userId }, content);
+  const isVisible = (content?: Dream | Playlist | null) =>
+    !content ||
+    ((viewer.nsfw !== false || !content.nsfw) &&
+      (viewer.isAdmin || !content.hidden || isOwn(content)));
+
+  const visit = (item: PlaylistItem) => {
+    const dream = item.dreamItem;
+    if (dream && !viewer.isAdmin && !isOwn(dream)) {
+      delete dream.original_video;
+    }
+
+    const nested = item.playlistItem;
+    if (nested?.items) {
+      nested.items = nested.items.filter(
+        (child) => isVisible(child.dreamItem) && isVisible(child.playlistItem),
+      );
+      nested.items.forEach(visit);
+    }
+  };
+
+  items.forEach(visit);
+
+  return items;
 };
 
 export const getPlaylistFindOptionsRelations =
@@ -157,7 +192,10 @@ export const findOnePlaylist = async ({
   if (!playlist) return null;
 
   // Get playlist items using query builder
-  playlist.items = await getPlaylistItemsQueryBuilder(playlist.id, filter);
+  playlist.items = hidePrivateItemContent(
+    await getPlaylistItemsQueryBuilder(playlist.id, filter),
+    filter,
+  );
   return playlist;
 };
 
@@ -538,7 +576,7 @@ export const getPaginatedPlaylistItems = async ({
   sortNestedPlaylistItems(items);
 
   return {
-    items,
+    items: hidePrivateItemContent(items, filter),
     totalCount,
   };
 };

@@ -267,7 +267,6 @@ export const processDreamFilmstripRequest = async (dream: Dream) => {
 export const getDreamSelectedColumns = ({
   originalVideo,
   featureRank,
-  userEmail,
   playlistItems,
   startKeyframe,
   endKeyframe,
@@ -275,7 +274,6 @@ export const getDreamSelectedColumns = ({
 }: {
   originalVideo?: boolean;
   featureRank?: boolean;
-  userEmail?: boolean;
   playlistItems?: boolean;
   startKeyframe?: boolean;
   endKeyframe?: boolean;
@@ -315,7 +313,7 @@ export const getDreamSelectedColumns = ({
     original_video: originalVideo,
     featureRank: featureRank,
     playlistItems: playlistItems,
-    user: getUserSelectedColumns({ userEmail }),
+    user: getUserSelectedColumns(),
     displayedOwner: getUserSelectedColumns(),
     startKeyframe: startKeyframe ? getKeyframeSelectedColumns() : undefined,
     endKeyframe: endKeyframe ? getKeyframeSelectedColumns() : undefined,

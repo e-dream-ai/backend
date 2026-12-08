@@ -136,7 +136,7 @@ export const JOB_PARAM_SCHEMAS: Record<SupportedAlgorithm, Joi.ObjectSchema> = {
     seed,
     motion_scale: numberBetween(0, 10),
   }),
-  deforum: settingsBag(),
+  deforum: settingsBag({ source_dream_uuid: sourceMedia }),
   discodiffusion: settingsBag({ source_dream_uuid: sourceDream }),
   enhance: Joi.object({
     video_uuid: sourceDream.required(),

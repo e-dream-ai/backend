@@ -25,11 +25,8 @@ import {
   setUserCurrentDream,
   setUserCurrentPlaylist,
 } from "utils/socket.util";
-import {
-  fillUserInteractiveQuota,
-  getNextQuotaResetAt,
-  setUserLastClientPingAt,
-} from "utils/user.util";
+import { fillUserInteractiveQuota, getNextQuotaResetAt } from "utils/user.util";
+import { recordClientPing } from "utils/client-ping.util";
 
 const NEW_REMOTE_CONTROL_EVENT = "new_remote_control_event";
 const PING_EVENT = "ping";
@@ -56,6 +53,9 @@ const getUserStateSyncKey = (userId: number) => `user:state_sync:${userId}`;
 
 const ACCOUNT_STATUS_CHECK_INTERVAL_MS = 60_000;
 const SESSION_STATUS_CHECK_INTERVAL_MS = 15 * 60_000;
+// Pings closer together than this aren't rebroadcast or followed by a
+// presence update, so a client that pings in a loop can't flood the room.
+export const PING_BROADCAST_INTERVAL_MS = 1_000;
 
 const createIntervalGate = (intervalMs: number) => {
   let checkedAt = Date.now();
@@ -593,25 +593,29 @@ export const handlePingEvent = ({
   emitPresence: () => Promise<void>;
   clientVersion?: string;
 }) => {
+  let lastBroadcastAt = 0;
+
   return async () => {
-    /**
-     * Save last client ping time
-     */
-    await setUserLastClientPingAt(user, clientVersion);
+    try {
+      sessionTracker.handlePing(socket.id);
 
-    /**
-     * Send event to GA
-     */
-    // tracker.sendEventWithSocketRequestContext(socket, user.uuid, "CLIENT_PING", {});
-    sessionTracker.handlePing(socket.id);
+      // Throttled per user, never throws.
+      await recordClientPing(user, clientVersion);
 
-    /**
-     * Emit boradcast {PING_EVENT} event
-     */
-    socket.broadcast.to(roomId).emit(PING_EVENT);
+      const now = Date.now();
+      if (now - lastBroadcastAt < PING_BROADCAST_INTERVAL_MS) return;
+      lastBroadcastAt = now;
 
-    // Update presence (best-effort)
-    await emitPresence();
+      /**
+       * Emit boradcast {PING_EVENT} event
+       */
+      socket.broadcast.to(roomId).emit(PING_EVENT);
+
+      // Update presence (best-effort)
+      await emitPresence();
+    } catch (error) {
+      APP_LOGGER.error("Error handling client ping", error);
+    }
   };
 };
 

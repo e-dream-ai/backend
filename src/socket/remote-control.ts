@@ -27,6 +27,8 @@ import {
 } from "utils/socket.util";
 import { fillUserInteractiveQuota, getNextQuotaResetAt } from "utils/user.util";
 import { recordClientPing } from "utils/client-ping.util";
+import { createIntervalGate } from "utils/interval-gate.util";
+import { createSocketEventLimiter } from "utils/socket-rate-limit.util";
 
 const NEW_REMOTE_CONTROL_EVENT = "new_remote_control_event";
 const PING_EVENT = "ping";
@@ -57,19 +59,18 @@ const SESSION_STATUS_CHECK_INTERVAL_MS = 15 * 60_000;
 // presence update, so a client that pings in a loop can't flood the room.
 export const PING_BROADCAST_INTERVAL_MS = 1_000;
 
-const createIntervalGate = (intervalMs: number) => {
-  let checkedAt = Date.now();
-
-  return (): boolean => {
-    if (Date.now() - checkedAt < intervalMs) return false;
-    checkedAt = Date.now();
-    return true;
-  };
-};
-
 export const remoteControlConnectionListener = async (socket: Socket) => {
   const user: User = socket.data.user;
   const sessionId: string | undefined = socket.data.sessionId;
+  const clientInfo = getRequestContext(socket.request.headers);
+
+  const isEventAllowed = createSocketEventLimiter(
+    `user ${user.id}, socket ${socket.id}, client ${clientInfo.type} ${clientInfo.version}`,
+  );
+
+  socket.use(([event], next) => {
+    if (isEventAllowed(event)) next();
+  });
 
   const isAccountCheckDue = createIntervalGate(
     ACCOUNT_STATUS_CHECK_INTERVAL_MS,
@@ -112,8 +113,6 @@ export const remoteControlConnectionListener = async (socket: Socket) => {
   });
 
   if (sessionId) socket.join(getSessionRoom(sessionId));
-
-  const clientInfo = getRequestContext(socket.request.headers);
 
   /**
    * Create session
@@ -593,7 +592,9 @@ export const handlePingEvent = ({
   emitPresence: () => Promise<void>;
   clientVersion?: string;
 }) => {
-  let lastBroadcastAt = 0;
+  const isBroadcastDue = createIntervalGate(PING_BROADCAST_INTERVAL_MS, {
+    leading: true,
+  });
 
   return async () => {
     try {
@@ -602,9 +603,7 @@ export const handlePingEvent = ({
       // Throttled per user, never throws.
       await recordClientPing(user, clientVersion);
 
-      const now = Date.now();
-      if (now - lastBroadcastAt < PING_BROADCAST_INTERVAL_MS) return;
-      lastBroadcastAt = now;
+      if (!isBroadcastDue()) return;
 
       /**
        * Emit boradcast {PING_EVENT} event

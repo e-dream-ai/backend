@@ -451,6 +451,22 @@ export const registerRoutes = (app: express.Application) => {
    *           type: string
    *         dislikesCount:
    *           type: number
+   *     PostHello:
+   *       type: object
+   *       properties:
+   *         quota:
+   *           type: number
+   *         quotaExpiresAt:
+   *           type: string
+   *           format: date-time
+   *         currentPlaylistUUID:
+   *           type: string
+   *         nsfw:
+   *           type: boolean
+   *         dislikesUpdatedAt:
+   *           type: string
+   *           format: date-time
+   *           nullable: true
    *     ClientDream:
    *       type: object
    *       properties:

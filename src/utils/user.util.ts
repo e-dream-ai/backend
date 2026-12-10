@@ -344,6 +344,36 @@ export const setUserLastLoginAt = async (user: User) => {
 };
 
 /**
+ * Time of the latest change to any of the user's votes, or null if they never
+ * voted. Counts soft-deleted rows and rows whose type changed away from
+ * DOWNVOTE, so un-disliking moves it forward too: every vote write goes through
+ * save(), which bumps updated_at, and a soft delete sets deleted_at.
+ *
+ * Any vote change counts, not only downvotes, since a row's earlier type is not
+ * kept; an upvote may make the client refetch its dislikes needlessly, never
+ * the other way around.
+ *
+ * @param user
+ * @returns Date | null
+ */
+export const getUserVotesUpdatedAt = async (
+  user: User,
+): Promise<Date | null> => {
+  const row = await voteRepository
+    .createQueryBuilder("vote")
+    .withDeleted()
+    .select(
+      "GREATEST(MAX(vote.updated_at), MAX(vote.deleted_at))",
+      "updatedAt",
+    )
+    .where("vote.userId = :userId", { userId: user.id })
+    .getRawOne<{ updatedAt: Date | string | null }>();
+
+  const updatedAt = row?.updatedAt;
+  return updatedAt ? new Date(updatedAt) : null;
+};
+
+/**
  * Retrieves the UUIDs of dreams that a user has downvoted
  *
  * @param user

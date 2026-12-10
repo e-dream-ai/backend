@@ -56,6 +56,10 @@ export const GAEventKeys = {
     category: "client",
     action: "hello",
   },
+  CLIENT_REFRESH: {
+    category: "client",
+    action: "refresh",
+  },
   CLIENT_PING: {
     category: "client",
     action: "ping",

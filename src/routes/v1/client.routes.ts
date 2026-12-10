@@ -57,6 +57,59 @@ clientRouter.get(
 
 /**
  * @swagger
+ * /api/v1/client/hello:
+ *  post:
+ *    tags:
+ *      - client
+ *    summary: Client hello, at launch and hourly
+ *    description: Records the client's last ping and version, and returns hello data with the user's NSFW setting and when their dislikes last changed. Replaces GET /client/hello for new clients.
+ *    requestBody:
+ *      required: false
+ *      content:
+ *        application/json:
+ *          schema:
+ *            type: object
+ *            properties:
+ *              reason:
+ *                type: string
+ *                enum: [start, refresh]
+ *                description: start at launch and sign-in, refresh for the hourly call; missing or unknown counts as start
+ *    responses:
+ *      '200':
+ *        description: Hello data
+ *        content:
+ *          application/json:
+ *            schema:
+ *              allOf:
+ *                - $ref: '#/components/schemas/ApiResponse'
+ *                - type: object
+ *                  properties:
+ *                    data:
+ *                      type: object
+ *                      $ref: '#/components/schemas/PostHello'
+ *      '400':
+ *        description: Bad request
+ *        content:
+ *          application/json:
+ *            schema:
+ *              $ref: '#/components/schemas/BadApiResponse'
+ *    security:
+ *      - bearerAuth: []
+ *      - apiKeyAuth: []
+ */
+clientRouter.post(
+  "/hello",
+  requireAuth,
+  checkRoleMiddleware([
+    ROLES.USER_GROUP,
+    ROLES.CREATOR_GROUP,
+    ROLES.ADMIN_GROUP,
+  ]),
+  clientController.handlePostHello,
+);
+
+/**
+ * @swagger
  * /api/v1/client/playlist/default:
  *  get:
  *    tags:

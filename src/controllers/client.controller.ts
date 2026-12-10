@@ -6,7 +6,7 @@ import {
 } from "database/repositories";
 import httpStatus from "http-status";
 import { In, Not } from "typeorm";
-import { Dream, Playlist } from "entities";
+import { Dream, Playlist, User } from "entities";
 import {
   ClientDream,
   ClientPlaylist,
@@ -60,9 +60,8 @@ export type ClientHelloReason =
 /**
  * Missing or unknown reasons count as "start"
  */
-export const parseHelloReason = (body: unknown): ClientHelloReason =>
-  (body as { reason?: unknown } | undefined)?.reason ===
-  CLIENT_HELLO_REASONS.REFRESH
+export const parseHelloReason = (reason: unknown): ClientHelloReason =>
+  reason === CLIENT_HELLO_REASONS.REFRESH
     ? CLIENT_HELLO_REASONS.REFRESH
     : CLIENT_HELLO_REASONS.START;
 
@@ -73,7 +72,8 @@ export const parseHelloReason = (body: unknown): ClientHelloReason =>
 const respondHello = async (
   req: RequestType,
   res: ResponseType,
-  { post, reason }: { post: boolean; reason: ClientHelloReason },
+  reason: ClientHelloReason,
+  getExtra: (user: User) => Promise<object>,
 ) => {
   const simulated = applySimulatedHello(res);
   if (simulated !== null) return simulated;
@@ -89,28 +89,15 @@ const respondHello = async (
      */
     const currentPlaylistUUID = user?.currentPlaylist?.uuid ?? "";
 
-    let extra: Record<string, unknown>;
-    if (post) {
-      const dislikesUpdatedAt = await getUserVotesUpdatedAt(user);
-      extra = {
-        nsfw: user.nsfw === true,
-        dislikesUpdatedAt: dislikesUpdatedAt?.toISOString() ?? null,
-      };
-    } else {
-      /**
-       * Count total user dislikes
-       */
-      const dislikesCount = await voteRepository.count({
-        where: { user: { id: user.id }, vote: VoteType.DOWNVOTE },
-      });
-      extra = { dislikesCount };
-    }
+    const extra = await getExtra(user);
 
     /**
      * Send event to GA, refreshes separately so hello counts stay per launch
      */
     const event =
-      reason === CLIENT_HELLO_REASONS.REFRESH ? "CLIENT_REFRESH" : "CLIENT_HELLO";
+      reason === CLIENT_HELLO_REASONS.REFRESH
+        ? "CLIENT_REFRESH"
+        : "CLIENT_HELLO";
     tracker.sendEventWithRequestContext(res, user.uuid, event, {});
 
     /**
@@ -131,7 +118,7 @@ const respondHello = async (
     );
   } catch (err) {
     const error = err as Error;
-    return handleInternalServerError(error, req as RequestType, res);
+    return handleInternalServerError(error, req, res);
   }
 };
 
@@ -147,7 +134,11 @@ const respondHello = async (
  *
  */
 export const handleHello = async (req: RequestType, res: ResponseType) =>
-  respondHello(req, res, { post: false, reason: CLIENT_HELLO_REASONS.START });
+  respondHello(req, res, CLIENT_HELLO_REASONS.START, async (user) => ({
+    dislikesCount: await voteRepository.count({
+      where: { user: { id: user.id }, vote: VoteType.DOWNVOTE },
+    }),
+  }));
 
 /**
  * Handles POST hello: body { reason: "start" | "refresh" }
@@ -161,7 +152,11 @@ export const handleHello = async (req: RequestType, res: ResponseType) =>
  *
  */
 export const handlePostHello = async (req: RequestType, res: ResponseType) =>
-  respondHello(req, res, { post: true, reason: parseHelloReason(req.body) });
+  respondHello(req, res, parseHelloReason(req.body?.reason), async (user) => ({
+    nsfw: user.nsfw === true,
+    dislikesUpdatedAt:
+      (await getUserVotesUpdatedAt(user))?.toISOString() ?? null,
+  }));
 
 /**
  * Handles get default playlist

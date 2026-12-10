@@ -362,10 +362,7 @@ export const getUserVotesUpdatedAt = async (
   const row = await voteRepository
     .createQueryBuilder("vote")
     .withDeleted()
-    .select(
-      "GREATEST(MAX(vote.updated_at), MAX(vote.deleted_at))",
-      "updatedAt",
-    )
+    .select("GREATEST(MAX(vote.updated_at), MAX(vote.deleted_at))", "updatedAt")
     .where("vote.userId = :userId", { userId: user.id })
     .getRawOne<{ updatedAt: Date | string | null }>();
 

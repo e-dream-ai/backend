@@ -73,10 +73,9 @@ describe("client hello", () => {
 
   it("parseHelloReason treats missing or unknown as start", () => {
     expect(parseHelloReason(undefined)).toBe("start");
-    expect(parseHelloReason({})).toBe("start");
-    expect(parseHelloReason({ reason: "bogus" })).toBe("start");
-    expect(parseHelloReason({ reason: "start" })).toBe("start");
-    expect(parseHelloReason({ reason: "refresh" })).toBe("refresh");
+    expect(parseHelloReason("bogus")).toBe("start");
+    expect(parseHelloReason("start")).toBe("start");
+    expect(parseHelloReason("refresh")).toBe("refresh");
   });
 
   it("POST returns nsfw and dislikesUpdatedAt, no dislikesCount", async () => {
@@ -114,12 +113,7 @@ describe("client hello", () => {
     const { req, res } = createReqRes({ reason: "refresh" });
     await handlePostHello(req, res);
     expect(sendEvent).toHaveBeenCalledWith(res, "u-7", "CLIENT_REFRESH", {});
-    expect(sendEvent).not.toHaveBeenCalledWith(
-      res,
-      "u-7",
-      "CLIENT_HELLO",
-      {},
-    );
+    expect(sendEvent).not.toHaveBeenCalledWith(res, "u-7", "CLIENT_HELLO", {});
     expect(setUserLastClientPingAt).toHaveBeenCalledTimes(1);
   });
 

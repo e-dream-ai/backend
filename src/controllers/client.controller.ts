@@ -6,7 +6,7 @@ import {
 } from "database/repositories";
 import httpStatus from "http-status";
 import { In, Not } from "typeorm";
-import { Dream, Playlist } from "entities";
+import { Dream, Playlist, User } from "entities";
 import {
   ClientDream,
   ClientPlaylist,
@@ -41,6 +41,7 @@ import {
 import {
   getNextQuotaResetAt,
   getUserDownvotedDreams,
+  getUserVotesUpdatedAt,
   isAdmin,
   reduceUserQuota,
   setUserLastClientPingAt,
@@ -48,8 +49,81 @@ import {
 import { applySimulatedHello } from "utils/simulate-hello.util";
 import { whereVisible } from "utils/visibility.util";
 
+export const CLIENT_HELLO_REASONS = {
+  START: "start",
+  REFRESH: "refresh",
+} as const;
+
+export type ClientHelloReason =
+  (typeof CLIENT_HELLO_REASONS)[keyof typeof CLIENT_HELLO_REASONS];
+
 /**
- * Handles hello
+ * Missing or unknown reasons count as "start"
+ */
+export const parseHelloReason = (reason: unknown): ClientHelloReason =>
+  reason === CLIENT_HELLO_REASONS.REFRESH
+    ? CLIENT_HELLO_REASONS.REFRESH
+    : CLIENT_HELLO_REASONS.START;
+
+/**
+ * Shared by GET and POST /client/hello. The GET (for clients already shipped)
+ * answers with dislikesCount; the POST with nsfw and dislikesUpdatedAt.
+ */
+const respondHello = async (
+  req: RequestType,
+  res: ResponseType,
+  reason: ClientHelloReason,
+  getExtra: (user: User) => Promise<object>,
+) => {
+  const simulated = applySimulatedHello(res);
+  if (simulated !== null) return simulated;
+
+  try {
+    const user = res.locals.user!;
+    const quota: number = Number(user?.quota ?? 0);
+    const quotaExpiresAt = getNextQuotaResetAt().toISOString();
+    const clientVersion = res.locals.requestContext?.version;
+
+    /**
+     *  if there's no playlist, will return empty string ""
+     */
+    const currentPlaylistUUID = user?.currentPlaylist?.uuid ?? "";
+
+    const extra = await getExtra(user);
+
+    /**
+     * Send event to GA, refreshes separately so hello counts stay per launch
+     */
+    const event =
+      reason === CLIENT_HELLO_REASONS.REFRESH
+        ? "CLIENT_REFRESH"
+        : "CLIENT_HELLO";
+    tracker.sendEventWithRequestContext(res, user.uuid, event, {});
+
+    /**
+     * Save last seen client ping + version
+     */
+    await setUserLastClientPingAt(user, clientVersion);
+
+    return res.status(httpStatus.OK).json(
+      jsonResponse({
+        success: true,
+        data: {
+          quota,
+          quotaExpiresAt,
+          currentPlaylistUUID,
+          ...extra,
+        },
+      }),
+    );
+  } catch (err) {
+    const error = err as Error;
+    return handleInternalServerError(error, req, res);
+  }
+};
+
+/**
+ * Handles GET hello, kept for clients already shipped
  *
  * @param {RequestType} req - Request object
  * @param {Response} res - Response object
@@ -59,54 +133,30 @@ import { whereVisible } from "utils/visibility.util";
  * BAD_REQUEST 400 - error getting hello data
  *
  */
-export const handleHello = async (req: RequestType, res: ResponseType) => {
-  const simulated = applySimulatedHello(res);
-  if (simulated !== null) return simulated;
+export const handleHello = async (req: RequestType, res: ResponseType) =>
+  respondHello(req, res, CLIENT_HELLO_REASONS.START, async (user) => ({
+    dislikesCount: await voteRepository.count({
+      where: { user: { id: user.id }, vote: VoteType.DOWNVOTE },
+    }),
+  }));
 
-  const user = res.locals.user!;
-  const quota: number = Number(user?.quota ?? 0);
-  const quotaExpiresAt = getNextQuotaResetAt().toISOString();
-  const clientVersion = res.locals.requestContext?.version;
-
-  /**
-   * Count total user dislikes
-   */
-  const dislikesCount = await voteRepository.count({
-    where: { user: { id: user.id }, vote: VoteType.DOWNVOTE },
-  });
-
-  /**
-   *  if there's no playlist, will return empty string ""
-   */
-  const currentPlaylistUUID = user?.currentPlaylist?.uuid ?? "";
-
-  /**
-   * Send event to GA
-   */
-  tracker.sendEventWithRequestContext(res, user.uuid, "CLIENT_HELLO", {});
-
-  /**
-   * Save last seen client ping + version
-   */
-  await setUserLastClientPingAt(user, clientVersion);
-
-  try {
-    return res.status(httpStatus.OK).json(
-      jsonResponse({
-        success: true,
-        data: {
-          quota,
-          quotaExpiresAt,
-          currentPlaylistUUID,
-          dislikesCount,
-        },
-      }),
-    );
-  } catch (err) {
-    const error = err as Error;
-    return handleInternalServerError(error, req as RequestType, res);
-  }
-};
+/**
+ * Handles POST hello: body { reason: "start" | "refresh" }
+ *
+ * @param {RequestType} req - Request object
+ * @param {Response} res - Response object
+ *
+ * @returns {Response} Returns response
+ * OK 200 - hello data with nsfw and dislikesUpdatedAt
+ * BAD_REQUEST 400 - error getting hello data
+ *
+ */
+export const handlePostHello = async (req: RequestType, res: ResponseType) =>
+  respondHello(req, res, parseHelloReason(req.body?.reason), async (user) => ({
+    nsfw: user.nsfw === true,
+    dislikesUpdatedAt:
+      (await getUserVotesUpdatedAt(user))?.toISOString() ?? null,
+  }));
 
 /**
  * Handles get default playlist

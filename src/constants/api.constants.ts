@@ -54,6 +54,9 @@ export const ALLOWED_ORIGINS: ReadonlySet<string> = new Set([
   ...env.EXTRA_ALLOWED_ORIGINS,
 ]);
 
+/** How a desktop client is running */
+export const CLIENT_MODES = ["app", "screensaver", "wallpaper"] as const;
+
 export const CLIENT_TYPES = {
   WEB: "web",
   DESKTOP: "desktop",

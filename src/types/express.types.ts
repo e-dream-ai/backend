@@ -1,3 +1,4 @@
+import type { CLIENT_MODES } from "constants/api.constants";
 import { User } from "entities";
 import type { Request, Response } from "express";
 import type { DeepPartial } from "utility-types";
@@ -16,10 +17,14 @@ export type RequestType<
 
 // export interface ResponseType extends Response { Locals: LocalsType }
 
+export type ClientMode = (typeof CLIENT_MODES)[number];
+
 export type RequestContext = {
   type?: string;
   version?: string;
   userAgent?: string;
+  clientId?: string;
+  clientMode?: ClientMode;
 };
 
 export type LocalsType = {

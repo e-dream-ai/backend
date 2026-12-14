@@ -1,5 +1,15 @@
 import axios from "axios";
+import { createHash } from "crypto";
+import type { IncomingHttpHeaders } from "http";
+import type { Socket } from "socket.io";
 import { tracker } from "clients/google-analytics";
+import {
+  requestContextMiddleware,
+  socketRequestContextMiddleware,
+} from "middlewares/request-context-middleware";
+import type { RequestType, ResponseType } from "types/express.types";
+import { getRequestContext } from "utils/api.util";
+import { SessionTracker } from "utils/socket-session-tracker";
 
 jest.mock("axios");
 
@@ -43,4 +53,95 @@ describe("GA4EventTracker.sendEvent", () => {
 
     expect(sentParams()).toEqual({ user_uuid: "user-uuid", size_bytes: 1 });
   });
+});
+
+describe("what a client's events say about it", () => {
+  const USER = "user-uuid";
+  const CLIENT_ID = "3f0c1f5e-8a3b-4c1d-9e2f-5a6b7c8d9e0f";
+  const ACCOUNT_CLIENT_ID = createHash("sha256").update(USER).digest("hex");
+
+  beforeEach(() => {
+    (axios.post as jest.Mock).mockReset().mockResolvedValue({ data: {} });
+  });
+
+  /** Sends one event of each kind for a client that sends these headers */
+  const sendEvents = async (headers: IncomingHttpHeaders) => {
+    const res = { locals: {} } as ResponseType;
+    await requestContextMiddleware({ headers } as RequestType, res, jest.fn());
+    await tracker.sendEventWithRequestContext(res, USER, "CLIENT_HELLO", {});
+
+    const socket = { handshake: { headers }, data: {} } as unknown as Socket;
+    await socketRequestContextMiddleware(socket, jest.fn());
+    await tracker.sendEventWithSocketRequestContext(
+      socket,
+      USER,
+      "DREAM_PLAYED",
+      {},
+    );
+
+    jest.useFakeTimers();
+    const sessions = new SessionTracker();
+    const { clientId, clientMode } = getRequestContext(headers);
+    sessions.createSession({
+      socketId: "socket",
+      userUUID: USER,
+      clientId,
+      clientMode,
+    });
+    sessions.handlePing("socket");
+    sessions.endSession("socket");
+    jest.clearAllTimers();
+    jest.useRealTimers();
+
+    const payloads = (axios.post as jest.Mock).mock.calls.map(
+      ([, payload]) => payload,
+    );
+    expect(payloads.map(({ events }) => events[0].name)).toEqual([
+      "client_hello",
+      "dream_played",
+      "client_start",
+      "client_ping",
+      "client_end",
+    ]);
+    return payloads;
+  };
+
+  it.each([
+    ["the client's ID", { "edream-client-id": CLIENT_ID }, CLIENT_ID],
+    [
+      "the client's ID in lowercase",
+      { "edream-client-id": CLIENT_ID.toUpperCase() },
+      CLIENT_ID,
+    ],
+    ["the account, when no ID is sent", {}, ACCOUNT_CLIENT_ID],
+    [
+      "the account, when the ID is not a UUID",
+      { "edream-client-id": "unknown" },
+      ACCOUNT_CLIENT_ID,
+    ],
+  ])("counts them for %s", async (_name, headers, clientId) => {
+    for (const payload of await sendEvents(headers)) {
+      expect(payload).toMatchObject({ client_id: clientId, user_id: USER });
+    }
+  });
+
+  it.each(["app", "screensaver", "wallpaper"])(
+    "reports the %s mode",
+    async (mode) => {
+      for (const { events } of await sendEvents({
+        "edream-client-mode": mode,
+      })) {
+        expect(events[0].params.app_mode).toBe(mode);
+      }
+    },
+  );
+
+  it.each([{}, { "edream-client-mode": "toaster" }])(
+    "reports no mode when it is missing or unknown: %j",
+    async (headers) => {
+      for (const { events } of await sendEvents(headers)) {
+        expect(events[0].params.app_mode).toBeUndefined();
+      }
+    },
+  );
 });

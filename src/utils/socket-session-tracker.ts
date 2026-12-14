@@ -74,14 +74,15 @@ export class SessionTracker extends EventEmitter {
     clientVersion,
     clientId,
     clientMode,
-  }: {
-    socketId: string;
-    userUUID: string;
-    clientType?: string;
-    clientVersion?: string;
-    clientId?: string;
-    clientMode?: ClientMode;
-  }): SessionData {
+  }: Pick<
+    SessionData,
+    | "socketId"
+    | "userUUID"
+    | "clientType"
+    | "clientVersion"
+    | "clientId"
+    | "clientMode"
+  >): SessionData {
     const session: SessionData = {
       id: uuidv4(),
       socketId,

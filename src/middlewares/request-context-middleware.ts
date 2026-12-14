@@ -10,16 +10,7 @@ export const requestContextMiddleware = async (
   next: NextFunction,
 ) => {
   try {
-    const context = getRequestContext(req.headers);
-
-    res.locals.requestContext = {
-      type: context.type,
-      version: context.version,
-      userAgent: context.userAgent,
-      clientId: context.clientId,
-      clientMode: context.clientMode,
-    };
-
+    res.locals.requestContext = getRequestContext(req.headers);
     next();
   } catch (error) {
     next(error);
@@ -31,16 +22,7 @@ export const socketRequestContextMiddleware = async (
   next: (err?: ExtendedError | undefined) => void,
 ) => {
   try {
-    const context = getRequestContext(socket.handshake.headers);
-
-    socket.data.requestContext = {
-      type: context.type,
-      version: context.version,
-      userAgent: context.userAgent,
-      clientId: context.clientId,
-      clientMode: context.clientMode,
-    };
-
+    socket.data.requestContext = getRequestContext(socket.handshake.headers);
     next();
   } catch (error) {
     return next(error as ExtendedError);

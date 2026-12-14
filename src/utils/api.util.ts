@@ -1,7 +1,7 @@
 import { ALLOWED_ORIGINS, CLIENT_MODES } from "constants/api.constants";
 import { IncomingHttpHeaders } from "http";
-import type { ClientMode } from "types/express.types";
-import { validate as isUuid } from "uuid";
+import type { ClientMode, RequestContext } from "types/express.types";
+import { validate as isUuid, version as uuidVersion } from "uuid";
 
 export function handleCustomOrigin(
   origin: string | undefined,
@@ -19,7 +19,9 @@ export function handleCustomOrigin(
  */
 const getClientId = (headers: IncomingHttpHeaders): string | undefined => {
   const id = headers["edream-client-id"];
-  return typeof id === "string" && isUuid(id) ? id.toLowerCase() : undefined;
+  return typeof id === "string" && isUuid(id) && uuidVersion(id) === 4
+    ? id.toLowerCase()
+    : undefined;
 };
 
 const getClientMode = (headers: IncomingHttpHeaders): ClientMode | undefined =>
@@ -56,5 +58,5 @@ export function getRequestContext(headers: IncomingHttpHeaders) {
     userAgent,
     clientId: getClientId(headers),
     clientMode: getClientMode(headers),
-  };
+  } satisfies RequestContext;
 }

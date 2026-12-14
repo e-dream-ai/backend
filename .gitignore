@@ -36,3 +36,4 @@ newrelic_agent.log
 
 ## dist
 /dist
+*.tsbuildinfo

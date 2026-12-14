@@ -11,7 +11,7 @@
   },
   "scripts": {
     "start": "NODE_PATH=dist node --max-semi-space-size=64 --max-old-space-size=450 dist/index.js",
-    "build": "rm -rf dist & tsc --build",
+    "build": "rm -rf dist && tsc",
     "watch-node": "nodemon dist/index.js",
     "watch-ts": "tsc -w",
     "dev": "tsx watch src/index.ts",

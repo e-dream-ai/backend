@@ -59,7 +59,7 @@ class PresignServiceClient {
       );
     }
 
-    const data: PresignServiceResponse = await response.json();
+    const data = (await response.json()) as PresignServiceResponse;
     return data.urls;
   }
 

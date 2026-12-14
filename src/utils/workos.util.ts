@@ -147,7 +147,7 @@ export const authenticateWorkOS = async (
       session,
     };
   } catch (e) {
-    const error = e as Error;
+    const error = e as WorkOSFailure;
     APP_LOGGER.error("authenticateWorkOS error", error);
     if (
       error instanceof WorkOSUnavailableError ||

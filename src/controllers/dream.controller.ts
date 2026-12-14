@@ -214,7 +214,7 @@ export const handleCreateDream = async (
             mediaType = DreamMediaType.IMAGE;
           }
         }
-      } catch (error) {
+      } catch {
         // If prompt parsing fails, continue with default mediaType
         // Error is intentionally ignored as we fall back to default VIDEO mediaType
       }

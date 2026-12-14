@@ -21,4 +21,16 @@ module.exports = {
     semi: ["error", "always"],
     "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
   },
+  overrides: [
+    {
+      files: ["*.ts"],
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: __dirname,
+      },
+      rules: {
+        "@typescript-eslint/no-floating-promises": "error",
+      },
+    },
+  ],
 };

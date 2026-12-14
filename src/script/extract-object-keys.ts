@@ -54,7 +54,7 @@ const extractObjectKey = (url: string | null): string | null => {
     console.log(`Extracted object key: ${url} -> ${objectKey}`);
 
     return objectKey;
-  } catch (error) {
+  } catch {
     // If URL parsing fails, try to extract from the end of the string
     console.warn(`Failed to parse URL: ${url}, attempting fallback extraction`);
     const lastSlashIndex = url.lastIndexOf("/");

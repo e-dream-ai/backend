@@ -16,6 +16,8 @@ export const requestContextMiddleware = async (
       type: context.type,
       version: context.version,
       userAgent: context.userAgent,
+      clientId: context.clientId,
+      clientMode: context.clientMode,
     };
 
     next();
@@ -35,6 +37,8 @@ export const socketRequestContextMiddleware = async (
       type: context.type,
       version: context.version,
       userAgent: context.userAgent,
+      clientId: context.clientId,
+      clientMode: context.clientMode,
     };
 
     next();

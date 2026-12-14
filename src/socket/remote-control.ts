@@ -122,6 +122,8 @@ export const remoteControlConnectionListener = async (socket: Socket) => {
     userUUID: user.uuid,
     clientType: clientInfo.type,
     clientVersion: clientInfo.version,
+    clientId: clientInfo.clientId,
+    clientMode: clientInfo.clientMode,
   });
 
   /**

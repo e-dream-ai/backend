@@ -1,5 +1,6 @@
 import { tracker } from "clients/google-analytics";
 import { EventEmitter } from "stream";
+import type { ClientMode } from "types/express.types";
 import { v4 as uuidv4 } from "uuid";
 
 // Session Tracker Options Type
@@ -16,6 +17,8 @@ type SessionData = {
   userUUID: string;
   clientType?: string;
   clientVersion?: string;
+  clientId?: string;
+  clientMode?: ClientMode;
   startTime: number;
   lastPing: number;
   totalTimeInSeconds: number;
@@ -69,11 +72,15 @@ export class SessionTracker extends EventEmitter {
     userUUID,
     clientType,
     clientVersion,
+    clientId,
+    clientMode,
   }: {
     socketId: string;
     userUUID: string;
     clientType?: string;
     clientVersion?: string;
+    clientId?: string;
+    clientMode?: ClientMode;
   }): SessionData {
     const session: SessionData = {
       id: uuidv4(),
@@ -81,6 +88,8 @@ export class SessionTracker extends EventEmitter {
       userUUID,
       clientType,
       clientVersion,
+      clientId,
+      clientMode,
       startTime: Date.now(),
       lastPing: Date.now(),
       totalTimeInSeconds: 0,
@@ -92,12 +101,18 @@ export class SessionTracker extends EventEmitter {
 
     this.sessions.set(socketId, session);
 
-    tracker.sendEvent(session.userUUID, "CLIENT_START", {
-      socket_session_id: session.id,
-      start_time: session.startTime,
-      app_type: session.clientType,
-      app_version: session.clientVersion,
-    });
+    tracker.sendEvent(
+      session.userUUID,
+      "CLIENT_START",
+      {
+        socket_session_id: session.id,
+        start_time: session.startTime,
+        app_type: session.clientType,
+        app_version: session.clientVersion,
+        app_mode: session.clientMode,
+      },
+      session.clientId,
+    );
     return session;
   }
 
@@ -116,12 +131,18 @@ export class SessionTracker extends EventEmitter {
 
     session.lastPing = currentTime;
 
-    tracker.sendEvent(session.userUUID, "CLIENT_PING", {
-      socket_session_id: session.id,
-      duration_seconds: Math.round(timeSinceLastPing / 1000),
-      app_type: session.clientType,
-      app_version: session.clientVersion,
-    });
+    tracker.sendEvent(
+      session.userUUID,
+      "CLIENT_PING",
+      {
+        socket_session_id: session.id,
+        duration_seconds: Math.round(timeSinceLastPing / 1000),
+        app_type: session.clientType,
+        app_version: session.clientVersion,
+        app_mode: session.clientMode,
+      },
+      session.clientId,
+    );
 
     return session;
   }
@@ -149,14 +170,20 @@ export class SessionTracker extends EventEmitter {
       averageTimeBetweenPings: this.calculateAveragePingTime(session),
     };
 
-    tracker.sendEvent(session.userUUID, "CLIENT_END", {
-      socket_session_id: session.id,
-      start_time: sessionMetrics.startTime,
-      end_time: endTime,
-      duration_seconds: sessionMetrics.totalTimeInSeconds,
-      app_type: session.clientType,
-      app_version: session.clientVersion,
-    });
+    tracker.sendEvent(
+      session.userUUID,
+      "CLIENT_END",
+      {
+        socket_session_id: session.id,
+        start_time: sessionMetrics.startTime,
+        end_time: endTime,
+        duration_seconds: sessionMetrics.totalTimeInSeconds,
+        app_type: session.clientType,
+        app_version: session.clientVersion,
+        app_mode: session.clientMode,
+      },
+      session.clientId,
+    );
     return sessionMetrics;
   }
 

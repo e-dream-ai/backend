@@ -2,7 +2,7 @@ import express, { NextFunction, Request, Response } from "express";
 import bodyParser from "body-parser";
 import cors from "cors";
 import helmet from "helmet";
-import { Namespace } from "socket.io/dist/namespace";
+import { Namespace } from "socket.io";
 import {
   socketAuthMiddleware,
   socketCookieParserMiddleware,

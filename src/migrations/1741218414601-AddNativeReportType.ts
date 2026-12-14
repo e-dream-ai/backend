@@ -22,7 +22,7 @@ export class AddNativeReportType1741218414601 implements MigrationInterface {
     });
 
     if (type) {
-      queryRunner.manager.softDelete(ReportType, type);
+      await queryRunner.manager.softDelete(ReportType, type);
     }
   }
 }

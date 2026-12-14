@@ -1,5 +1,4 @@
-import { Socket } from "socket.io";
-import { ExtendedError } from "socket.io/dist/namespace";
+import { ExtendedError, Socket } from "socket.io";
 import { fetchUserByCognitoId } from "controllers/auth.controller";
 import { APP_LOGGER } from "shared/logger";
 import { validateCognitoJWT } from "utils/auth.util";

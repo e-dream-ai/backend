@@ -101,7 +101,7 @@ export class SessionTracker extends EventEmitter {
 
     this.sessions.set(socketId, session);
 
-    tracker.sendEvent(
+    void tracker.sendEvent(
       session.userUUID,
       "CLIENT_START",
       {
@@ -131,7 +131,7 @@ export class SessionTracker extends EventEmitter {
 
     session.lastPing = currentTime;
 
-    tracker.sendEvent(
+    void tracker.sendEvent(
       session.userUUID,
       "CLIENT_PING",
       {
@@ -170,7 +170,7 @@ export class SessionTracker extends EventEmitter {
       averageTimeBetweenPings: this.calculateAveragePingTime(session),
     };
 
-    tracker.sendEvent(
+    void tracker.sendEvent(
       session.userUUID,
       "CLIENT_END",
       {

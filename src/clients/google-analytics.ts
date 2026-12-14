@@ -69,19 +69,19 @@ class GA4EventTracker {
     }
   }
 
-  async sendEventWithRequestContext(
+  sendEventWithRequestContext(
     res: ResponseType,
     userUUID: string,
     eventKey: GAEventKey,
     eventParams: Record<string, unknown>,
-  ) {
+  ): void {
     const params = {
       ...eventParams,
       app_type: res.locals.requestContext?.type,
       app_version: res.locals.requestContext?.version,
       app_mode: res.locals.requestContext?.clientMode,
     };
-    this.sendEvent(
+    void this.sendEvent(
       userUUID,
       eventKey,
       params,
@@ -89,19 +89,19 @@ class GA4EventTracker {
     );
   }
 
-  async sendEventWithSocketRequestContext(
+  sendEventWithSocketRequestContext(
     socket: Socket,
     userUUID: string,
     eventKey: GAEventKey,
     eventParams: Record<string, unknown>,
-  ) {
+  ): void {
     const params = {
       ...eventParams,
       app_type: socket.data.requestContext?.type,
       app_version: socket.data.requestContext?.version,
       app_mode: socket.data.requestContext?.clientMode,
     };
-    this.sendEvent(
+    void this.sendEvent(
       userUUID,
       eventKey,
       params,

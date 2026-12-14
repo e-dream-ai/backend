@@ -1406,7 +1406,7 @@ export const handleAddPlaylistKeyframe = async (
     const createdPlaylistKeyframe =
       await playlistKeyframeRepository.save(playlistKeyframe);
 
-    refreshPlaylistUpdatedAtTimestamp(playlist.id);
+    await refreshPlaylistUpdatedAtTimestamp(playlist.id);
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { playlist: __, ...plKeyframe } = createdPlaylistKeyframe;

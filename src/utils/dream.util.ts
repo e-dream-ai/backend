@@ -474,7 +474,7 @@ export const handleDownvoteDream = async ({
 
   vote.vote = VoteType.DOWNVOTE;
   // save vote
-  voteRepository.save(vote);
+  await voteRepository.save(vote);
 
   // increment downvotes
   if (shouldIncreaseDownvotes) {

@@ -1,6 +1,5 @@
 import { NextFunction } from "express";
-import { Socket } from "socket.io";
-import { ExtendedError } from "socket.io/dist/namespace";
+import { ExtendedError, Socket } from "socket.io";
 import { RequestType, ResponseType } from "types/express.types";
 import { getRequestContext } from "utils/api.util";
 

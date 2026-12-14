@@ -1,3 +1,4 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RequestType, ResponseType } from "types/express.types";
 
 describe("feed grouped endpoint", () => {
@@ -9,8 +10,8 @@ describe("feed grouped endpoint", () => {
       headers: {},
       cookies: {},
     } as unknown as RequestType;
-    const json = jest.fn();
-    const status = jest.fn(() => ({ json }));
+    const json = vi.fn();
+    const status = vi.fn(() => ({ json }));
     const res = {
       status,
       locals: {
@@ -22,8 +23,8 @@ describe("feed grouped endpoint", () => {
   };
 
   beforeEach(() => {
-    jest.resetModules();
-    jest.clearAllMocks();
+    vi.resetModules();
+    vi.clearAllMocks();
   });
 
   it("handleGetGroupedFeed groups dreams into virtual playlists and filters them out", async () => {
@@ -36,10 +37,9 @@ describe("feed grouped endpoint", () => {
     ];
 
     const feedItemRepository = {
-      findAndCount: jest.fn().mockResolvedValue([rawFeed, 2]),
+      findAndCount: vi.fn().mockResolvedValue([rawFeed, 2]),
     };
-    jest.mock("database/repositories", () => ({
-      __esModule: true,
+    vi.doMock("database/repositories", () => ({
       feedItemRepository,
     }));
     const groupMap = new Map<
@@ -47,24 +47,20 @@ describe("feed grouped endpoint", () => {
       { id: string; dreams: Array<{ uuid: string }> }
     >();
     groupMap.set("v1", { id: "v1", dreams: [{ uuid: "d1" }] });
-    jest.mock("utils/feed.util", () => ({
-      __esModule: true,
-      formatFeedResponse: jest.fn().mockResolvedValue(rawFeed),
-      getFeedFindOptionsRelations: jest.fn().mockReturnValue({}),
-      getFeedFindOptionsWhere: jest.fn().mockReturnValue({}),
-      getFeedSelectedColumns: jest.fn().mockReturnValue({}),
-      groupFeedDreamItemsByPlaylist: jest.fn().mockReturnValue(groupMap),
+    vi.doMock("utils/feed.util", () => ({
+      formatFeedResponse: vi.fn().mockResolvedValue(rawFeed),
+      getFeedFindOptionsRelations: vi.fn().mockReturnValue({}),
+      getFeedFindOptionsWhere: vi.fn().mockReturnValue({}),
+      getFeedSelectedColumns: vi.fn().mockReturnValue({}),
+      groupFeedDreamItemsByPlaylist: vi.fn().mockReturnValue(groupMap),
     }));
-    jest.mock("utils/transform.util", () => ({
-      __esModule: true,
-      transformFeedItemsWithSignedUrls: jest.fn().mockResolvedValue(rawFeed),
+    vi.doMock("utils/transform.util", () => ({
+      transformFeedItemsWithSignedUrls: vi.fn().mockResolvedValue(rawFeed),
     }));
-    jest.mock("utils/responses.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/responses.util", () => ({
       jsonResponse: (p: unknown) => p,
     }));
-    jest.mock("utils/user.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/user.util", () => ({
       isAdmin: () => false,
     }));
 
@@ -90,31 +86,26 @@ describe("feed grouped endpoint", () => {
     req.query = { orphans: "only", type: "playlist" };
 
     const feedItemRepository = {
-      findAndCount: jest.fn().mockResolvedValue([[], 0]),
+      findAndCount: vi.fn().mockResolvedValue([[], 0]),
     };
-    jest.mock("database/repositories", () => ({
-      __esModule: true,
+    vi.doMock("database/repositories", () => ({
       feedItemRepository,
     }));
-    const getFeedFindOptionsWhere = jest.fn().mockReturnValue({});
-    jest.mock("utils/feed.util", () => ({
-      __esModule: true,
-      formatFeedResponse: jest.fn().mockResolvedValue([]),
-      getFeedFindOptionsRelations: jest.fn().mockReturnValue({}),
+    const getFeedFindOptionsWhere = vi.fn().mockReturnValue({});
+    vi.doMock("utils/feed.util", () => ({
+      formatFeedResponse: vi.fn().mockResolvedValue([]),
+      getFeedFindOptionsRelations: vi.fn().mockReturnValue({}),
       getFeedFindOptionsWhere,
-      getFeedSelectedColumns: jest.fn().mockReturnValue({}),
-      groupFeedDreamItemsByPlaylist: jest.fn().mockReturnValue(new Map()),
+      getFeedSelectedColumns: vi.fn().mockReturnValue({}),
+      groupFeedDreamItemsByPlaylist: vi.fn().mockReturnValue(new Map()),
     }));
-    jest.mock("utils/transform.util", () => ({
-      __esModule: true,
-      transformFeedItemsWithSignedUrls: jest.fn().mockResolvedValue([]),
+    vi.doMock("utils/transform.util", () => ({
+      transformFeedItemsWithSignedUrls: vi.fn().mockResolvedValue([]),
     }));
-    jest.mock("utils/responses.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/responses.util", () => ({
       jsonResponse: (p: unknown) => p,
     }));
-    jest.mock("utils/user.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/user.util", () => ({
       isAdmin: () => false,
     }));
 

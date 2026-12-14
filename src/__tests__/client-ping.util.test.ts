@@ -1,15 +1,14 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { User } from "entities";
 
-const setUserLastClientPingAt = jest.fn();
-const logError = jest.fn();
+const setUserLastClientPingAt = vi.fn();
+const logError = vi.fn();
 
-jest.mock("utils/user.util", () => ({
-  __esModule: true,
+vi.mock("utils/user.util", () => ({
   setUserLastClientPingAt: (...args: unknown[]) =>
     setUserLastClientPingAt(...args),
 }));
-jest.mock("shared/logger", () => ({
-  __esModule: true,
+vi.mock("shared/logger", () => ({
   APP_LOGGER: { error: (...args: unknown[]) => logError(...args) },
 }));
 

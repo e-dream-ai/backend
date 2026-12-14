@@ -77,7 +77,7 @@ pnpm run dev
 
 ### Test
 
-We have unit tests, lint tests, and integration tests. Run them all:
+We have unit tests, lint tests, and integration tests. They need the Node version in `.nvmrc` (`nvm use`). Run them all:
 
 ```bash
 cp .env.test .env
@@ -87,9 +87,14 @@ pnpm run test
 Or run subsets
 
 ```bash
-pnpm run test:ci
 pnpm run test:unit
 pnpm run test:integration
+```
+
+See which code the unit tests run. The details are in `coverage/index.html`:
+
+```bash
+pnpm run test:coverage
 ```
 
 Or run other code checks:

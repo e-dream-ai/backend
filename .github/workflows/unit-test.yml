@@ -83,8 +83,16 @@ jobs:
 
       - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
         with:
-          node-version: 20
+          node-version-file: .nvmrc
           cache: pnpm
 
       - run: pnpm install
-      - run: pnpm run test:unit:ci
+      - run: pnpm run test:coverage
+      - name: Coverage summary
+        run: |
+          {
+            echo "### Unit test coverage"
+            echo "| | Covered | |"
+            echo "|---|---|---|"
+            jq -r '.total | ["statements", "branches", "functions", "lines"][] as $k | "| \($k) | \(.[$k].pct)% | \(.[$k].covered) of \(.[$k].total) |"' coverage/coverage-summary.json
+          } >> "$GITHUB_STEP_SUMMARY"

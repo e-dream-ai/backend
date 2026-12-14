@@ -1,4 +1,6 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import axios from "axios";
+import type { AxiosResponse } from "axios";
 import { createHash } from "crypto";
 import type { IncomingHttpHeaders } from "http";
 import type { Socket } from "socket.io";
@@ -11,14 +13,24 @@ import type { RequestType, ResponseType } from "types/express.types";
 import { getRequestContext } from "utils/api.util";
 import { SessionTracker } from "utils/socket-session-tracker";
 
-jest.mock("axios");
+vi.mock("axios");
 
-const sentParams = () =>
-  (axios.post as jest.Mock).mock.calls[0][1].events[0].params;
+interface GAPayload {
+  client_id: string;
+  user_id: string;
+  events: { name: string; params: Record<string, unknown> }[];
+}
+
+const post = vi.mocked(axios.post);
+
+const sentPayloads = () =>
+  post.mock.calls.map(([, payload]) => payload as GAPayload);
+
+const sentParams = () => sentPayloads()[0].events[0].params;
 
 describe("GA4EventTracker.sendEvent", () => {
   beforeEach(() => {
-    (axios.post as jest.Mock).mockReset().mockResolvedValue({ data: {} });
+    post.mockReset().mockResolvedValue({ data: {} } as AxiosResponse);
   });
 
   it("sends the platform, architecture and OS version as separate params", async () => {
@@ -61,17 +73,17 @@ describe("what a client's events say about it", () => {
   const ACCOUNT_CLIENT_ID = createHash("sha256").update(USER).digest("hex");
 
   beforeEach(() => {
-    (axios.post as jest.Mock).mockReset().mockResolvedValue({ data: {} });
+    post.mockReset().mockResolvedValue({ data: {} } as AxiosResponse);
   });
 
   /** Sends one event of each kind for a client that sends these headers */
   const sendEvents = async (headers: IncomingHttpHeaders) => {
     const res = { locals: {} } as ResponseType;
-    await requestContextMiddleware({ headers } as RequestType, res, jest.fn());
+    await requestContextMiddleware({ headers } as RequestType, res, vi.fn());
     await tracker.sendEventWithRequestContext(res, USER, "CLIENT_HELLO", {});
 
     const socket = { handshake: { headers }, data: {} } as unknown as Socket;
-    await socketRequestContextMiddleware(socket, jest.fn());
+    await socketRequestContextMiddleware(socket, vi.fn());
     await tracker.sendEventWithSocketRequestContext(
       socket,
       USER,
@@ -79,7 +91,7 @@ describe("what a client's events say about it", () => {
       {},
     );
 
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     const sessions = new SessionTracker();
     const { clientId, clientMode } = getRequestContext(headers);
     sessions.createSession({
@@ -90,12 +102,10 @@ describe("what a client's events say about it", () => {
     });
     sessions.handlePing("socket");
     sessions.endSession("socket");
-    jest.clearAllTimers();
-    jest.useRealTimers();
+    vi.clearAllTimers();
+    vi.useRealTimers();
 
-    const payloads = (axios.post as jest.Mock).mock.calls.map(
-      ([, payload]) => payload,
-    );
+    const payloads = sentPayloads();
     expect(payloads.map(({ events }) => events[0].name)).toEqual([
       "client_hello",
       "dream_played",

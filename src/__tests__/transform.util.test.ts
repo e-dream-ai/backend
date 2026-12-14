@@ -1,3 +1,4 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Dream } from "entities/Dream.entity";
 import { createHmac } from "crypto";
 
@@ -11,8 +12,8 @@ function expectedUrl(key: string): string {
 
 describe("transform.util", () => {
   beforeEach(() => {
-    jest.resetModules();
-    jest.clearAllMocks();
+    vi.resetModules();
+    vi.clearAllMocks();
   });
 
   it("collects keys and applies signed urls immutably for dream", async () => {

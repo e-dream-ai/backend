@@ -1,39 +1,35 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   LocalsType,
   RequestType,
   ResponseType,
 } from "types/express.types";
 
-const sendEvent = jest.fn();
-const setUserLastClientPingAt = jest.fn();
-const getUserVotesUpdatedAt = jest.fn();
-const voteCount = jest.fn();
+const sendEvent = vi.fn();
+const setUserLastClientPingAt = vi.fn();
+const getUserVotesUpdatedAt = vi.fn();
+const voteCount = vi.fn();
 
-jest.mock("clients/google-analytics", () => ({
-  __esModule: true,
+vi.mock("clients/google-analytics", () => ({
   tracker: {
     sendEventWithRequestContext: (...args: unknown[]) => sendEvent(...args),
   },
 }));
-jest.mock("database/repositories", () => ({
-  __esModule: true,
+vi.mock("database/repositories", () => ({
   voteRepository: { count: (...args: unknown[]) => voteCount(...args) },
 }));
-jest.mock("utils/user.util", () => ({
-  __esModule: true,
+vi.mock("utils/user.util", () => ({
   getNextQuotaResetAt: () => new Date("2026-12-10T00:00:00.000Z"),
   getUserVotesUpdatedAt: (...args: unknown[]) => getUserVotesUpdatedAt(...args),
   setUserLastClientPingAt: (...args: unknown[]) =>
     setUserLastClientPingAt(...args),
 }));
-jest.mock("utils/simulate-hello.util", () => ({
-  __esModule: true,
+vi.mock("utils/simulate-hello.util", () => ({
   applySimulatedHello: () => null,
 }));
-jest.mock("utils/responses.util", () => ({
-  __esModule: true,
+vi.mock("utils/responses.util", () => ({
   jsonResponse: <T>(p: T) => p,
-  handleInternalServerError: jest.fn(),
+  handleInternalServerError: vi.fn(),
 }));
 
 import {
@@ -44,8 +40,8 @@ import {
 
 const createReqRes = (body: unknown, nsfw?: boolean | null) => {
   const req = { body } as unknown as RequestType;
-  const json = jest.fn();
-  const status = jest.fn(() => ({ json }));
+  const json = vi.fn();
+  const status = vi.fn(() => ({ json }));
   const res = {
     status,
     locals: {
@@ -64,7 +60,7 @@ const createReqRes = (body: unknown, nsfw?: boolean | null) => {
 
 describe("client hello", () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     voteCount.mockResolvedValue(3);
     getUserVotesUpdatedAt.mockResolvedValue(
       new Date("2026-12-01T12:00:00.000Z"),

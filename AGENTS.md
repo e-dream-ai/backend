@@ -38,9 +38,10 @@ src/
 ```bash
 pnpm run dev                # Dev server with hot reload
 pnpm run build              # Compile TypeScript
-pnpm run test               # All tests (Jest)
+pnpm run test               # All tests (Vitest)
 pnpm run test:unit          # Unit tests only
 pnpm run test:integration   # Integration tests only
+pnpm run test:coverage      # Unit tests with coverage; details in coverage/index.html
 pnpm run lint:fix           # Auto-fix ESLint issues
 pnpm run typecheck          # TypeScript type checking
 pnpm run migration:show     # List migrations: [X] applied, [ ] pending

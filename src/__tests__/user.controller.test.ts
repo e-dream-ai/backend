@@ -37,15 +37,12 @@ describe("user.controller", () => {
       findAndCount: vi.fn().mockResolvedValue([[{ id: 1, name: "admin" }], 1]),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       roleRepository,
     }));
     vi.doMock("utils/user.util", () => ({
-      __esModule: true,
       getRoleSelectedColumns: () => ({}),
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: (p: unknown) => p,
     }));
 
@@ -66,20 +63,16 @@ describe("user.controller", () => {
       findAndCount: vi.fn().mockResolvedValue([[{ id: 1 }], 1]),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       userRepository,
     }));
     vi.doMock("utils/user.util", () => ({
-      __esModule: true,
       getUserSelectedColumns: () => ({}),
       isAdmin: () => false,
     }));
     vi.doMock("utils/transform.util", () => ({
-      __esModule: true,
       transformUsersWithSignedUrls: vi.fn().mockResolvedValue([{ id: 1 }]),
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: (p: unknown) => p,
     }));
 
@@ -106,32 +99,26 @@ describe("user.controller", () => {
       findOne: vi.fn().mockResolvedValue(user),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       userRepository,
     }));
     vi.doMock("utils/user.util", () => ({
-      __esModule: true,
       getUserSelectedColumns: () => ({}),
       getUserFindOptionsRelations: () => ({}),
       getNextQuotaResetAt: () => new Date("2026-06-24T07:00:00.000Z"),
       isAdmin: () => false,
     }));
     vi.doMock("utils/transform.util", () => ({
-      __esModule: true,
       transformUserWithSignedUrls: vi
         .fn()
         .mockResolvedValue({ ...user, avatar: "signed" }),
     }));
     vi.doMock("utils/permissions.util", () => ({
-      __esModule: true,
       canExecuteAction: () => false,
     }));
     vi.doMock("constants/role.constants", () => ({
-      __esModule: true,
       ROLES: { ADMIN_GROUP: ["admin"] },
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: (p: unknown) => p,
       handleNotFound: vi.fn(),
     }));
@@ -150,13 +137,11 @@ describe("user.controller", () => {
   it("handleGetAuthenticatedUser returns transformed user", async () => {
     const { req, res, json, status } = createReqRes();
     vi.doMock("utils/transform.util", () => ({
-      __esModule: true,
       transformUserWithSignedUrls: vi
         .fn()
         .mockResolvedValue({ id: 1, avatar: "signed" }),
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: (p: unknown) => p,
     }));
 
@@ -179,22 +164,18 @@ describe("user.controller", () => {
       }
     ).locals.user.currentPlaylist = { id: 99 };
     vi.doMock("utils/user.util", () => ({
-      __esModule: true,
       isAdmin: () => false,
     }));
     vi.doMock("utils/playlist.util", () => ({
-      __esModule: true,
       findOnePlaylist: vi.fn().mockResolvedValue({ id: 99 }),
       getPlaylistSelectedColumns: () => ({}),
     }));
     vi.doMock("utils/transform.util", () => ({
-      __esModule: true,
       transformCurrentPlaylistWithSignedUrls: vi
         .fn()
         .mockImplementation(async (playlist: unknown) => playlist),
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: (p: unknown) => p,
       handleNotFound: vi.fn(() => ({ status: () => ({ json: () => {} }) })),
     }));
@@ -213,11 +194,9 @@ describe("user.controller", () => {
   it("handleGetUserDislikes returns dislikes list", async () => {
     const { req, res, json, status } = createReqRes();
     vi.doMock("utils/user.util", () => ({
-      __esModule: true,
       getUserDownvotedDreams: vi.fn().mockResolvedValue(["d1", "d2"]),
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: (p: unknown) => p,
     }));
 
@@ -252,32 +231,26 @@ describe("user.controller", () => {
       update: vi.fn().mockResolvedValue({ affected: 1 }),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       userRepository,
       roleRepository: { findOneBy: vi.fn() },
     }));
     vi.doMock("utils/user.util", () => ({
-      __esModule: true,
       getUserSelectedColumns: () => ({}),
       getUserFindOptionsRelations: () => ({}),
       isAdmin: () => false,
     }));
     vi.doMock("utils/permissions.util", () => ({
-      __esModule: true,
       canExecuteAction: () => true,
     }));
     vi.doMock("utils/transform.util", () => ({
-      __esModule: true,
       transformUserWithSignedUrls: vi.fn((u: unknown) =>
         Promise.resolve(u as unknown),
       ),
     }));
     vi.doMock("constants/role.constants", () => ({
-      __esModule: true,
       ROLES: { ADMIN_GROUP: ["admin"] },
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: (p: unknown) => p,
       handleNotFound: vi.fn(() => ({ status: () => ({ json: () => {} }) })),
       handleForbidden: vi.fn(() => ({ status: () => ({ json: () => {} }) })),
@@ -318,33 +291,26 @@ describe("user.controller", () => {
       update: vi.fn().mockResolvedValue({ affected: 1 }),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       userRepository,
     }));
     vi.doMock("constants/multimedia.constants", () => ({
-      __esModule: true,
       AVATAR: "avatar",
     }));
     vi.doMock("shared/env", () => ({
-      __esModule: true,
       default: { R2_BUCKET_NAME: "b" },
     }));
     vi.doMock("utils/user.util", () => ({
-      __esModule: true,
       getUserSelectedColumns: () => ({}),
       getUserIdentifier: () => "u1",
     }));
     vi.doMock("utils/permissions.util", () => ({
-      __esModule: true,
       canExecuteAction: () => true,
     }));
     const send = vi.fn().mockResolvedValue({});
     vi.doMock("clients/r2.client", () => ({
-      __esModule: true,
       r2Client: { send },
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: (p: unknown) => p,
       handleNotFound: vi.fn(() => ({ status: () => ({ json: () => {} }) })),
       handleForbidden: vi.fn(() => ({ status: () => ({ json: () => {} }) })),
@@ -384,17 +350,14 @@ describe("user.controller", () => {
       findOneBy: vi.fn().mockResolvedValue({ id: 9, name: "admin" }),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       userRepository,
       roleRepository,
     }));
     vi.doMock("utils/user.util", () => ({
-      __esModule: true,
       getUserSelectedColumns: () => ({}),
       getUserFindOptionsRelations: () => ({}),
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: (p: unknown) => p,
       handleNotFound: vi.fn(() => ({ status: () => ({ json: () => {} }) })),
     }));
@@ -427,24 +390,19 @@ describe("user.controller", () => {
       findOne: vi.fn().mockResolvedValue({ iv: "iv", apikey: "cipher" }),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       userRepository,
       apiKeyRepository,
     }));
     vi.doMock("utils/user.util", () => ({
-      __esModule: true,
       getUserSelectedColumns: () => ({}),
     }));
     vi.doMock("utils/permissions.util", () => ({
-      __esModule: true,
       canExecuteAction: () => true,
     }));
     vi.doMock("utils/crypto.util", () => ({
-      __esModule: true,
       decrypt: vi.fn().mockReturnValue("plain-key"),
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: (p: unknown) => p,
       handleNotFound: vi.fn(() => ({ status: () => ({ json: () => {} }) })),
       handleForbidden: vi.fn(() => ({ status: () => ({ json: () => {} }) })),
@@ -473,20 +431,16 @@ describe("user.controller", () => {
       save: vi.fn().mockResolvedValue({ id: 8 }),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       userRepository,
       apiKeyRepository,
     }));
     vi.doMock("utils/user.util", () => ({
-      __esModule: true,
       getUserSelectedColumns: () => ({}),
     }));
     vi.doMock("utils/permissions.util", () => ({
-      __esModule: true,
       canExecuteAction: () => true,
     }));
     vi.doMock("entities/ApiKey.entity", () => ({
-      __esModule: true,
       ApiKey: class ApiKey {
         user: unknown;
         constructor() {
@@ -495,7 +449,6 @@ describe("user.controller", () => {
       },
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: (p: unknown) => p,
       handleNotFound: vi.fn(() => ({ status: () => ({ json: () => {} }) })),
       handleForbidden: vi.fn(() => ({ status: () => ({ json: () => {} }) })),
@@ -524,20 +477,16 @@ describe("user.controller", () => {
       softRemove: vi.fn().mockResolvedValue({}),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       userRepository,
       apiKeyRepository,
     }));
     vi.doMock("utils/user.util", () => ({
-      __esModule: true,
       getUserSelectedColumns: () => ({}),
     }));
     vi.doMock("utils/permissions.util", () => ({
-      __esModule: true,
       canExecuteAction: () => true,
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: (p: unknown) => p,
       handleNotFound: vi.fn(() => ({ status: () => ({ json: () => {} }) })),
       handleForbidden: vi.fn(() => ({ status: () => ({ json: () => {} }) })),

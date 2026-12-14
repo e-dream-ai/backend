@@ -14,7 +14,6 @@ describe("/api/v1/health integration", () => {
 
   beforeAll(() => {
     vi.doMock("@bugsnag/js", () => ({
-      __esModule: true,
       default: {
         start: vi.fn(),
         getPlugin: vi.fn().mockReturnValue({
@@ -35,12 +34,10 @@ describe("/api/v1/health integration", () => {
     }));
 
     vi.doMock("socket/remote-control", () => ({
-      __esModule: true,
       remoteControlConnectionListener: vi.fn(),
     }));
 
     vi.doMock("services/job-progress.service", () => ({
-      __esModule: true,
       jobProgressService: {
         start: vi.fn(),
         stop: vi.fn().mockResolvedValue(undefined),
@@ -113,7 +110,6 @@ describe("/api/v1/health integration", () => {
     };
 
     vi.doMock("database/app-data-source", () => ({
-      __esModule: true,
       default: {
         isInitialized: true,
         initialize: vi.fn().mockResolvedValue(undefined),
@@ -153,7 +149,6 @@ describe("/api/v1/health integration", () => {
     const mockRedisClient = createMockRedis();
 
     vi.doMock("clients/redis.client", () => ({
-      __esModule: true,
       redisClient: mockRedisClient,
     }));
   });

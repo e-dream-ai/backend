@@ -15,7 +15,6 @@ describe("auth.util", () => {
       ...overrides,
     };
     vi.doMock("shared/env", () => ({
-      __esModule: true,
       default: baseEnv,
       env: baseEnv,
     }));
@@ -32,7 +31,6 @@ describe("auth.util", () => {
 
       const decodeMock = vi.fn().mockReturnValue(null);
       vi.doMock("jsonwebtoken", () => ({
-        __esModule: true,
         default: { decode: decodeMock },
         decode: decodeMock,
       }));
@@ -56,7 +54,6 @@ describe("auth.util", () => {
         .mockReturnValue({ username: "u1" } as JwtPayload);
 
       vi.doMock("jsonwebtoken", () => ({
-        __esModule: true,
         default: { decode: decodeMock, verify: verifyMock },
         decode: decodeMock,
         verify: verifyMock,
@@ -67,7 +64,7 @@ describe("auth.util", () => {
       });
 
       const jwksFactory = vi.fn().mockReturnValue({ getSigningKey });
-      vi.doMock("jwks-rsa", () => ({ __esModule: true, default: jwksFactory }));
+      vi.doMock("jwks-rsa", () => ({ default: jwksFactory }));
 
       const { validateCognitoJWT } = await import("utils/auth.util");
       const payload = await validateCognitoJWT("token");
@@ -92,12 +89,10 @@ describe("auth.util", () => {
       const repo = { findOne: vi.fn() };
       const getRepository = vi.fn().mockReturnValue(repo);
       vi.doMock("database/app-data-source", () => ({
-        __esModule: true,
         default: { getRepository },
       }));
 
       vi.doMock("utils/crypto.util", () => ({
-        __esModule: true,
         hashApiKey: vi.fn().mockReturnValue("hash"),
       }));
 
@@ -120,12 +115,10 @@ describe("auth.util", () => {
       const getRepository = vi.fn().mockReturnValue(repo);
 
       vi.doMock("database/app-data-source", () => ({
-        __esModule: true,
         default: { getRepository },
       }));
 
       vi.doMock("utils/crypto.util", () => ({
-        __esModule: true,
         hashApiKey: vi.fn().mockReturnValue("hashed-value"),
       }));
 
@@ -150,12 +143,10 @@ describe("auth.util", () => {
       const repo = { findOne: vi.fn().mockResolvedValue(null) };
       const getRepository = vi.fn().mockReturnValue(repo);
       vi.doMock("database/app-data-source", () => ({
-        __esModule: true,
         default: { getRepository },
       }));
 
       vi.doMock("utils/crypto.util", () => ({
-        __esModule: true,
         hashApiKey: vi.fn().mockReturnValue("hash"),
       }));
 

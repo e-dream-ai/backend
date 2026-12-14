@@ -8,11 +8,9 @@ describe("job.util", () => {
   it("getQueueValues returns values from redis", async () => {
     const lrange = vi.fn().mockResolvedValue(["a", "b"]);
     vi.doMock("clients/redis.client", () => ({
-      __esModule: true,
       redisClient: { lrange },
     }));
     vi.doMock("shared/logger", () => ({
-      __esModule: true,
       APP_LOGGER: { error: vi.fn() },
     }));
     const { getQueueValues } = await import("utils/job.util");
@@ -25,11 +23,9 @@ describe("job.util", () => {
     const lrange = vi.fn().mockRejectedValue(new Error("boom"));
     const error = vi.fn();
     vi.doMock("clients/redis.client", () => ({
-      __esModule: true,
       redisClient: { lrange },
     }));
     vi.doMock("shared/logger", () => ({
-      __esModule: true,
       APP_LOGGER: { error },
     }));
     const { getQueueValues } = await import("utils/job.util");

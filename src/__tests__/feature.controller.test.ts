@@ -40,11 +40,9 @@ describe("feature.controller", () => {
       find: vi.fn().mockResolvedValue([{ name: "X", isActive: true }]),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       featureRepository,
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: <T>(p: T) => p,
     }));
     const { handleGetFeatures } = await import(
@@ -70,11 +68,9 @@ describe("feature.controller", () => {
       update: vi.fn().mockResolvedValue({}),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       featureRepository,
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: <T>(p: T) => p,
       handleNotFound: vi.fn(),
     }));

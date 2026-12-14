@@ -21,5 +21,5 @@ vi.mock("ioredis", () => {
     removeAllListeners = vi.fn();
   }
 
-  return { __esModule: true, default: MockRedis };
+  return { default: MockRedis };
 });

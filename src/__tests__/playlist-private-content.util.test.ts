@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from "vitest";
 import type { PlaylistItem } from "entities";
 
 vi.mock("database/app-data-source", () => ({
-  __esModule: true,
   default: { getRepository: () => ({}) },
 }));
 

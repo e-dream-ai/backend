@@ -36,14 +36,12 @@ const loadWithDreams = async (dreams: DreamRow[]) => {
   builder.getMany = vi.fn().mockResolvedValue(items);
 
   vi.doMock("database/repositories", () => ({
-    __esModule: true,
     playlistItemRepository: { createQueryBuilder: () => builder },
   }));
   vi.doMock("services/job-progress.service", () => ({
-    __esModule: true,
     getDreamProgressSnapshots: vi.fn().mockResolvedValue(new Map()),
   }));
-  vi.doMock("utils/playlist.util", () => ({ __esModule: true }));
+  vi.doMock("utils/playlist.util", () => ({}));
 
   const { computePlaylistTotals } = await import("utils/playlist-summary.util");
   return computePlaylistTotals(1, { userId: 1, isAdmin: true });

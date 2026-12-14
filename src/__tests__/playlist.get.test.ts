@@ -42,7 +42,6 @@ describe("playlist get endpoints", () => {
       hidden: false,
     };
     vi.doMock("utils/playlist.util", () => ({
-      __esModule: true,
       findOnePlaylistWithoutItems: vi.fn().mockResolvedValue(playlist),
       getPlaylistSelectedColumns: () => ({}),
       computePlaylistThumbnailRecursive: vi.fn(),
@@ -64,17 +63,14 @@ describe("playlist get endpoints", () => {
       }),
     }));
     vi.doMock("utils/transform.util", () => ({
-      __esModule: true,
       transformPlaylistWithSignedUrls: vi
         .fn()
         .mockImplementation((p: unknown) => p),
     }));
     vi.doMock("utils/user.util", () => ({
-      __esModule: true,
       isAdmin: () => false,
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: (p: unknown) => p,
       handleNotFound: vi.fn(),
     }));

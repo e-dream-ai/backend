@@ -5,12 +5,10 @@ const setUserLastClientPingAt = vi.fn();
 const logError = vi.fn();
 
 vi.mock("utils/user.util", () => ({
-  __esModule: true,
   setUserLastClientPingAt: (...args: unknown[]) =>
     setUserLastClientPingAt(...args),
 }));
 vi.mock("shared/logger", () => ({
-  __esModule: true,
   APP_LOGGER: { error: (...args: unknown[]) => logError(...args) },
 }));
 

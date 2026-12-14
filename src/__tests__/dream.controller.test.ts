@@ -44,34 +44,28 @@ describe("dream controller", () => {
 
   const mockCommonUtils = (overrides: Record<string, unknown> = {}) => {
     vi.doMock("utils/dream.util", () => ({
-      __esModule: true,
       findDreamPlaylistItems: vi.fn().mockResolvedValue([]),
       getDreamSelectedColumns: () => ({}),
       ...(overrides["utils/dream.util"] || {}),
     }));
     vi.doMock("utils/playlist.util", () => ({
-      __esModule: true,
       computePlaylistThumbnailRecursive: vi.fn(),
       ...(overrides["utils/playlist.util"] || {}),
     }));
     vi.doMock("utils/transform.util", () => ({
-      __esModule: true,
       transformDreamWithSignedUrls: vi.fn().mockImplementation(<T>(d: T) => d),
       transformDreamsWithSignedUrls: vi.fn().mockResolvedValue([{ id: 1 }]),
       ...(overrides["utils/transform.util"] || {}),
     }));
     vi.doMock("utils/request.util", () => ({
-      __esModule: true,
       isBrowserRequest: vi.fn().mockReturnValue(false),
       ...(overrides["utils/request.util"] || {}),
     }));
     vi.doMock("utils/user.util", () => ({
-      __esModule: true,
       isAdmin: vi.fn().mockReturnValue(false),
       ...(overrides["utils/user.util"] || {}),
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: <T>(p: T) => p,
       handleNotFound: vi.fn(),
       handleInternalServerError: vi.fn(),
@@ -97,7 +91,6 @@ describe("dream controller", () => {
 
     const dreamRepository = { findOne: vi.fn().mockResolvedValue(dream) };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       dreamRepository,
       reportRepository: { find: vi.fn().mockResolvedValue([]) },
     }));
@@ -122,7 +115,6 @@ describe("dream controller", () => {
     const dreamRepository = { findOne: vi.fn().mockResolvedValue(dream) };
 
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       dreamRepository,
       reportRepository: { find: vi.fn().mockResolvedValue([]) },
     }));
@@ -146,7 +138,6 @@ describe("dream controller", () => {
     };
 
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       dreamRepository,
     }));
 

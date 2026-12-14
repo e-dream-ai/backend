@@ -34,15 +34,12 @@ describe("job.controller", () => {
     const { req, res, json, status } = createReqRes();
 
     vi.doMock("constants/job.constants", () => ({
-      __esModule: true,
       DEFAULT_QUEUE: "q",
     }));
     vi.doMock("utils/job.util", () => ({
-      __esModule: true,
       getQueueValues: vi.fn().mockResolvedValue(["1"]),
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: <T>(p: T) => p,
     }));
 

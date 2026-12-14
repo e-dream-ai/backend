@@ -1,5 +1,16 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RequestType, ResponseType } from "types/express.types";
+
+const MOCKED_MODULES = [
+  "database/repositories",
+  "utils/keyframe.util",
+  "utils/permissions.util",
+  "utils/r2.util",
+  "utils/responses.util",
+  "utils/transform.util",
+  "utils/uploadVersion.util",
+  "utils/user.util",
+];
 
 describe("keyframe.controller", () => {
   const createReqRes = () => {
@@ -25,23 +36,24 @@ describe("keyframe.controller", () => {
     vi.clearAllMocks();
   });
 
+  afterEach(() => {
+    MOCKED_MODULES.forEach((path) => vi.doUnmock(path));
+  });
+
   it("handleGetKeyframe returns transformed keyframe", async () => {
     const { req, res, json, status } = createReqRes();
     req.params.uuid = "k1";
     vi.doMock("utils/keyframe.util", () => ({
-      __esModule: true,
       findOneKeyframe: vi.fn().mockResolvedValue({ id: 9 }),
       getKeyframeSelectedColumns: () => ({}),
       keepVisibleKeyframeDreams: <T>(keyframe: T) => keyframe,
     }));
     vi.doMock("utils/transform.util", () => ({
-      __esModule: true,
       transformKeyframeWithSignedUrls: vi
         .fn()
         .mockResolvedValue({ id: 9, image: "signed" }),
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: (p: unknown) => p,
     }));
 
@@ -63,21 +75,17 @@ describe("keyframe.controller", () => {
       findAndCount: vi.fn().mockResolvedValue([[{ id: 1 }], 1]),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       keyframeRepository,
     }));
     vi.doMock("utils/keyframe.util", () => ({
-      __esModule: true,
       getKeyframeSelectedColumns: () => ({}),
       getKeyframeFindOptionsRelations: () => ({}),
       keepVisibleKeyframeDreams: <T>(keyframe: T) => keyframe,
     }));
     vi.doMock("utils/transform.util", () => ({
-      __esModule: true,
       transformKeyframesWithSignedUrls: vi.fn().mockResolvedValue([{ id: 1 }]),
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: (p: unknown) => p,
     }));
 
@@ -105,11 +113,9 @@ describe("keyframe.controller", () => {
       findOneOrFail: vi.fn().mockResolvedValue(publicKeyframe),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       keyframeRepository,
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: (p: unknown) => p,
     }));
 
@@ -137,15 +143,15 @@ describe("keyframe.controller", () => {
       find: vi.fn().mockResolvedValue([keyframe]),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       keyframeRepository,
     }));
+    vi.doMock("utils/keyframe.util", () => ({
+      getKeyframeSelectedColumns: () => ({}),
+    }));
     vi.doMock("utils/permissions.util", () => ({
-      __esModule: true,
       canExecuteAction: () => true,
     }));
     vi.doMock("utils/user.util", () => ({
-      __esModule: true,
       getUserIdentifier: () => "u1",
     }));
     const createMultipartUpload = vi.fn().mockResolvedValue("up-1");
@@ -154,17 +160,14 @@ describe("keyframe.controller", () => {
       .fn()
       .mockReturnValue("u1/keyframes/k1/k1.jpg");
     vi.doMock("utils/r2.util", () => ({
-      __esModule: true,
       createMultipartUpload,
       getUploadPartSignedUrl,
       generateKeyframePath,
     }));
     vi.doMock("utils/uploadVersion.util", () => ({
-      __esModule: true,
       setKeyframeVersion: vi.fn().mockResolvedValue(1),
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: (p: unknown) => p,
       handleInternalServerError: vi.fn(),
     }));
@@ -200,15 +203,15 @@ describe("keyframe.controller", () => {
       update: vi.fn().mockResolvedValue({}),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       keyframeRepository,
     }));
+    vi.doMock("utils/keyframe.util", () => ({
+      getKeyframeSelectedColumns: () => ({}),
+    }));
     vi.doMock("utils/permissions.util", () => ({
-      __esModule: true,
       canExecuteAction: () => true,
     }));
     vi.doMock("utils/user.util", () => ({
-      __esModule: true,
       getUserIdentifier: () => "u1",
     }));
     const completeMultipartUpload = vi.fn().mockResolvedValue({});
@@ -216,17 +219,14 @@ describe("keyframe.controller", () => {
       .fn()
       .mockReturnValue("u1/keyframes/k1/k1.jpg");
     vi.doMock("utils/r2.util", () => ({
-      __esModule: true,
       completeMultipartUpload,
       generateKeyframePath,
     }));
     vi.doMock("utils/uploadVersion.util", () => ({
-      __esModule: true,
       getKeyframeVersion: vi.fn().mockResolvedValue(1),
       delKeyframeVersion: vi.fn().mockResolvedValue(1),
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: (p: unknown) => p,
       handleInternalServerError: vi.fn(),
     }));
@@ -257,12 +257,10 @@ describe("keyframe.controller", () => {
       findOneBy: vi.fn().mockResolvedValue({ id: 99 }),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       keyframeRepository,
       userRepository,
     }));
     vi.doMock("utils/keyframe.util", () => ({
-      __esModule: true,
       findOneKeyframe: vi
         .fn()
         .mockResolvedValueOnce(keyframe)
@@ -271,15 +269,12 @@ describe("keyframe.controller", () => {
       keepVisibleKeyframeDreams: <T>(keyframe: T) => keyframe,
     }));
     vi.doMock("utils/permissions.util", () => ({
-      __esModule: true,
       canExecuteAction: () => true,
     }));
     vi.doMock("utils/user.util", () => ({
-      __esModule: true,
       isAdmin: () => true,
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: (p: unknown) => p,
     }));
 
@@ -305,20 +300,16 @@ describe("keyframe.controller", () => {
       update: vi.fn().mockResolvedValue({ affected: 1 }),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       keyframeRepository,
     }));
     vi.doMock("utils/keyframe.util", () => ({
-      __esModule: true,
       findOneKeyframe: vi.fn().mockResolvedValue({ id: 7, user: { id: 1 } }),
       getKeyframeSelectedColumns: () => ({}),
     }));
     vi.doMock("utils/permissions.util", () => ({
-      __esModule: true,
       canExecuteAction: () => true,
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: (p: unknown) => p,
     }));
 
@@ -337,20 +328,16 @@ describe("keyframe.controller", () => {
       softRemove: vi.fn().mockResolvedValue({}),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       keyframeRepository,
     }));
     vi.doMock("utils/keyframe.util", () => ({
-      __esModule: true,
       findOneKeyframe: vi.fn().mockResolvedValue({ id: 7, user: { id: 1 } }),
       getKeyframeSelectedColumns: () => ({}),
     }));
     vi.doMock("utils/permissions.util", () => ({
-      __esModule: true,
       canExecuteAction: () => true,
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: (p: unknown) => p,
     }));
 

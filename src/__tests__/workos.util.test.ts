@@ -6,7 +6,6 @@ const { mockAuthenticate, mockGetSession, mockRefresh } = vi.hoisted(() => ({
 }));
 
 vi.mock("@workos-inc/node", () => ({
-  __esModule: true,
   GenericServerException: class extends Error {},
   WorkOS: class {
     userManagement = {
@@ -16,7 +15,7 @@ vi.mock("@workos-inc/node", () => ({
     };
   },
 }));
-vi.mock("shared/env", () => ({ __esModule: true, default: {} }));
+vi.mock("shared/env", () => ({ default: {} }));
 vi.mock("shared/logger", () => ({ APP_LOGGER: { error: vi.fn() } }));
 vi.mock("utils/user.util", () => ({ syncWorkOSUser: vi.fn() }));
 

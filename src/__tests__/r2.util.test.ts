@@ -58,7 +58,6 @@ describe("r2.util", () => {
 
   it("getMimeTypeFromPath resolves via extension", async () => {
     vi.doMock("constants/file.constants", () => ({
-      __esModule: true,
       getMimeTypeFromExtension: (ext: string) =>
         (({ mp4: "video/mp4", jpg: "image/jpeg" }) as Record<string, string>)[
           ext
@@ -73,17 +72,14 @@ describe("r2.util", () => {
 
   it("createMultipartUpload forwards to r2 client with content type", async () => {
     vi.doMock("shared/env", () => ({
-      __esModule: true,
       default: { R2_BUCKET_NAME: "bucket" },
       env: { R2_BUCKET_NAME: "bucket" },
     }));
     const send = vi.fn().mockResolvedValue({ UploadId: "id" });
     vi.doMock("clients/r2.client", () => ({
-      __esModule: true,
       r2Client: { send },
     }));
     vi.doMock("constants/file.constants", () => ({
-      __esModule: true,
       getMimeTypeFromExtension: () => "video/mp4",
     }));
 
@@ -96,18 +92,15 @@ describe("r2.util", () => {
 
   it("getUploadPartSignedUrl uses getSignedUrl", async () => {
     vi.doMock("shared/env", () => ({
-      __esModule: true,
       default: { R2_BUCKET_NAME: "b" },
       env: { R2_BUCKET_NAME: "b" },
     }));
     const signed = "https://signed";
     const getSignedUrl = vi.fn().mockResolvedValue(signed);
     vi.doMock("@aws-sdk/s3-request-presigner", () => ({
-      __esModule: true,
       getSignedUrl,
     }));
     vi.doMock("clients/r2.client", () => ({
-      __esModule: true,
       r2Client: {},
     }));
 

@@ -55,42 +55,35 @@ describe("playlist.controller", () => {
       .mockResolvedValueOnce(updatedPlaylist);
 
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       playlistRepository,
       feedItemRepository,
       userRepository,
     }));
 
     vi.doMock("utils/playlist.util", () => ({
-      __esModule: true,
       getPlaylistSelectedColumns: () => ({}),
       findOnePlaylist: findOnePlaylistMock,
       computePlaylistThumbnailRecursive: vi.fn(),
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: (p: unknown) => p,
       handleNotFound: vi.fn(),
       handleForbidden: vi.fn(),
       handleInternalServerError: vi.fn(),
     }));
     vi.doMock("utils/permissions.util", () => ({
-      __esModule: true,
       canExecuteAction: () => true,
     }));
     vi.doMock("utils/user.util", () => ({
-      __esModule: true,
       isAdmin: () => true,
     }));
 
     vi.doMock("utils/transform.util", () => ({
-      __esModule: true,
       transformCurrentPlaylistWithSignedUrls: vi
         .fn()
         .mockResolvedValue(updatedPlaylist),
     }));
     vi.doMock("services/editor-project-playlist.service", () => ({
-      __esModule: true,
       removeEditorProjectsForPlaylist: vi.fn().mockResolvedValue(0),
       renameEditorProjectsForPlaylist: vi.fn().mockResolvedValue(0),
     }));
@@ -137,12 +130,10 @@ describe("playlist.controller", () => {
 
       const findOne = vi.fn().mockResolvedValue(null);
       vi.doMock("database/repositories", () => ({
-        __esModule: true,
         playlistRepository: { findOne },
       }));
       const handleNotFound = vi.fn();
       vi.doMock("utils/responses.util", () => ({
-        __esModule: true,
         jsonResponse: (payload: unknown) => payload,
         handleNotFound,
         handleForbidden: vi.fn(),
@@ -176,13 +167,11 @@ describe("playlist.controller", () => {
         findOne: vi.fn().mockResolvedValue(playlist),
       };
       vi.doMock("database/repositories", () => ({
-        __esModule: true,
         playlistRepository,
         feedItemRepository: { update: vi.fn().mockResolvedValue({}) },
         userRepository: { findOneBy: vi.fn() },
       }));
       vi.doMock("utils/playlist.util", () => ({
-        __esModule: true,
         getPlaylistSelectedColumns: () => ({}),
         findOnePlaylist: vi
           .fn()
@@ -191,22 +180,18 @@ describe("playlist.controller", () => {
         computePlaylistThumbnailRecursive: vi.fn(),
       }));
       vi.doMock("utils/responses.util", () => ({
-        __esModule: true,
         jsonResponse: (payload: unknown) => payload,
         handleNotFound: vi.fn(),
         handleForbidden: vi.fn(),
         handleInternalServerError: vi.fn(),
       }));
       vi.doMock("utils/permissions.util", () => ({
-        __esModule: true,
         canExecuteAction: () => true,
       }));
       vi.doMock("utils/user.util", () => ({
-        __esModule: true,
         isAdmin: () => false,
       }));
       vi.doMock("utils/transform.util", () => ({
-        __esModule: true,
         transformCurrentPlaylistWithSignedUrls: vi
           .fn()
           .mockResolvedValue(updated),
@@ -218,7 +203,6 @@ describe("playlist.controller", () => {
       const removeEditorProjectsForPlaylist = vi.fn().mockResolvedValue(1);
       const renameEditorProjectsForPlaylist = vi.fn().mockResolvedValue(1);
       vi.doMock("services/editor-project-playlist.service", () => ({
-        __esModule: true,
         removeEditorProjectsForPlaylist,
         renameEditorProjectsForPlaylist,
       }));

@@ -11,28 +11,23 @@ const getUserVotesUpdatedAt = vi.fn();
 const voteCount = vi.fn();
 
 vi.mock("clients/google-analytics", () => ({
-  __esModule: true,
   tracker: {
     sendEventWithRequestContext: (...args: unknown[]) => sendEvent(...args),
   },
 }));
 vi.mock("database/repositories", () => ({
-  __esModule: true,
   voteRepository: { count: (...args: unknown[]) => voteCount(...args) },
 }));
 vi.mock("utils/user.util", () => ({
-  __esModule: true,
   getNextQuotaResetAt: () => new Date("2026-12-10T00:00:00.000Z"),
   getUserVotesUpdatedAt: (...args: unknown[]) => getUserVotesUpdatedAt(...args),
   setUserLastClientPingAt: (...args: unknown[]) =>
     setUserLastClientPingAt(...args),
 }));
 vi.mock("utils/simulate-hello.util", () => ({
-  __esModule: true,
   applySimulatedHello: () => null,
 }));
 vi.mock("utils/responses.util", () => ({
-  __esModule: true,
   jsonResponse: <T>(p: T) => p,
   handleInternalServerError: vi.fn(),
 }));

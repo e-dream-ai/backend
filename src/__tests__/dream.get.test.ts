@@ -41,18 +41,15 @@ describe("dream get endpoints", () => {
 
   const mockCommonUtils = (overrides: Record<string, unknown> = {}) => {
     vi.doMock("utils/dream.util", () => ({
-      __esModule: true,
       findDreamPlaylistItems: vi.fn().mockResolvedValue([]),
       getDreamSelectedColumns: () => ({}),
       ...(overrides["utils/dream.util"] || {}),
     }));
     vi.doMock("utils/playlist.util", () => ({
-      __esModule: true,
       computePlaylistThumbnailRecursive: vi.fn(),
       ...(overrides["utils/playlist.util"] || {}),
     }));
     vi.doMock("utils/transform.util", () => ({
-      __esModule: true,
       signKey: vi.fn(
         (key: string) => `https://worker.example.com/${key}?sig=mocksig`,
       ),
@@ -61,17 +58,14 @@ describe("dream get endpoints", () => {
       ...(overrides["utils/transform.util"] || {}),
     }));
     vi.doMock("utils/request.util", () => ({
-      __esModule: true,
       isBrowserRequest: vi.fn().mockReturnValue(false),
       ...(overrides["utils/request.util"] || {}),
     }));
     vi.doMock("utils/user.util", () => ({
-      __esModule: true,
       isAdmin: vi.fn().mockReturnValue(false),
       ...(overrides["utils/user.util"] || {}),
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: <T>(p: T) => p,
       handleNotFound: vi.fn(),
       handleInternalServerError: vi.fn(),
@@ -96,7 +90,6 @@ describe("dream get endpoints", () => {
     };
     const dreamRepository = { findOne: vi.fn().mockResolvedValue(dream) };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       dreamRepository,
       reportRepository: { find: vi.fn().mockResolvedValue([]) },
     }));
@@ -115,7 +108,6 @@ describe("dream get endpoints", () => {
     const handleNotFound = vi.fn();
     const dreamRepository = { findOne: vi.fn().mockResolvedValue(dream) };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       dreamRepository,
       reportRepository: { find: vi.fn().mockResolvedValue([]) },
     }));
@@ -132,7 +124,6 @@ describe("dream get endpoints", () => {
       findAndCount: vi.fn().mockResolvedValue([[{ id: 1 }], 1]),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       dreamRepository,
     }));
     mockCommonUtils();
@@ -166,7 +157,6 @@ describe("dream get endpoints", () => {
         }),
       };
       vi.doMock("database/repositories", () => ({
-        __esModule: true,
         dreamRepository,
         reportRepository: { find: vi.fn().mockResolvedValue([]) },
       }));
@@ -206,7 +196,6 @@ describe("dream get endpoints", () => {
         }),
       };
       vi.doMock("database/repositories", () => ({
-        __esModule: true,
         dreamRepository,
         reportRepository: { find: vi.fn().mockResolvedValue([]) },
       }));

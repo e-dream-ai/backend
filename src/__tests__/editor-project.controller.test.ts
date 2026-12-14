@@ -36,7 +36,6 @@ describe("editor-project.controller", () => {
     const handleNotFound = vi.fn();
     const handleConflict = vi.fn();
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: (p: unknown) => p,
       handleNotFound,
       handleConflict,
@@ -60,7 +59,6 @@ describe("editor-project.controller", () => {
       findOne: vi.fn().mockResolvedValue(someoneElsesProject),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       editorProjectRepository,
       playlistRepository: { findOne: vi.fn() },
       dreamRepository: { findOne: vi.fn() },
@@ -83,7 +81,6 @@ describe("editor-project.controller", () => {
     req.params.uuid = "someone-elses-uuid";
 
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       editorProjectRepository: {
         findOne: vi.fn().mockResolvedValue(someoneElsesProject),
       },
@@ -129,7 +126,6 @@ describe("editor-project.controller", () => {
       update: vi.fn(),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       editorProjectRepository,
       playlistRepository: { findOne: vi.fn() },
       dreamRepository: { findOne: vi.fn() },
@@ -174,7 +170,6 @@ describe("editor-project.controller", () => {
       update: vi.fn().mockResolvedValue({ affected: 0 }),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       editorProjectRepository,
       playlistRepository: { findOne: vi.fn() },
       dreamRepository: { findOne: vi.fn() },
@@ -213,7 +208,6 @@ describe("editor-project.controller", () => {
       update: vi.fn().mockResolvedValue({ affected: 0 }),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       editorProjectRepository,
       playlistRepository: { findOne: vi.fn() },
       dreamRepository: { findOne: vi.fn() },
@@ -241,7 +235,6 @@ describe("editor-project.controller", () => {
       update: vi.fn().mockResolvedValue({ affected: 1 }),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       editorProjectRepository,
       playlistRepository: { findOne: vi.fn() },
       dreamRepository: { findOne: vi.fn() },
@@ -269,7 +262,6 @@ describe("editor-project.controller", () => {
       findAndCount: vi.fn().mockResolvedValue([[{ uuid: "p1" }], 1]),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       editorProjectRepository,
       playlistRepository: { findOne: vi.fn() },
       dreamRepository: { findOne: vi.fn() },
@@ -295,7 +287,6 @@ describe("editor-project.controller", () => {
       findAndCount: vi.fn().mockResolvedValue([[], 0]),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       editorProjectRepository,
     }));
     mockResponses();
@@ -322,7 +313,6 @@ describe("editor-project.controller", () => {
       update: vi.fn().mockResolvedValue({ affected: 1 }),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       editorProjectRepository,
     }));
     mockResponses();
@@ -358,7 +348,6 @@ describe("editor-project.controller", () => {
       update: vi.fn(),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       editorProjectRepository,
     }));
     mockResponses();
@@ -382,7 +371,6 @@ describe("editor-project.controller", () => {
       update: vi.fn().mockResolvedValue({ affected: 1 }),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       editorProjectRepository,
     }));
     mockResponses();
@@ -406,7 +394,6 @@ describe("editor-project.controller", () => {
       update: vi.fn(),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       editorProjectRepository,
     }));
     const { handleNotFound } = mockResponses();
@@ -432,7 +419,6 @@ describe("editor-project.controller", () => {
     const playlistRepository = { findOne: vi.fn().mockResolvedValue(null) };
     const editorProjectRepository = { create: vi.fn(), save: vi.fn() };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       editorProjectRepository,
       playlistRepository,
     }));

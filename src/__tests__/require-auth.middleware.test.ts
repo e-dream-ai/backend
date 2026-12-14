@@ -37,7 +37,6 @@ describe("requireAuth middleware", () => {
 
     const user = { id: 1 };
     vi.doMock("passport", () => ({
-      __esModule: true,
       default: {
         authenticate: vi.fn(
           (
@@ -76,7 +75,6 @@ describe("requireAuth middleware", () => {
       .mockResolvedValue({ session: { user: { id: 1 } } });
     const mockSetCtx = vi.fn().mockResolvedValue(undefined);
     vi.doMock("utils/workos.util", () => ({
-      __esModule: true,
       authenticateWorkOS: mockAuth,
       setWorkOSUserContext: mockSetCtx,
       updateWorkOSCookie: vi.fn(),
@@ -98,7 +96,6 @@ describe("requireAuth middleware", () => {
       .fn()
       .mockResolvedValue({ session: { user: { id: 1 } } });
     vi.doMock("utils/workos.util", () => ({
-      __esModule: true,
       authenticateWorkOS: mockAuth,
       setWorkOSUserContext: vi.fn(),
       updateWorkOSCookie: vi.fn(),
@@ -115,7 +112,6 @@ describe("requireAuth middleware", () => {
     const { req, res, next, status, json } = createReqResNext();
 
     vi.doMock("shared/env", () => ({
-      __esModule: true,
       default: { WORKOS_AUTH_URL: "https://example" },
       env: { WORKOS_AUTH_URL: "https://example" },
     }));

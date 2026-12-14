@@ -40,7 +40,6 @@ describe("feed grouped endpoint", () => {
       findAndCount: vi.fn().mockResolvedValue([rawFeed, 2]),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       feedItemRepository,
     }));
     const groupMap = new Map<
@@ -49,7 +48,6 @@ describe("feed grouped endpoint", () => {
     >();
     groupMap.set("v1", { id: "v1", dreams: [{ uuid: "d1" }] });
     vi.doMock("utils/feed.util", () => ({
-      __esModule: true,
       formatFeedResponse: vi.fn().mockResolvedValue(rawFeed),
       getFeedFindOptionsRelations: vi.fn().mockReturnValue({}),
       getFeedFindOptionsWhere: vi.fn().mockReturnValue({}),
@@ -57,15 +55,12 @@ describe("feed grouped endpoint", () => {
       groupFeedDreamItemsByPlaylist: vi.fn().mockReturnValue(groupMap),
     }));
     vi.doMock("utils/transform.util", () => ({
-      __esModule: true,
       transformFeedItemsWithSignedUrls: vi.fn().mockResolvedValue(rawFeed),
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: (p: unknown) => p,
     }));
     vi.doMock("utils/user.util", () => ({
-      __esModule: true,
       isAdmin: () => false,
     }));
 
@@ -94,12 +89,10 @@ describe("feed grouped endpoint", () => {
       findAndCount: vi.fn().mockResolvedValue([[], 0]),
     };
     vi.doMock("database/repositories", () => ({
-      __esModule: true,
       feedItemRepository,
     }));
     const getFeedFindOptionsWhere = vi.fn().mockReturnValue({});
     vi.doMock("utils/feed.util", () => ({
-      __esModule: true,
       formatFeedResponse: vi.fn().mockResolvedValue([]),
       getFeedFindOptionsRelations: vi.fn().mockReturnValue({}),
       getFeedFindOptionsWhere,
@@ -107,15 +100,12 @@ describe("feed grouped endpoint", () => {
       groupFeedDreamItemsByPlaylist: vi.fn().mockReturnValue(new Map()),
     }));
     vi.doMock("utils/transform.util", () => ({
-      __esModule: true,
       transformFeedItemsWithSignedUrls: vi.fn().mockResolvedValue([]),
     }));
     vi.doMock("utils/responses.util", () => ({
-      __esModule: true,
       jsonResponse: (p: unknown) => p,
     }));
     vi.doMock("utils/user.util", () => ({
-      __esModule: true,
       isAdmin: () => false,
     }));
 

@@ -134,12 +134,8 @@ export async function shutdownServer(
   });
 
   // Close Socket.IO connections
-  await new Promise<void>((resolve) => {
-    io.close(() => {
-      APP_LOGGER.info(`Worker ${process.pid}: Socket.IO server closed`);
-      resolve();
-    });
-  });
+  await io.close();
+  APP_LOGGER.info(`Worker ${process.pid}: Socket.IO server closed`);
 
   // Stop BullMQ event listeners
   await jobProgressService.stop();

@@ -11,6 +11,7 @@ import {
   authenticateWorkOS,
   setWorkOSUserContext,
   updateWorkOSCookie,
+  WorkOSUnavailableError,
 } from "utils/workos.util";
 import { GenericServerException } from "@workos-inc/node";
 import env from "shared/env";
@@ -129,6 +130,7 @@ const workOSAuth = async (
     // Transient errors: return 503 without clearing the cookie
     const err = e as Error;
     if (
+      e instanceof WorkOSUnavailableError ||
       e instanceof GenericServerException ||
       err.message?.includes("ECONNREFUSED") ||
       err.message?.includes("ETIMEDOUT") ||

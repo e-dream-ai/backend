@@ -1,3 +1,4 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RequestType, ResponseType } from "types/express.types";
 
 describe("editor-project.controller", () => {
@@ -11,8 +12,8 @@ describe("editor-project.controller", () => {
       headers: {},
       cookies: {},
     } as unknown as RequestType;
-    const json = jest.fn();
-    const status = jest.fn(() => ({ json }));
+    const json = vi.fn();
+    const status = vi.fn(() => ({ json }));
     const res = {
       status,
       locals: { user: { id: USER_ID, uuid: "u1", role: { name: role } } },
@@ -32,10 +33,9 @@ describe("editor-project.controller", () => {
   };
 
   const mockResponses = () => {
-    const handleNotFound = jest.fn();
-    const handleConflict = jest.fn();
-    jest.mock("utils/responses.util", () => ({
-      __esModule: true,
+    const handleNotFound = vi.fn();
+    const handleConflict = vi.fn();
+    vi.doMock("utils/responses.util", () => ({
       jsonResponse: (p: unknown) => p,
       handleNotFound,
       handleConflict,
@@ -47,8 +47,8 @@ describe("editor-project.controller", () => {
   };
 
   beforeEach(() => {
-    jest.resetModules();
-    jest.clearAllMocks();
+    vi.resetModules();
+    vi.clearAllMocks();
   });
 
   it("hides another user's project from a regular user", async () => {
@@ -56,13 +56,12 @@ describe("editor-project.controller", () => {
     req.params.uuid = "someone-elses-uuid";
 
     const editorProjectRepository = {
-      findOne: jest.fn().mockResolvedValue(someoneElsesProject),
+      findOne: vi.fn().mockResolvedValue(someoneElsesProject),
     };
-    jest.mock("database/repositories", () => ({
-      __esModule: true,
+    vi.doMock("database/repositories", () => ({
       editorProjectRepository,
-      playlistRepository: { findOne: jest.fn() },
-      dreamRepository: { findOne: jest.fn() },
+      playlistRepository: { findOne: vi.fn() },
+      dreamRepository: { findOne: vi.fn() },
     }));
     const { handleNotFound } = mockResponses();
 
@@ -81,13 +80,12 @@ describe("editor-project.controller", () => {
     const { req, res, json } = createReqRes("creator-group");
     req.params.uuid = "someone-elses-uuid";
 
-    jest.mock("database/repositories", () => ({
-      __esModule: true,
+    vi.doMock("database/repositories", () => ({
       editorProjectRepository: {
-        findOne: jest.fn().mockResolvedValue(someoneElsesProject),
+        findOne: vi.fn().mockResolvedValue(someoneElsesProject),
       },
-      playlistRepository: { findOne: jest.fn() },
-      dreamRepository: { findOne: jest.fn() },
+      playlistRepository: { findOne: vi.fn() },
+      dreamRepository: { findOne: vi.fn() },
     }));
     const { handleNotFound } = mockResponses();
 
@@ -124,14 +122,13 @@ describe("editor-project.controller", () => {
       user: owner,
     };
     const editorProjectRepository = {
-      findOne: jest.fn().mockResolvedValue(current),
-      update: jest.fn(),
+      findOne: vi.fn().mockResolvedValue(current),
+      update: vi.fn(),
     };
-    jest.mock("database/repositories", () => ({
-      __esModule: true,
+    vi.doMock("database/repositories", () => ({
       editorProjectRepository,
-      playlistRepository: { findOne: jest.fn() },
-      dreamRepository: { findOne: jest.fn() },
+      playlistRepository: { findOne: vi.fn() },
+      dreamRepository: { findOne: vi.fn() },
     }));
     const { handleConflict } = mockResponses();
 
@@ -167,16 +164,15 @@ describe("editor-project.controller", () => {
     req.body = { revision: 2, state: { a: 1 } };
 
     const editorProjectRepository = {
-      findOne: jest
+      findOne: vi
         .fn()
         .mockResolvedValue({ id: 3, uuid: "p1", revision: 2, state: {} }),
-      update: jest.fn().mockResolvedValue({ affected: 0 }),
+      update: vi.fn().mockResolvedValue({ affected: 0 }),
     };
-    jest.mock("database/repositories", () => ({
-      __esModule: true,
+    vi.doMock("database/repositories", () => ({
       editorProjectRepository,
-      playlistRepository: { findOne: jest.fn() },
-      dreamRepository: { findOne: jest.fn() },
+      playlistRepository: { findOne: vi.fn() },
+      dreamRepository: { findOne: vi.fn() },
     }));
     const { handleConflict } = mockResponses();
 
@@ -202,20 +198,19 @@ describe("editor-project.controller", () => {
     req.body = { revision: 2, state: { a: 1 }, sessionId: "mine" };
 
     const editorProjectRepository = {
-      findOne: jest
+      findOne: vi
         .fn()
         .mockResolvedValueOnce({ id: 3, uuid: "p1", revision: 2, state: {} })
         .mockResolvedValueOnce({
           lockedBy: "someone-else",
           lockedAt: new Date(),
         }),
-      update: jest.fn().mockResolvedValue({ affected: 0 }),
+      update: vi.fn().mockResolvedValue({ affected: 0 }),
     };
-    jest.mock("database/repositories", () => ({
-      __esModule: true,
+    vi.doMock("database/repositories", () => ({
       editorProjectRepository,
-      playlistRepository: { findOne: jest.fn() },
-      dreamRepository: { findOne: jest.fn() },
+      playlistRepository: { findOne: vi.fn() },
+      dreamRepository: { findOne: vi.fn() },
     }));
     const { handleConflict } = mockResponses();
 
@@ -234,16 +229,15 @@ describe("editor-project.controller", () => {
     req.body = { revision: 2, state: { a: 1 }, sessionId: "mine" };
 
     const editorProjectRepository = {
-      findOne: jest
+      findOne: vi
         .fn()
         .mockResolvedValue({ id: 3, uuid: "p1", revision: 2, state: {} }),
-      update: jest.fn().mockResolvedValue({ affected: 1 }),
+      update: vi.fn().mockResolvedValue({ affected: 1 }),
     };
-    jest.mock("database/repositories", () => ({
-      __esModule: true,
+    vi.doMock("database/repositories", () => ({
       editorProjectRepository,
-      playlistRepository: { findOne: jest.fn() },
-      dreamRepository: { findOne: jest.fn() },
+      playlistRepository: { findOne: vi.fn() },
+      dreamRepository: { findOne: vi.fn() },
     }));
     mockResponses();
 
@@ -265,13 +259,12 @@ describe("editor-project.controller", () => {
     const { req, res, status } = createReqRes();
 
     const editorProjectRepository = {
-      findAndCount: jest.fn().mockResolvedValue([[{ uuid: "p1" }], 1]),
+      findAndCount: vi.fn().mockResolvedValue([[{ uuid: "p1" }], 1]),
     };
-    jest.mock("database/repositories", () => ({
-      __esModule: true,
+    vi.doMock("database/repositories", () => ({
       editorProjectRepository,
-      playlistRepository: { findOne: jest.fn() },
-      dreamRepository: { findOne: jest.fn() },
+      playlistRepository: { findOne: vi.fn() },
+      dreamRepository: { findOne: vi.fn() },
     }));
     mockResponses();
 
@@ -291,10 +284,9 @@ describe("editor-project.controller", () => {
     req.query = { archived: "true" };
 
     const editorProjectRepository = {
-      findAndCount: jest.fn().mockResolvedValue([[], 0]),
+      findAndCount: vi.fn().mockResolvedValue([[], 0]),
     };
-    jest.mock("database/repositories", () => ({
-      __esModule: true,
+    vi.doMock("database/repositories", () => ({
       editorProjectRepository,
     }));
     mockResponses();
@@ -317,11 +309,10 @@ describe("editor-project.controller", () => {
     req.params.uuid = "p1";
 
     const editorProjectRepository = {
-      findOne: jest.fn().mockResolvedValue({ id: 3, archivedAt: null }),
-      update: jest.fn().mockResolvedValue({ affected: 1 }),
+      findOne: vi.fn().mockResolvedValue({ id: 3, archivedAt: null }),
+      update: vi.fn().mockResolvedValue({ affected: 1 }),
     };
-    jest.mock("database/repositories", () => ({
-      __esModule: true,
+    vi.doMock("database/repositories", () => ({
       editorProjectRepository,
     }));
     mockResponses();
@@ -351,13 +342,12 @@ describe("editor-project.controller", () => {
     req.params.uuid = "p1";
 
     const editorProjectRepository = {
-      findOne: jest
+      findOne: vi
         .fn()
         .mockResolvedValue({ id: 3, archivedAt: new Date("2026-01-01") }),
-      update: jest.fn(),
+      update: vi.fn(),
     };
-    jest.mock("database/repositories", () => ({
-      __esModule: true,
+    vi.doMock("database/repositories", () => ({
       editorProjectRepository,
     }));
     mockResponses();
@@ -375,13 +365,12 @@ describe("editor-project.controller", () => {
     req.params.uuid = "p1";
 
     const editorProjectRepository = {
-      findOne: jest
+      findOne: vi
         .fn()
         .mockResolvedValue({ id: 3, archivedAt: new Date("2026-01-01") }),
-      update: jest.fn().mockResolvedValue({ affected: 1 }),
+      update: vi.fn().mockResolvedValue({ affected: 1 }),
     };
-    jest.mock("database/repositories", () => ({
-      __esModule: true,
+    vi.doMock("database/repositories", () => ({
       editorProjectRepository,
     }));
     mockResponses();
@@ -401,11 +390,10 @@ describe("editor-project.controller", () => {
     req.params.uuid = "someone-elses-uuid";
 
     const editorProjectRepository = {
-      findOne: jest.fn().mockResolvedValue(null),
-      update: jest.fn(),
+      findOne: vi.fn().mockResolvedValue(null),
+      update: vi.fn(),
     };
-    jest.mock("database/repositories", () => ({
-      __esModule: true,
+    vi.doMock("database/repositories", () => ({
       editorProjectRepository,
     }));
     const { handleNotFound } = mockResponses();
@@ -428,10 +416,9 @@ describe("editor-project.controller", () => {
       playlistUuid: "not-mine",
     };
 
-    const playlistRepository = { findOne: jest.fn().mockResolvedValue(null) };
-    const editorProjectRepository = { create: jest.fn(), save: jest.fn() };
-    jest.mock("database/repositories", () => ({
-      __esModule: true,
+    const playlistRepository = { findOne: vi.fn().mockResolvedValue(null) };
+    const editorProjectRepository = { create: vi.fn(), save: vi.fn() };
+    vi.doMock("database/repositories", () => ({
       editorProjectRepository,
       playlistRepository,
     }));

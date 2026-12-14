@@ -1,4 +1,16 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RequestType, ResponseType } from "types/express.types";
+
+const MOCKED_MODULES = [
+  "database/repositories",
+  "utils/keyframe.util",
+  "utils/permissions.util",
+  "utils/r2.util",
+  "utils/responses.util",
+  "utils/transform.util",
+  "utils/uploadVersion.util",
+  "utils/user.util",
+];
 
 describe("keyframe.controller", () => {
   const createReqRes = () => {
@@ -9,8 +21,8 @@ describe("keyframe.controller", () => {
       headers: {},
       cookies: {},
     } as unknown as RequestType;
-    const json = jest.fn();
-    const status = jest.fn(() => ({ json }));
+    const json = vi.fn();
+    const status = vi.fn(() => ({ json }));
     const res = {
       status,
       locals: { user: { id: 1, uuid: "u1", role: { name: "user" } } },
@@ -20,27 +32,28 @@ describe("keyframe.controller", () => {
   };
 
   beforeEach(() => {
-    jest.resetModules();
-    jest.clearAllMocks();
+    vi.resetModules();
+    vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    MOCKED_MODULES.forEach((path) => vi.doUnmock(path));
   });
 
   it("handleGetKeyframe returns transformed keyframe", async () => {
     const { req, res, json, status } = createReqRes();
     req.params.uuid = "k1";
-    jest.mock("utils/keyframe.util", () => ({
-      __esModule: true,
-      findOneKeyframe: jest.fn().mockResolvedValue({ id: 9 }),
+    vi.doMock("utils/keyframe.util", () => ({
+      findOneKeyframe: vi.fn().mockResolvedValue({ id: 9 }),
       getKeyframeSelectedColumns: () => ({}),
       keepVisibleKeyframeDreams: <T>(keyframe: T) => keyframe,
     }));
-    jest.mock("utils/transform.util", () => ({
-      __esModule: true,
-      transformKeyframeWithSignedUrls: jest
+    vi.doMock("utils/transform.util", () => ({
+      transformKeyframeWithSignedUrls: vi
         .fn()
         .mockResolvedValue({ id: 9, image: "signed" }),
     }));
-    jest.mock("utils/responses.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/responses.util", () => ({
       jsonResponse: (p: unknown) => p,
     }));
 
@@ -59,26 +72,20 @@ describe("keyframe.controller", () => {
     const { req, res, json, status } = createReqRes();
     req.query = { userUUID: "u1", take: "2", skip: "0" };
     const keyframeRepository = {
-      findAndCount: jest.fn().mockResolvedValue([[{ id: 1 }], 1]),
+      findAndCount: vi.fn().mockResolvedValue([[{ id: 1 }], 1]),
     };
-    jest.mock("database/repositories", () => ({
-      __esModule: true,
+    vi.doMock("database/repositories", () => ({
       keyframeRepository,
     }));
-    jest.mock("utils/keyframe.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/keyframe.util", () => ({
       getKeyframeSelectedColumns: () => ({}),
       getKeyframeFindOptionsRelations: () => ({}),
       keepVisibleKeyframeDreams: <T>(keyframe: T) => keyframe,
     }));
-    jest.mock("utils/transform.util", () => ({
-      __esModule: true,
-      transformKeyframesWithSignedUrls: jest
-        .fn()
-        .mockResolvedValue([{ id: 1 }]),
+    vi.doMock("utils/transform.util", () => ({
+      transformKeyframesWithSignedUrls: vi.fn().mockResolvedValue([{ id: 1 }]),
     }));
-    jest.mock("utils/responses.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/responses.util", () => ({
       jsonResponse: (p: unknown) => p,
     }));
 
@@ -98,19 +105,17 @@ describe("keyframe.controller", () => {
     req.body = { name: "KF" };
     const publicKeyframe = { id: 5, name: "KF", user: { id: 1 } };
     const keyframeRepository = {
-      save: jest.fn().mockResolvedValue({
+      save: vi.fn().mockResolvedValue({
         id: 5,
         name: "KF",
         user: { id: 1, email: "owner@example.com", currentDream: {} },
       }),
-      findOneOrFail: jest.fn().mockResolvedValue(publicKeyframe),
+      findOneOrFail: vi.fn().mockResolvedValue(publicKeyframe),
     };
-    jest.mock("database/repositories", () => ({
-      __esModule: true,
+    vi.doMock("database/repositories", () => ({
       keyframeRepository,
     }));
-    jest.mock("utils/responses.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/responses.util", () => ({
       jsonResponse: (p: unknown) => p,
     }));
 
@@ -135,39 +140,36 @@ describe("keyframe.controller", () => {
 
     const keyframe = { id: 10, uuid: "k1", user: { id: 1 } };
     const keyframeRepository = {
-      find: jest.fn().mockResolvedValue([keyframe]),
+      find: vi.fn().mockResolvedValue([keyframe]),
     };
-    jest.mock("database/repositories", () => ({
-      __esModule: true,
+    vi.doMock("database/repositories", () => ({
       keyframeRepository,
     }));
-    jest.mock("utils/permissions.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/keyframe.util", () => ({
+      getKeyframeSelectedColumns: () => ({}),
+    }));
+    vi.doMock("utils/permissions.util", () => ({
       canExecuteAction: () => true,
     }));
-    jest.mock("utils/user.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/user.util", () => ({
       getUserIdentifier: () => "u1",
     }));
-    const createMultipartUpload = jest.fn().mockResolvedValue("up-1");
-    const getUploadPartSignedUrl = jest.fn().mockResolvedValue("p1");
-    const generateKeyframePath = jest
+    const createMultipartUpload = vi.fn().mockResolvedValue("up-1");
+    const getUploadPartSignedUrl = vi.fn().mockResolvedValue("p1");
+    const generateKeyframePath = vi
       .fn()
       .mockReturnValue("u1/keyframes/k1/k1.jpg");
-    jest.mock("utils/r2.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/r2.util", () => ({
       createMultipartUpload,
       getUploadPartSignedUrl,
       generateKeyframePath,
     }));
-    jest.mock("utils/uploadVersion.util", () => ({
-      __esModule: true,
-      setKeyframeVersion: jest.fn().mockResolvedValue(1),
+    vi.doMock("utils/uploadVersion.util", () => ({
+      setKeyframeVersion: vi.fn().mockResolvedValue(1),
     }));
-    jest.mock("utils/responses.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/responses.util", () => ({
       jsonResponse: (p: unknown) => p,
-      handleInternalServerError: jest.fn(),
+      handleInternalServerError: vi.fn(),
     }));
 
     const { handleInitKeyframeImageUpload } = await import(
@@ -197,39 +199,36 @@ describe("keyframe.controller", () => {
 
     const keyframe = { id: 10, uuid: "k1", user: { id: 1 } };
     const keyframeRepository = {
-      find: jest.fn().mockResolvedValue([keyframe]),
-      update: jest.fn().mockResolvedValue({}),
+      find: vi.fn().mockResolvedValue([keyframe]),
+      update: vi.fn().mockResolvedValue({}),
     };
-    jest.mock("database/repositories", () => ({
-      __esModule: true,
+    vi.doMock("database/repositories", () => ({
       keyframeRepository,
     }));
-    jest.mock("utils/permissions.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/keyframe.util", () => ({
+      getKeyframeSelectedColumns: () => ({}),
+    }));
+    vi.doMock("utils/permissions.util", () => ({
       canExecuteAction: () => true,
     }));
-    jest.mock("utils/user.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/user.util", () => ({
       getUserIdentifier: () => "u1",
     }));
-    const completeMultipartUpload = jest.fn().mockResolvedValue({});
-    const generateKeyframePath = jest
+    const completeMultipartUpload = vi.fn().mockResolvedValue({});
+    const generateKeyframePath = vi
       .fn()
       .mockReturnValue("u1/keyframes/k1/k1.jpg");
-    jest.mock("utils/r2.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/r2.util", () => ({
       completeMultipartUpload,
       generateKeyframePath,
     }));
-    jest.mock("utils/uploadVersion.util", () => ({
-      __esModule: true,
-      getKeyframeVersion: jest.fn().mockResolvedValue(1),
-      delKeyframeVersion: jest.fn().mockResolvedValue(1),
+    vi.doMock("utils/uploadVersion.util", () => ({
+      getKeyframeVersion: vi.fn().mockResolvedValue(1),
+      delKeyframeVersion: vi.fn().mockResolvedValue(1),
     }));
-    jest.mock("utils/responses.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/responses.util", () => ({
       jsonResponse: (p: unknown) => p,
-      handleInternalServerError: jest.fn(),
+      handleInternalServerError: vi.fn(),
     }));
 
     const { handleCompleteKeyframeImageUpload } = await import(
@@ -253,34 +252,29 @@ describe("keyframe.controller", () => {
       name: "New KF",
       displayedOwner: { id: 99 },
     };
-    const keyframeRepository = { update: jest.fn().mockResolvedValue({}) };
+    const keyframeRepository = { update: vi.fn().mockResolvedValue({}) };
     const userRepository = {
-      findOneBy: jest.fn().mockResolvedValue({ id: 99 }),
+      findOneBy: vi.fn().mockResolvedValue({ id: 99 }),
     };
-    jest.mock("database/repositories", () => ({
-      __esModule: true,
+    vi.doMock("database/repositories", () => ({
       keyframeRepository,
       userRepository,
     }));
-    jest.mock("utils/keyframe.util", () => ({
-      __esModule: true,
-      findOneKeyframe: jest
+    vi.doMock("utils/keyframe.util", () => ({
+      findOneKeyframe: vi
         .fn()
         .mockResolvedValueOnce(keyframe)
         .mockResolvedValueOnce(updated),
       getKeyframeSelectedColumns: () => ({}),
       keepVisibleKeyframeDreams: <T>(keyframe: T) => keyframe,
     }));
-    jest.mock("utils/permissions.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/permissions.util", () => ({
       canExecuteAction: () => true,
     }));
-    jest.mock("utils/user.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/user.util", () => ({
       isAdmin: () => true,
     }));
-    jest.mock("utils/responses.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/responses.util", () => ({
       jsonResponse: (p: unknown) => p,
     }));
 
@@ -303,23 +297,19 @@ describe("keyframe.controller", () => {
     const { req, res, status } = createReqRes();
     req.params.uuid = "k1";
     const keyframeRepository = {
-      update: jest.fn().mockResolvedValue({ affected: 1 }),
+      update: vi.fn().mockResolvedValue({ affected: 1 }),
     };
-    jest.mock("database/repositories", () => ({
-      __esModule: true,
+    vi.doMock("database/repositories", () => ({
       keyframeRepository,
     }));
-    jest.mock("utils/keyframe.util", () => ({
-      __esModule: true,
-      findOneKeyframe: jest.fn().mockResolvedValue({ id: 7, user: { id: 1 } }),
+    vi.doMock("utils/keyframe.util", () => ({
+      findOneKeyframe: vi.fn().mockResolvedValue({ id: 7, user: { id: 1 } }),
       getKeyframeSelectedColumns: () => ({}),
     }));
-    jest.mock("utils/permissions.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/permissions.util", () => ({
       canExecuteAction: () => true,
     }));
-    jest.mock("utils/responses.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/responses.util", () => ({
       jsonResponse: (p: unknown) => p,
     }));
 
@@ -335,23 +325,19 @@ describe("keyframe.controller", () => {
     const { req, res, json, status } = createReqRes();
     req.params.uuid = "k1";
     const keyframeRepository = {
-      softRemove: jest.fn().mockResolvedValue({}),
+      softRemove: vi.fn().mockResolvedValue({}),
     };
-    jest.mock("database/repositories", () => ({
-      __esModule: true,
+    vi.doMock("database/repositories", () => ({
       keyframeRepository,
     }));
-    jest.mock("utils/keyframe.util", () => ({
-      __esModule: true,
-      findOneKeyframe: jest.fn().mockResolvedValue({ id: 7, user: { id: 1 } }),
+    vi.doMock("utils/keyframe.util", () => ({
+      findOneKeyframe: vi.fn().mockResolvedValue({ id: 7, user: { id: 1 } }),
       getKeyframeSelectedColumns: () => ({}),
     }));
-    jest.mock("utils/permissions.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/permissions.util", () => ({
       canExecuteAction: () => true,
     }));
-    jest.mock("utils/responses.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/responses.util", () => ({
       jsonResponse: (p: unknown) => p,
     }));
 

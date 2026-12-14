@@ -15,10 +15,15 @@ class GA4EventTracker {
     this.baseUrl = `https://www.google-analytics.com/mp/collect?measurement_id=${measurementId}&api_secret=${apiSecret}`;
   }
 
+  /**
+   * @param clientId - ID of the machine the event came from, when the client
+   * sends one. Without it, all of the account's machines count as one.
+   */
   async sendEvent(
     userUUID: string,
     eventKey: GAEventKey,
     eventParams: Record<string, unknown>,
+    clientId?: string,
   ) {
     try {
       const hash = crypto.createHash("sha256");
@@ -43,7 +48,7 @@ class GA4EventTracker {
       }
 
       const payload = {
-        client_id: hashedUserUUID,
+        client_id: clientId ?? hashedUserUUID,
         user_id: userUUID,
         events: [
           {
@@ -64,32 +69,44 @@ class GA4EventTracker {
     }
   }
 
-  async sendEventWithRequestContext(
+  sendEventWithRequestContext(
     res: ResponseType,
     userUUID: string,
     eventKey: GAEventKey,
     eventParams: Record<string, unknown>,
-  ) {
+  ): void {
     const params = {
       ...eventParams,
       app_type: res.locals.requestContext?.type,
       app_version: res.locals.requestContext?.version,
+      app_mode: res.locals.requestContext?.clientMode,
     };
-    this.sendEvent(userUUID, eventKey, params);
+    void this.sendEvent(
+      userUUID,
+      eventKey,
+      params,
+      res.locals.requestContext?.clientId,
+    );
   }
 
-  async sendEventWithSocketRequestContext(
+  sendEventWithSocketRequestContext(
     socket: Socket,
     userUUID: string,
     eventKey: GAEventKey,
     eventParams: Record<string, unknown>,
-  ) {
+  ): void {
     const params = {
       ...eventParams,
       app_type: socket.data.requestContext?.type,
       app_version: socket.data.requestContext?.version,
+      app_mode: socket.data.requestContext?.clientMode,
     };
-    this.sendEvent(userUUID, eventKey, params);
+    void this.sendEvent(
+      userUUID,
+      eventKey,
+      params,
+      socket.data.requestContext?.clientId,
+    );
   }
 }
 

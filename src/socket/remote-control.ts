@@ -112,7 +112,7 @@ export const remoteControlConnectionListener = async (socket: Socket) => {
     }
   });
 
-  if (sessionId) socket.join(getSessionRoom(sessionId));
+  if (sessionId) void socket.join(getSessionRoom(sessionId));
 
   /**
    * Create session
@@ -122,13 +122,15 @@ export const remoteControlConnectionListener = async (socket: Socket) => {
     userUUID: user.uuid,
     clientType: clientInfo.type,
     clientVersion: clientInfo.version,
+    clientId: clientInfo.clientId,
+    clientMode: clientInfo.clientMode,
   });
 
   /**
    * Joins a room to avoid send all messages to all users
    */
   const roomId = "USER:" + user.id;
-  socket.join(roomId);
+  void socket.join(roomId);
   APP_LOGGER.info(
     `Socket ${socket.id} joined room ${roomId} in namespace ${socket.nsp.name}`,
   );
@@ -177,7 +179,7 @@ export const remoteControlConnectionListener = async (socket: Socket) => {
         connectedDevices: size,
         hasWebPlayer,
       });
-    } catch (err) {
+    } catch {
       // no-op: presence is best-effort
     }
   };
@@ -228,7 +230,7 @@ export const remoteControlConnectionListener = async (socket: Socket) => {
   socket.on(JOIN_DREAM_ROOM_EVENT, async (dreamUuid: string) => {
     if (await canViewDream(user, dreamUuid).catch(() => false)) {
       const dreamRoomId = `DREAM:${dreamUuid}`;
-      socket.join(dreamRoomId);
+      await socket.join(dreamRoomId);
       APP_LOGGER.info(`Socket ${socket.id} joined dream room ${dreamRoomId}`);
 
       try {
@@ -248,7 +250,7 @@ export const remoteControlConnectionListener = async (socket: Socket) => {
   socket.on(LEAVE_DREAM_ROOM_EVENT, (dreamUuid: string) => {
     if (dreamUuid) {
       const dreamRoomId = `DREAM:${dreamUuid}`;
-      socket.leave(dreamRoomId);
+      void socket.leave(dreamRoomId);
       APP_LOGGER.info(`Socket ${socket.id} left dream room ${dreamRoomId}`);
     }
   });
@@ -715,7 +717,7 @@ export const handleGoodbyeEvent = ({
       socket.nsp.to(roomId).emit(CLIENT_PRESENCE_EVENT, {
         connectedDevices: size,
       });
-    } catch (err) {
+    } catch {
       // no-op
     }
   };

@@ -1,3 +1,4 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   LocalsType,
   RequestType,
@@ -17,8 +18,8 @@ describe("dream controller", () => {
       get: ((_header: string) => undefined) as unknown as RequestType["get"],
     };
 
-    const json = jest.fn();
-    const status = jest.fn(() => ({ json }));
+    const json = vi.fn();
+    const status = vi.fn(() => ({ json }));
     const user = {
       id: 1,
       uuid: "u1",
@@ -30,7 +31,7 @@ describe("dream controller", () => {
     const res: Partial<ResponseType> = {
       status: status as unknown as (code: number) => ResponseType,
       locals: { user } as unknown as LocalsType,
-      cookie: jest.fn(),
+      cookie: vi.fn(),
     };
 
     return {
@@ -42,47 +43,39 @@ describe("dream controller", () => {
   };
 
   const mockCommonUtils = (overrides: Record<string, unknown> = {}) => {
-    jest.mock("utils/dream.util", () => ({
-      __esModule: true,
-      findDreamPlaylistItems: jest.fn().mockResolvedValue([]),
+    vi.doMock("utils/dream.util", () => ({
+      findDreamPlaylistItems: vi.fn().mockResolvedValue([]),
       getDreamSelectedColumns: () => ({}),
       ...(overrides["utils/dream.util"] || {}),
     }));
-    jest.mock("utils/playlist.util", () => ({
-      __esModule: true,
-      computePlaylistThumbnailRecursive: jest.fn(),
+    vi.doMock("utils/playlist.util", () => ({
+      computePlaylistThumbnailRecursive: vi.fn(),
       ...(overrides["utils/playlist.util"] || {}),
     }));
-    jest.mock("utils/transform.util", () => ({
-      __esModule: true,
-      transformDreamWithSignedUrls: jest
-        .fn()
-        .mockImplementation(<T>(d: T) => d),
-      transformDreamsWithSignedUrls: jest.fn().mockResolvedValue([{ id: 1 }]),
+    vi.doMock("utils/transform.util", () => ({
+      transformDreamWithSignedUrls: vi.fn().mockImplementation(<T>(d: T) => d),
+      transformDreamsWithSignedUrls: vi.fn().mockResolvedValue([{ id: 1 }]),
       ...(overrides["utils/transform.util"] || {}),
     }));
-    jest.mock("utils/request.util", () => ({
-      __esModule: true,
-      isBrowserRequest: jest.fn().mockReturnValue(false),
+    vi.doMock("utils/request.util", () => ({
+      isBrowserRequest: vi.fn().mockReturnValue(false),
       ...(overrides["utils/request.util"] || {}),
     }));
-    jest.mock("utils/user.util", () => ({
-      __esModule: true,
-      isAdmin: jest.fn().mockReturnValue(false),
+    vi.doMock("utils/user.util", () => ({
+      isAdmin: vi.fn().mockReturnValue(false),
       ...(overrides["utils/user.util"] || {}),
     }));
-    jest.mock("utils/responses.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/responses.util", () => ({
       jsonResponse: <T>(p: T) => p,
-      handleNotFound: jest.fn(),
-      handleInternalServerError: jest.fn(),
+      handleNotFound: vi.fn(),
+      handleInternalServerError: vi.fn(),
       ...(overrides["utils/responses.util"] || {}),
     }));
   };
 
   beforeEach(() => {
-    jest.resetModules();
-    jest.clearAllMocks();
+    vi.resetModules();
+    vi.clearAllMocks();
   });
 
   it("hides original_video for non-owner, non-browser requests", async () => {
@@ -96,23 +89,20 @@ describe("dream controller", () => {
       hidden: false,
     };
 
-    jest.isolateModules(async () => {
-      const dreamRepository = { findOne: jest.fn().mockResolvedValue(dream) };
-      jest.mock("database/repositories", () => ({
-        __esModule: true,
-        dreamRepository,
-        reportRepository: { find: jest.fn().mockResolvedValue([]) },
-      }));
+    const dreamRepository = { findOne: vi.fn().mockResolvedValue(dream) };
+    vi.doMock("database/repositories", () => ({
+      dreamRepository,
+      reportRepository: { find: vi.fn().mockResolvedValue([]) },
+    }));
 
-      mockCommonUtils();
+    mockCommonUtils();
 
-      const { handleGetDream } = await import("controllers/dream.controller");
-      await handleGetDream(req, res);
+    const { handleGetDream } = await import("controllers/dream.controller");
+    await handleGetDream(req, res);
 
-      expect(status).toHaveBeenCalledWith(200);
-      const payload = json.mock.calls[0][0];
-      expect(payload.data.dream.original_video).toBeUndefined();
-    });
+    expect(status).toHaveBeenCalledWith(200);
+    const payload = json.mock.calls[0][0];
+    expect(payload.data.dream.original_video).toBeUndefined();
   });
 
   it("returns 404 for hidden dream and unauthorized user", async () => {
@@ -120,52 +110,46 @@ describe("dream controller", () => {
     req.params = { uuid: "d1" };
 
     const dream = { uuid: "d1", user: { id: 2 }, hidden: true };
-    const handleNotFound = jest.fn();
+    const handleNotFound = vi.fn();
 
-    jest.isolateModules(async () => {
-      const dreamRepository = { findOne: jest.fn().mockResolvedValue(dream) };
+    const dreamRepository = { findOne: vi.fn().mockResolvedValue(dream) };
 
-      jest.mock("database/repositories", () => ({
-        __esModule: true,
-        dreamRepository,
-        reportRepository: { find: jest.fn().mockResolvedValue([]) },
-      }));
+    vi.doMock("database/repositories", () => ({
+      dreamRepository,
+      reportRepository: { find: vi.fn().mockResolvedValue([]) },
+    }));
 
-      mockCommonUtils({
-        "utils/responses.util": { handleNotFound },
-      });
-
-      const { handleGetDream } = await import("controllers/dream.controller");
-      await handleGetDream(req, res);
-
-      expect(handleNotFound).toHaveBeenCalled();
+    mockCommonUtils({
+      "utils/responses.util": { handleNotFound },
     });
+
+    const { handleGetDream } = await import("controllers/dream.controller");
+    await handleGetDream(req, res);
+
+    expect(handleNotFound).toHaveBeenCalled();
   });
 
   it("returns paginated transformed dreams", async () => {
     const { req, res, json, status } = createReqRes();
     req.query = { take: "99999", skip: "0" };
 
-    jest.isolateModules(async () => {
-      const dreamRepository = {
-        findAndCount: jest.fn().mockResolvedValue([[{ id: 1 }], 1]),
-      };
+    const dreamRepository = {
+      findAndCount: vi.fn().mockResolvedValue([[{ id: 1 }], 1]),
+    };
 
-      jest.mock("database/repositories", () => ({
-        __esModule: true,
-        dreamRepository,
-      }));
+    vi.doMock("database/repositories", () => ({
+      dreamRepository,
+    }));
 
-      mockCommonUtils();
+    mockCommonUtils();
 
-      const { handleGetDreams } = await import("controllers/dream.controller");
-      await handleGetDreams(req, res);
+    const { handleGetDreams } = await import("controllers/dream.controller");
+    await handleGetDreams(req, res);
 
-      expect(status).toHaveBeenCalledWith(200);
-      expect(json).toHaveBeenCalledWith({
-        success: true,
-        data: { dreams: [{ id: 1 }], count: 1 },
-      });
+    expect(status).toHaveBeenCalledWith(200);
+    expect(json).toHaveBeenCalledWith({
+      success: true,
+      data: { dreams: [{ id: 1 }], count: 1 },
     });
   });
 });

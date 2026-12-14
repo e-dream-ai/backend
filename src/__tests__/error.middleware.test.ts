@@ -1,11 +1,12 @@
+import { describe, expect, it, vi } from "vitest";
 import type { NextFunction, Request, Response } from "express";
 import httpStatus from "http-status";
 import { errorMiddleware } from "middlewares/error.middleware";
 
 describe("errorMiddleware", () => {
   const createRes = () => {
-    const json = jest.fn();
-    const status = jest.fn(() => ({ json }));
+    const json = vi.fn();
+    const status = vi.fn(() => ({ json }));
     const res = {
       status: status as unknown as Response["status"],
     } as Response;
@@ -13,7 +14,7 @@ describe("errorMiddleware", () => {
   };
 
   const req = {} as Request;
-  const next: NextFunction = jest.fn();
+  const next: NextFunction = vi.fn();
 
   it("honors an error's statusCode instead of masking it as 500 (e.g. PayloadTooLargeError -> 413)", () => {
     const { res, status, json } = createRes();

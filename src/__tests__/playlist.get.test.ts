@@ -1,3 +1,4 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RequestType, ResponseType } from "types/express.types";
 
 describe("playlist get endpoints", () => {
@@ -9,8 +10,8 @@ describe("playlist get endpoints", () => {
       headers: {},
       cookies: {},
     } as unknown as RequestType;
-    const json = jest.fn();
-    const status = jest.fn(() => ({ json }));
+    const json = vi.fn();
+    const status = vi.fn(() => ({ json }));
     const user = {
       id: 1,
       uuid: "u1",
@@ -27,8 +28,8 @@ describe("playlist get endpoints", () => {
   };
 
   beforeEach(() => {
-    jest.resetModules();
-    jest.clearAllMocks();
+    vi.resetModules();
+    vi.clearAllMocks();
   });
 
   it("handleGetPlaylist enforces NSFW/hidden and returns transformed with totals", async () => {
@@ -40,15 +41,14 @@ describe("playlist get endpoints", () => {
       nsfw: false,
       hidden: false,
     };
-    jest.mock("utils/playlist.util", () => ({
-      __esModule: true,
-      findOnePlaylistWithoutItems: jest.fn().mockResolvedValue(playlist),
+    vi.doMock("utils/playlist.util", () => ({
+      findOnePlaylistWithoutItems: vi.fn().mockResolvedValue(playlist),
       getPlaylistSelectedColumns: () => ({}),
-      computePlaylistThumbnailRecursive: jest.fn(),
+      computePlaylistThumbnailRecursive: vi.fn(),
     }));
-    jest.mock("utils/playlist-summary.util", () => ({
-      attachPlaylistProgress: jest.fn().mockResolvedValue(undefined),
-      computePlaylistTotals: jest.fn().mockResolvedValue({
+    vi.doMock("utils/playlist-summary.util", () => ({
+      attachPlaylistProgress: vi.fn().mockResolvedValue(undefined),
+      computePlaylistTotals: vi.fn().mockResolvedValue({
         totalDurationSeconds: 123,
         totalDreamCount: 7,
         progress: {
@@ -62,20 +62,17 @@ describe("playlist get endpoints", () => {
         },
       }),
     }));
-    jest.mock("utils/transform.util", () => ({
-      __esModule: true,
-      transformPlaylistWithSignedUrls: jest
+    vi.doMock("utils/transform.util", () => ({
+      transformPlaylistWithSignedUrls: vi
         .fn()
         .mockImplementation((p: unknown) => p),
     }));
-    jest.mock("utils/user.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/user.util", () => ({
       isAdmin: () => false,
     }));
-    jest.mock("utils/responses.util", () => ({
-      __esModule: true,
+    vi.doMock("utils/responses.util", () => ({
       jsonResponse: (p: unknown) => p,
-      handleNotFound: jest.fn(),
+      handleNotFound: vi.fn(),
     }));
 
     const { handleGetPlaylist } = await import(
@@ -100,37 +97,37 @@ describe("playlist get endpoints", () => {
   it("handleGetPlaylistItems selects the retained owner id", async () => {
     const { req, res, status } = createReqRes();
     (req as unknown as { params: { uuid: string } }).params.uuid = "p1";
-    const findOne = jest.fn().mockResolvedValue({
+    const findOne = vi.fn().mockResolvedValue({
       id: 9,
       userId: 92,
       user: null,
       hidden: false,
     });
-    jest.doMock("database/repositories", () => ({
+    vi.doMock("database/repositories", () => ({
       playlistRepository: { findOne },
     }));
-    jest.doMock("utils/playlist.util", () => ({
-      getPaginatedPlaylistItems: jest.fn().mockResolvedValue({
+    vi.doMock("utils/playlist.util", () => ({
+      getPaginatedPlaylistItems: vi.fn().mockResolvedValue({
         items: [],
         totalCount: 0,
       }),
-      computePlaylistThumbnailRecursive: jest.fn(),
+      computePlaylistThumbnailRecursive: vi.fn(),
     }));
-    jest.doMock("utils/transform.util", () => ({
-      transformPlaylistItemsWithSignedUrls: jest.fn().mockResolvedValue([]),
+    vi.doMock("utils/transform.util", () => ({
+      transformPlaylistItemsWithSignedUrls: vi.fn().mockResolvedValue([]),
     }));
-    jest.doMock("utils/playlist-summary.util", () => ({
-      attachPlaylistProgress: jest.fn().mockResolvedValue(undefined),
-      computePlaylistTotals: jest.fn(),
+    vi.doMock("utils/playlist-summary.util", () => ({
+      attachPlaylistProgress: vi.fn().mockResolvedValue(undefined),
+      computePlaylistTotals: vi.fn(),
     }));
-    jest.doMock("services/job-progress.service", () => ({
-      attachDreamProgress: jest.fn().mockResolvedValue(undefined),
+    vi.doMock("services/job-progress.service", () => ({
+      attachDreamProgress: vi.fn().mockResolvedValue(undefined),
     }));
-    jest.doMock("utils/user.util", () => ({ isAdmin: () => false }));
-    jest.doMock("utils/responses.util", () => ({
+    vi.doMock("utils/user.util", () => ({ isAdmin: () => false }));
+    vi.doMock("utils/responses.util", () => ({
       jsonResponse: (payload: unknown) => payload,
-      handleNotFound: jest.fn(),
-      handleInternalServerError: jest.fn(),
+      handleNotFound: vi.fn(),
+      handleInternalServerError: vi.fn(),
     }));
 
     const { handleGetPlaylistItems } = await import(

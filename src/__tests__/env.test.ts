@@ -1,8 +1,9 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 describe("shared/env", () => {
   const realEnv = process.env;
 
   beforeEach(() => {
-    jest.resetModules();
+    vi.resetModules();
     process.env = { ...realEnv };
   });
 
@@ -76,19 +77,15 @@ describe("shared/env", () => {
   });
 
   it("throws when required variable missing", async () => {
-    await jest.isolateModulesAsync(async () => {
-      process.env = {} as NodeJS.ProcessEnv;
-      const ce = jest.spyOn(console, "error").mockImplementation(() => {});
-      const cw = jest.spyOn(console, "warn").mockImplementation(() => {});
-      const exitSpy = (
-        jest.spyOn(process, "exit") as jest.SpyInstance<never, [code?: number]>
-      ).mockImplementation(() => {
-        throw new Error("exit");
-      });
-      await expect(import("shared/env")).rejects.toThrow("exit");
-      exitSpy.mockRestore();
-      ce.mockRestore();
-      cw.mockRestore();
+    process.env = {} as NodeJS.ProcessEnv;
+    const ce = vi.spyOn(console, "error").mockImplementation(() => {});
+    const cw = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const exitSpy = vi.spyOn(process, "exit").mockImplementation(() => {
+      throw new Error("exit");
     });
+    await expect(import("shared/env")).rejects.toThrow("exit");
+    exitSpy.mockRestore();
+    ce.mockRestore();
+    cw.mockRestore();
   });
 });

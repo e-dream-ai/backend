@@ -1,3 +1,4 @@
+import { describe, expect, it } from "vitest";
 import { parseClientType } from "utils/client-type.util";
 
 describe("parseClientType", () => {

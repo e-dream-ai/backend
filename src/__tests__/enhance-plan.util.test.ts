@@ -1,3 +1,4 @@
+import { describe, expect, it } from "vitest";
 import type { Dream, PlaylistItem } from "entities";
 import { DreamStatusType } from "types/dream.types";
 import type { Keyframe } from "entities";

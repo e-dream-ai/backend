@@ -1,19 +1,28 @@
+import {
+  afterAll,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+  type Mock,
+} from "vitest";
 import request from "supertest";
 
 describe("/api/v1/health integration", () => {
   const realEnv = process.env;
 
   beforeAll(() => {
-    jest.doMock("@bugsnag/js", () => ({
+    vi.doMock("@bugsnag/js", () => ({
       __esModule: true,
       default: {
-        start: jest.fn(),
-        getPlugin: jest.fn().mockReturnValue({
-          requestHandler: jest.fn(
+        start: vi.fn(),
+        getPlugin: vi.fn().mockReturnValue({
+          requestHandler: vi.fn(
             (_req: unknown, _res: unknown, next: (err?: unknown) => void) =>
               next(),
           ),
-          errorHandler: jest.fn(
+          errorHandler: vi.fn(
             (
               err: unknown,
               _req: unknown,
@@ -25,16 +34,16 @@ describe("/api/v1/health integration", () => {
       },
     }));
 
-    jest.doMock("socket/remote-control", () => ({
+    vi.doMock("socket/remote-control", () => ({
       __esModule: true,
-      remoteControlConnectionListener: jest.fn(),
+      remoteControlConnectionListener: vi.fn(),
     }));
 
-    jest.doMock("services/job-progress.service", () => ({
+    vi.doMock("services/job-progress.service", () => ({
       __esModule: true,
       jobProgressService: {
-        start: jest.fn(),
-        stop: jest.fn().mockResolvedValue(undefined),
+        start: vi.fn(),
+        stop: vi.fn().mockResolvedValue(undefined),
       },
     }));
 
@@ -96,54 +105,54 @@ describe("/api/v1/health integration", () => {
     });
 
     const mockRepository = {
-      find: jest.fn(),
-      findOne: jest.fn(),
-      save: jest.fn(),
-      create: jest.fn(),
-      delete: jest.fn(),
+      find: vi.fn(),
+      findOne: vi.fn(),
+      save: vi.fn(),
+      create: vi.fn(),
+      delete: vi.fn(),
     };
 
-    jest.doMock("database/app-data-source", () => ({
+    vi.doMock("database/app-data-source", () => ({
       __esModule: true,
       default: {
         isInitialized: true,
-        initialize: jest.fn().mockResolvedValue(undefined),
-        destroy: jest.fn().mockResolvedValue(undefined),
-        query: jest.fn().mockResolvedValue([{ "?column?": 1 }]),
-        manager: { query: jest.fn().mockResolvedValue([{ "?column?": 1 }]) },
-        getRepository: jest.fn().mockReturnValue(mockRepository),
+        initialize: vi.fn().mockResolvedValue(undefined),
+        destroy: vi.fn().mockResolvedValue(undefined),
+        query: vi.fn().mockResolvedValue([{ "?column?": 1 }]),
+        manager: { query: vi.fn().mockResolvedValue([{ "?column?": 1 }]) },
+        getRepository: vi.fn().mockReturnValue(mockRepository),
       },
     }));
 
     type MockRedis = {
-      ping: jest.Mock;
-      duplicate: jest.Mock;
-      quit: jest.Mock;
-      psubscribe: jest.Mock;
-      subscribe: jest.Mock;
-      publish: jest.Mock;
-      on: jest.Mock;
-      off: jest.Mock;
-      once: jest.Mock;
-      removeAllListeners: jest.Mock;
+      ping: Mock;
+      duplicate: Mock;
+      quit: Mock;
+      psubscribe: Mock;
+      subscribe: Mock;
+      publish: Mock;
+      on: Mock;
+      off: Mock;
+      once: Mock;
+      removeAllListeners: Mock;
     };
 
     const createMockRedis: () => MockRedis = () => ({
-      ping: jest.fn().mockResolvedValue("PONG"),
-      duplicate: jest.fn().mockImplementation(() => createMockRedis()),
-      quit: jest.fn().mockResolvedValue(undefined),
-      psubscribe: jest.fn().mockResolvedValue(undefined),
-      subscribe: jest.fn().mockResolvedValue(undefined),
-      publish: jest.fn().mockResolvedValue(undefined),
-      on: jest.fn(),
-      off: jest.fn(),
-      once: jest.fn(),
-      removeAllListeners: jest.fn(),
+      ping: vi.fn().mockResolvedValue("PONG"),
+      duplicate: vi.fn().mockImplementation(() => createMockRedis()),
+      quit: vi.fn().mockResolvedValue(undefined),
+      psubscribe: vi.fn().mockResolvedValue(undefined),
+      subscribe: vi.fn().mockResolvedValue(undefined),
+      publish: vi.fn().mockResolvedValue(undefined),
+      on: vi.fn(),
+      off: vi.fn(),
+      once: vi.fn(),
+      removeAllListeners: vi.fn(),
     });
 
     const mockRedisClient = createMockRedis();
 
-    jest.doMock("clients/redis.client", () => ({
+    vi.doMock("clients/redis.client", () => ({
       __esModule: true,
       redisClient: mockRedisClient,
     }));
@@ -151,7 +160,7 @@ describe("/api/v1/health integration", () => {
 
   afterAll(() => {
     process.env = realEnv;
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it("returns ok when db and redis are healthy", async () => {

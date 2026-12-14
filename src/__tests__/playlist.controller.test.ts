@@ -1,3 +1,4 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RequestType, ResponseType } from "types/express.types";
 
 describe("playlist.controller", () => {
@@ -9,8 +10,8 @@ describe("playlist.controller", () => {
       headers: {},
       cookies: {},
     } as unknown as RequestType;
-    const json = jest.fn();
-    const status = jest.fn(() => ({ json }));
+    const json = vi.fn();
+    const status = vi.fn(() => ({ json }));
     const res = {
       status,
       locals: {
@@ -22,8 +23,8 @@ describe("playlist.controller", () => {
   };
 
   beforeEach(() => {
-    jest.resetModules();
-    jest.clearAllMocks();
+    vi.resetModules();
+    vi.clearAllMocks();
   });
 
   it("handleUpdatePlaylist enforces permission and updates displayedOwner for admins", async () => {
@@ -42,56 +43,56 @@ describe("playlist.controller", () => {
       name: "New Name",
       displayedOwner: { id: 99 },
     };
-    const playlistRepository = { update: jest.fn().mockResolvedValue({}) };
-    const feedItemRepository = { update: jest.fn().mockResolvedValue({}) };
+    const playlistRepository = { update: vi.fn().mockResolvedValue({}) };
+    const feedItemRepository = { update: vi.fn().mockResolvedValue({}) };
     const displayedOwnerUser = { id: 99 };
     const userRepository = {
-      findOneBy: jest.fn().mockResolvedValue(displayedOwnerUser),
+      findOneBy: vi.fn().mockResolvedValue(displayedOwnerUser),
     };
-    const findOnePlaylistMock = jest
+    const findOnePlaylistMock = vi
       .fn()
       .mockResolvedValueOnce(playlist)
       .mockResolvedValueOnce(updatedPlaylist);
 
-    jest.doMock("database/repositories", () => ({
+    vi.doMock("database/repositories", () => ({
       __esModule: true,
       playlistRepository,
       feedItemRepository,
       userRepository,
     }));
 
-    jest.doMock("utils/playlist.util", () => ({
+    vi.doMock("utils/playlist.util", () => ({
       __esModule: true,
       getPlaylistSelectedColumns: () => ({}),
       findOnePlaylist: findOnePlaylistMock,
-      computePlaylistThumbnailRecursive: jest.fn(),
+      computePlaylistThumbnailRecursive: vi.fn(),
     }));
-    jest.doMock("utils/responses.util", () => ({
+    vi.doMock("utils/responses.util", () => ({
       __esModule: true,
       jsonResponse: (p: unknown) => p,
-      handleNotFound: jest.fn(),
-      handleForbidden: jest.fn(),
-      handleInternalServerError: jest.fn(),
+      handleNotFound: vi.fn(),
+      handleForbidden: vi.fn(),
+      handleInternalServerError: vi.fn(),
     }));
-    jest.doMock("utils/permissions.util", () => ({
+    vi.doMock("utils/permissions.util", () => ({
       __esModule: true,
       canExecuteAction: () => true,
     }));
-    jest.doMock("utils/user.util", () => ({
+    vi.doMock("utils/user.util", () => ({
       __esModule: true,
       isAdmin: () => true,
     }));
 
-    jest.doMock("utils/transform.util", () => ({
+    vi.doMock("utils/transform.util", () => ({
       __esModule: true,
-      transformCurrentPlaylistWithSignedUrls: jest
+      transformCurrentPlaylistWithSignedUrls: vi
         .fn()
         .mockResolvedValue(updatedPlaylist),
     }));
-    jest.doMock("services/editor-project-playlist.service", () => ({
+    vi.doMock("services/editor-project-playlist.service", () => ({
       __esModule: true,
-      removeEditorProjectsForPlaylist: jest.fn().mockResolvedValue(0),
-      renameEditorProjectsForPlaylist: jest.fn().mockResolvedValue(0),
+      removeEditorProjectsForPlaylist: vi.fn().mockResolvedValue(0),
+      renameEditorProjectsForPlaylist: vi.fn().mockResolvedValue(0),
     }));
 
     const { handleUpdatePlaylist } = await import(
@@ -134,18 +135,18 @@ describe("playlist.controller", () => {
       Object.assign(req.params, params);
       req.body = body;
 
-      const findOne = jest.fn().mockResolvedValue(null);
-      jest.doMock("database/repositories", () => ({
+      const findOne = vi.fn().mockResolvedValue(null);
+      vi.doMock("database/repositories", () => ({
         __esModule: true,
         playlistRepository: { findOne },
       }));
-      const handleNotFound = jest.fn();
-      jest.doMock("utils/responses.util", () => ({
+      const handleNotFound = vi.fn();
+      vi.doMock("utils/responses.util", () => ({
         __esModule: true,
         jsonResponse: (payload: unknown) => payload,
         handleNotFound,
-        handleForbidden: jest.fn(),
-        handleInternalServerError: jest.fn(),
+        handleForbidden: vi.fn(),
+        handleInternalServerError: vi.fn(),
       }));
 
       const controller = await import("controllers/playlist.controller");
@@ -170,43 +171,43 @@ describe("playlist.controller", () => {
       updated: Record<string, unknown>,
     ) => {
       const playlistRepository = {
-        update: jest.fn().mockResolvedValue({}),
-        softRemove: jest.fn().mockResolvedValue(playlist),
-        findOne: jest.fn().mockResolvedValue(playlist),
+        update: vi.fn().mockResolvedValue({}),
+        softRemove: vi.fn().mockResolvedValue(playlist),
+        findOne: vi.fn().mockResolvedValue(playlist),
       };
-      jest.doMock("database/repositories", () => ({
+      vi.doMock("database/repositories", () => ({
         __esModule: true,
         playlistRepository,
-        feedItemRepository: { update: jest.fn().mockResolvedValue({}) },
-        userRepository: { findOneBy: jest.fn() },
+        feedItemRepository: { update: vi.fn().mockResolvedValue({}) },
+        userRepository: { findOneBy: vi.fn() },
       }));
-      jest.doMock("utils/playlist.util", () => ({
+      vi.doMock("utils/playlist.util", () => ({
         __esModule: true,
         getPlaylistSelectedColumns: () => ({}),
-        findOnePlaylist: jest
+        findOnePlaylist: vi
           .fn()
           .mockResolvedValueOnce(playlist)
           .mockResolvedValueOnce(updated),
-        computePlaylistThumbnailRecursive: jest.fn(),
+        computePlaylistThumbnailRecursive: vi.fn(),
       }));
-      jest.doMock("utils/responses.util", () => ({
+      vi.doMock("utils/responses.util", () => ({
         __esModule: true,
         jsonResponse: (payload: unknown) => payload,
-        handleNotFound: jest.fn(),
-        handleForbidden: jest.fn(),
-        handleInternalServerError: jest.fn(),
+        handleNotFound: vi.fn(),
+        handleForbidden: vi.fn(),
+        handleInternalServerError: vi.fn(),
       }));
-      jest.doMock("utils/permissions.util", () => ({
+      vi.doMock("utils/permissions.util", () => ({
         __esModule: true,
         canExecuteAction: () => true,
       }));
-      jest.doMock("utils/user.util", () => ({
+      vi.doMock("utils/user.util", () => ({
         __esModule: true,
         isAdmin: () => false,
       }));
-      jest.doMock("utils/transform.util", () => ({
+      vi.doMock("utils/transform.util", () => ({
         __esModule: true,
-        transformCurrentPlaylistWithSignedUrls: jest
+        transformCurrentPlaylistWithSignedUrls: vi
           .fn()
           .mockResolvedValue(updated),
       }));
@@ -214,9 +215,9 @@ describe("playlist.controller", () => {
     };
 
     const mockEditorProjectService = () => {
-      const removeEditorProjectsForPlaylist = jest.fn().mockResolvedValue(1);
-      const renameEditorProjectsForPlaylist = jest.fn().mockResolvedValue(1);
-      jest.doMock("services/editor-project-playlist.service", () => ({
+      const removeEditorProjectsForPlaylist = vi.fn().mockResolvedValue(1);
+      const renameEditorProjectsForPlaylist = vi.fn().mockResolvedValue(1);
+      vi.doMock("services/editor-project-playlist.service", () => ({
         __esModule: true,
         removeEditorProjectsForPlaylist,
         renameEditorProjectsForPlaylist,

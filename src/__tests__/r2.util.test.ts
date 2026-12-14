@@ -1,7 +1,8 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
 describe("r2.util", () => {
   beforeEach(() => {
-    jest.resetModules();
-    jest.clearAllMocks();
+    vi.resetModules();
+    vi.clearAllMocks();
   });
 
   it("generates paths correctly", async () => {
@@ -56,72 +57,64 @@ describe("r2.util", () => {
   });
 
   it("getMimeTypeFromPath resolves via extension", async () => {
-    await jest.isolateModulesAsync(async () => {
-      jest.mock("constants/file.constants", () => ({
-        __esModule: true,
-        getMimeTypeFromExtension: (ext: string) =>
-          (({ mp4: "video/mp4", jpg: "image/jpeg" }) as Record<string, string>)[
-            ext
-          ] ?? "application/octet-stream",
-      }));
+    vi.doMock("constants/file.constants", () => ({
+      __esModule: true,
+      getMimeTypeFromExtension: (ext: string) =>
+        (({ mp4: "video/mp4", jpg: "image/jpeg" }) as Record<string, string>)[
+          ext
+        ] ?? "application/octet-stream",
+    }));
 
-      const { getMimeTypeFromPath } = await import("utils/r2.util");
-      expect(getMimeTypeFromPath("/a/b/c.mp4")).toBe("video/mp4");
-      expect(getMimeTypeFromPath("thumb.jpg")).toBe("image/jpeg");
-      expect(getMimeTypeFromPath("unknown.bin")).toBe(
-        "application/octet-stream",
-      );
-    });
+    const { getMimeTypeFromPath } = await import("utils/r2.util");
+    expect(getMimeTypeFromPath("/a/b/c.mp4")).toBe("video/mp4");
+    expect(getMimeTypeFromPath("thumb.jpg")).toBe("image/jpeg");
+    expect(getMimeTypeFromPath("unknown.bin")).toBe("application/octet-stream");
   });
 
   it("createMultipartUpload forwards to r2 client with content type", async () => {
-    await jest.isolateModulesAsync(async () => {
-      jest.mock("shared/env", () => ({
-        __esModule: true,
-        default: { R2_BUCKET_NAME: "bucket" },
-        env: { R2_BUCKET_NAME: "bucket" },
-      }));
-      const send = jest.fn().mockResolvedValue({ UploadId: "id" });
-      jest.mock("clients/r2.client", () => ({
-        __esModule: true,
-        r2Client: { send },
-      }));
-      jest.mock("constants/file.constants", () => ({
-        __esModule: true,
-        getMimeTypeFromExtension: () => "video/mp4",
-      }));
+    vi.doMock("shared/env", () => ({
+      __esModule: true,
+      default: { R2_BUCKET_NAME: "bucket" },
+      env: { R2_BUCKET_NAME: "bucket" },
+    }));
+    const send = vi.fn().mockResolvedValue({ UploadId: "id" });
+    vi.doMock("clients/r2.client", () => ({
+      __esModule: true,
+      r2Client: { send },
+    }));
+    vi.doMock("constants/file.constants", () => ({
+      __esModule: true,
+      getMimeTypeFromExtension: () => "video/mp4",
+    }));
 
-      const { createMultipartUpload } = await import("utils/r2.util");
-      const uploadId = await createMultipartUpload("u/d/d.mp4");
+    const { createMultipartUpload } = await import("utils/r2.util");
+    const uploadId = await createMultipartUpload("u/d/d.mp4");
 
-      expect(uploadId).toBe("id");
-      expect(send).toHaveBeenCalled();
-    });
+    expect(uploadId).toBe("id");
+    expect(send).toHaveBeenCalled();
   });
 
   it("getUploadPartSignedUrl uses getSignedUrl", async () => {
-    await jest.isolateModulesAsync(async () => {
-      jest.mock("shared/env", () => ({
-        __esModule: true,
-        default: { R2_BUCKET_NAME: "b" },
-        env: { R2_BUCKET_NAME: "b" },
-      }));
-      const signed = "https://signed";
-      const getSignedUrl = jest.fn().mockResolvedValue(signed);
-      jest.mock("@aws-sdk/s3-request-presigner", () => ({
-        __esModule: true,
-        getSignedUrl,
-      }));
-      jest.mock("clients/r2.client", () => ({
-        __esModule: true,
-        r2Client: {},
-      }));
+    vi.doMock("shared/env", () => ({
+      __esModule: true,
+      default: { R2_BUCKET_NAME: "b" },
+      env: { R2_BUCKET_NAME: "b" },
+    }));
+    const signed = "https://signed";
+    const getSignedUrl = vi.fn().mockResolvedValue(signed);
+    vi.doMock("@aws-sdk/s3-request-presigner", () => ({
+      __esModule: true,
+      getSignedUrl,
+    }));
+    vi.doMock("clients/r2.client", () => ({
+      __esModule: true,
+      r2Client: {},
+    }));
 
-      const { getUploadPartSignedUrl } = await import("utils/r2.util");
-      const url = await getUploadPartSignedUrl("key", "up", 1);
+    const { getUploadPartSignedUrl } = await import("utils/r2.util");
+    const url = await getUploadPartSignedUrl("key", "up", 1);
 
-      expect(url).toBe(signed);
-      expect(getSignedUrl).toHaveBeenCalled();
-    });
+    expect(url).toBe(signed);
+    expect(getSignedUrl).toHaveBeenCalled();
   });
 });

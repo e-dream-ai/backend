@@ -1,6 +1,7 @@
+import { describe, expect, it, vi } from "vitest";
 import type { PlaylistItem } from "entities";
 
-jest.mock("database/app-data-source", () => ({
+vi.mock("database/app-data-source", () => ({
   __esModule: true,
   default: { getRepository: () => ({}) },
 }));

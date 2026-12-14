@@ -1,3 +1,4 @@
+import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { DreamMediaType, DreamStatusType } from "types/dream.types";
 
 type DreamRow = {
@@ -22,7 +23,7 @@ const loadWithDreams = async (dreams: DreamRow[]) => {
     },
     playlistItem: null,
   }));
-  const builder: Record<string, jest.Mock> = {};
+  const builder: Record<string, Mock> = {};
   for (const method of [
     "select",
     "leftJoin",
@@ -30,19 +31,19 @@ const loadWithDreams = async (dreams: DreamRow[]) => {
     "where",
     "andWhere",
   ]) {
-    builder[method] = jest.fn(() => builder);
+    builder[method] = vi.fn(() => builder);
   }
-  builder.getMany = jest.fn().mockResolvedValue(items);
+  builder.getMany = vi.fn().mockResolvedValue(items);
 
-  jest.doMock("database/repositories", () => ({
+  vi.doMock("database/repositories", () => ({
     __esModule: true,
     playlistItemRepository: { createQueryBuilder: () => builder },
   }));
-  jest.doMock("services/job-progress.service", () => ({
+  vi.doMock("services/job-progress.service", () => ({
     __esModule: true,
-    getDreamProgressSnapshots: jest.fn().mockResolvedValue(new Map()),
+    getDreamProgressSnapshots: vi.fn().mockResolvedValue(new Map()),
   }));
-  jest.doMock("utils/playlist.util", () => ({ __esModule: true }));
+  vi.doMock("utils/playlist.util", () => ({ __esModule: true }));
 
   const { computePlaylistTotals } = await import("utils/playlist-summary.util");
   return computePlaylistTotals(1, { userId: 1, isAdmin: true });
@@ -50,7 +51,7 @@ const loadWithDreams = async (dreams: DreamRow[]) => {
 
 describe("computePlaylistTotals media summary", () => {
   beforeEach(() => {
-    jest.resetModules();
+    vi.resetModules();
   });
 
   it("reports a uniform resolution and fps", async () => {

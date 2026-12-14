@@ -1,8 +1,11 @@
-const mockAuthenticate = jest.fn();
-const mockGetSession = jest.fn();
-const mockRefresh = jest.fn();
+import { beforeEach, describe, expect, it, vi } from "vitest";
+const { mockAuthenticate, mockGetSession, mockRefresh } = vi.hoisted(() => ({
+  mockAuthenticate: vi.fn(),
+  mockGetSession: vi.fn(),
+  mockRefresh: vi.fn(),
+}));
 
-jest.mock("@workos-inc/node", () => ({
+vi.mock("@workos-inc/node", () => ({
   __esModule: true,
   GenericServerException: class extends Error {},
   WorkOS: class {
@@ -13,9 +16,9 @@ jest.mock("@workos-inc/node", () => ({
     };
   },
 }));
-jest.mock("shared/env", () => ({ __esModule: true, default: {} }));
-jest.mock("shared/logger", () => ({ APP_LOGGER: { error: jest.fn() } }));
-jest.mock("utils/user.util", () => ({ syncWorkOSUser: jest.fn() }));
+vi.mock("shared/env", () => ({ __esModule: true, default: {} }));
+vi.mock("shared/logger", () => ({ APP_LOGGER: { error: vi.fn() } }));
+vi.mock("utils/user.util", () => ({ syncWorkOSUser: vi.fn() }));
 
 import type { NextFunction } from "express";
 import type { RequestType, ResponseType } from "types/express.types";
@@ -24,7 +27,7 @@ import { authenticateWorkOS, WorkOSUnavailableError } from "utils/workos.util";
 
 describe("authenticateWorkOS", () => {
   beforeEach(() => {
-    jest.resetAllMocks();
+    vi.resetAllMocks();
     mockAuthenticate.mockResolvedValue({ authenticated: false });
   });
 
@@ -106,15 +109,15 @@ describe("authenticateWorkOS", () => {
 
   describe("through requireAuth", () => {
     const request = async () => {
-      const status = jest.fn(() => ({ json: jest.fn() }));
-      const clearCookie = jest.fn();
+      const status = vi.fn(() => ({ json: vi.fn() }));
+      const clearCookie = vi.fn();
       await requireAuth(
         {
           headers: {},
           cookies: { "wos-session": "cookie" },
         } as unknown as RequestType,
         { status, clearCookie, locals: {} } as unknown as ResponseType,
-        jest.fn() as NextFunction,
+        vi.fn() as NextFunction,
       );
       return { status, clearCookie };
     };

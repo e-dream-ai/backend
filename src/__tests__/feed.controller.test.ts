@@ -1,3 +1,4 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RequestType, ResponseType } from "types/express.types";
 
 describe("feed.controller", () => {
@@ -9,8 +10,8 @@ describe("feed.controller", () => {
       headers: {},
       cookies: {},
     } as unknown as RequestType;
-    const json = jest.fn();
-    const status = jest.fn(() => ({ json }));
+    const json = vi.fn();
+    const status = vi.fn(() => ({ json }));
     const res = {
       status,
       locals: {
@@ -22,8 +23,8 @@ describe("feed.controller", () => {
   };
 
   beforeEach(() => {
-    jest.resetModules();
-    jest.clearAllMocks();
+    vi.resetModules();
+    vi.clearAllMocks();
   });
 
   it("handleGetFeed builds where clause, formats and transforms feed", async () => {
@@ -31,31 +32,29 @@ describe("feed.controller", () => {
     req.query = { take: "10", skip: "0", search: "abc", onlyHidden: "false" };
 
     const feedItemRepository = {
-      findAndCount: jest.fn().mockResolvedValue([[{ id: 1 }], 1]),
+      findAndCount: vi.fn().mockResolvedValue([[{ id: 1 }], 1]),
     };
-    jest.mock("database/repositories", () => ({
+    vi.doMock("database/repositories", () => ({
       __esModule: true,
       feedItemRepository,
     }));
-    jest.mock("utils/feed.util", () => ({
+    vi.doMock("utils/feed.util", () => ({
       __esModule: true,
-      formatFeedResponse: jest.fn().mockResolvedValue([{ id: 1 }]),
-      getFeedFindOptionsRelations: jest.fn().mockReturnValue({}),
-      getFeedFindOptionsWhere: jest.fn().mockReturnValue({}),
-      getFeedSelectedColumns: jest.fn().mockReturnValue({}),
-      groupFeedDreamItemsByPlaylist: jest.fn(),
+      formatFeedResponse: vi.fn().mockResolvedValue([{ id: 1 }]),
+      getFeedFindOptionsRelations: vi.fn().mockReturnValue({}),
+      getFeedFindOptionsWhere: vi.fn().mockReturnValue({}),
+      getFeedSelectedColumns: vi.fn().mockReturnValue({}),
+      groupFeedDreamItemsByPlaylist: vi.fn(),
     }));
-    jest.mock("utils/transform.util", () => ({
+    vi.doMock("utils/transform.util", () => ({
       __esModule: true,
-      transformFeedItemsWithSignedUrls: jest
-        .fn()
-        .mockResolvedValue([{ id: 1 }]),
+      transformFeedItemsWithSignedUrls: vi.fn().mockResolvedValue([{ id: 1 }]),
     }));
-    jest.mock("utils/responses.util", () => ({
+    vi.doMock("utils/responses.util", () => ({
       __esModule: true,
       jsonResponse: (p: unknown) => p,
     }));
-    jest.mock("utils/user.util", () => ({
+    vi.doMock("utils/user.util", () => ({
       __esModule: true,
       isAdmin: () => false,
     }));
@@ -74,30 +73,28 @@ describe("feed.controller", () => {
     const { req, res, json, status } = createReqRes();
     req.query = { take: "5", skip: "0" };
     const feedItemRepository = {
-      findAndCount: jest.fn().mockResolvedValue([[{ id: 2 }], 1]),
+      findAndCount: vi.fn().mockResolvedValue([[{ id: 2 }], 1]),
     };
-    jest.mock("database/repositories", () => ({
+    vi.doMock("database/repositories", () => ({
       __esModule: true,
       feedItemRepository,
     }));
-    jest.mock("utils/feed.util", () => ({
+    vi.doMock("utils/feed.util", () => ({
       __esModule: true,
-      formatFeedResponse: jest.fn().mockResolvedValue([{ id: 2 }]),
-      getFeedFindOptionsRelations: jest.fn().mockReturnValue({}),
-      getFeedFindOptionsWhere: jest.fn().mockReturnValue({}),
-      getFeedSelectedColumns: jest.fn().mockReturnValue({}),
+      formatFeedResponse: vi.fn().mockResolvedValue([{ id: 2 }]),
+      getFeedFindOptionsRelations: vi.fn().mockReturnValue({}),
+      getFeedFindOptionsWhere: vi.fn().mockReturnValue({}),
+      getFeedSelectedColumns: vi.fn().mockReturnValue({}),
     }));
-    jest.mock("utils/transform.util", () => ({
+    vi.doMock("utils/transform.util", () => ({
       __esModule: true,
-      transformFeedItemsWithSignedUrls: jest
-        .fn()
-        .mockResolvedValue([{ id: 2 }]),
+      transformFeedItemsWithSignedUrls: vi.fn().mockResolvedValue([{ id: 2 }]),
     }));
-    jest.mock("utils/responses.util", () => ({
+    vi.doMock("utils/responses.util", () => ({
       __esModule: true,
       jsonResponse: (p: unknown) => p,
     }));
-    jest.mock("utils/user.util", () => ({
+    vi.doMock("utils/user.util", () => ({
       __esModule: true,
       isAdmin: () => false,
     }));

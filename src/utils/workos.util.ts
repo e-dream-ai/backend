@@ -81,6 +81,36 @@ export const isWorkOSSessionActive = async (
   );
 };
 
+/**
+ * WorkOS could not be reached or could not answer, so nothing is known about
+ * the session. Callers must not sign the user out because of it.
+ */
+export class WorkOSUnavailableError extends Error {
+  constructor(reason: string) {
+    super(`WorkOS is temporarily unavailable: ${reason}`);
+    this.name = "WorkOSUnavailableError";
+  }
+}
+
+// Failures to fetch the WorkOS keys that the access token is checked against
+const KEY_FETCH_FAILURE_CODES = ["ERR_JWKS_TIMEOUT", "ERR_JOSE_GENERIC"];
+
+type WorkOSFailure = Error & {
+  code?: string;
+  cause?: { name?: string; rawStatus?: number };
+};
+
+const isKeyFetchFailure = (error: WorkOSFailure) =>
+  error instanceof TypeError ||
+  (error.code !== undefined && KEY_FETCH_FAILURE_CODES.includes(error.code));
+
+const isTemporaryStatus = (status: number | undefined) =>
+  status !== undefined && (status === 408 || status === 429 || status >= 500);
+
+const isUnreadableTemporaryResponse = (error: WorkOSFailure) =>
+  error.cause?.name === "ParseError" &&
+  isTemporaryStatus(error.cause.rawStatus);
+
 // Common authentication logic
 export const authenticateWorkOS = async (
   authToken: string | undefined,
@@ -97,6 +127,9 @@ export const authenticateWorkOS = async (
 
     if (!session) {
       const refreshResult = await refreshWorkOSSession(authToken);
+      if (!refreshResult.authenticated && refreshResult.retryable) {
+        throw new WorkOSUnavailableError(refreshResult.reason);
+      }
       if (!refreshResult.authenticated || !refreshResult.sealedSession) {
         return null;
       }
@@ -117,11 +150,15 @@ export const authenticateWorkOS = async (
     const error = e as Error;
     APP_LOGGER.error("authenticateWorkOS error", error);
     if (
+      error instanceof WorkOSUnavailableError ||
       error instanceof GenericServerException ||
       error.message?.includes("ECONNREFUSED") ||
       error.message?.includes("ETIMEDOUT")
     ) {
       throw e;
+    }
+    if (isKeyFetchFailure(error) || isUnreadableTemporaryResponse(error)) {
+      throw new WorkOSUnavailableError(error.message);
     }
 
     return null;

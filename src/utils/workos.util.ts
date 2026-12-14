@@ -81,6 +81,21 @@ export const isWorkOSSessionActive = async (
   );
 };
 
+/**
+ * WorkOS could not be reached or could not answer, so nothing is known about
+ * the session. Callers must not sign the user out because of it.
+ */
+export class WorkOSUnavailableError extends Error {
+  constructor(reason: string) {
+    super(`WorkOS is temporarily unavailable: ${reason}`);
+    this.name = "WorkOSUnavailableError";
+  }
+}
+
+// Failures to fetch the WorkOS keys that the access token is checked against
+const isKeyFetchFailure = (error: Error & { code?: string }) =>
+  error instanceof TypeError || error.code === "ERR_JWKS_TIMEOUT";
+
 // Common authentication logic
 export const authenticateWorkOS = async (
   authToken: string | undefined,
@@ -97,6 +112,9 @@ export const authenticateWorkOS = async (
 
     if (!session) {
       const refreshResult = await refreshWorkOSSession(authToken);
+      if (!refreshResult.authenticated && refreshResult.retryable) {
+        throw new WorkOSUnavailableError(refreshResult.reason);
+      }
       if (!refreshResult.authenticated || !refreshResult.sealedSession) {
         return null;
       }
@@ -117,11 +135,15 @@ export const authenticateWorkOS = async (
     const error = e as Error;
     APP_LOGGER.error("authenticateWorkOS error", error);
     if (
+      error instanceof WorkOSUnavailableError ||
       error instanceof GenericServerException ||
       error.message?.includes("ECONNREFUSED") ||
       error.message?.includes("ETIMEDOUT")
     ) {
       throw e;
+    }
+    if (isKeyFetchFailure(error)) {
+      throw new WorkOSUnavailableError(error.message);
     }
 
     return null;

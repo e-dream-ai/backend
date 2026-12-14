@@ -179,7 +179,7 @@ export const remoteControlConnectionListener = async (socket: Socket) => {
         connectedDevices: size,
         hasWebPlayer,
       });
-    } catch (err) {
+    } catch {
       // no-op: presence is best-effort
     }
   };
@@ -717,7 +717,7 @@ export const handleGoodbyeEvent = ({
       socket.nsp.to(roomId).emit(CLIENT_PRESENCE_EVENT, {
         connectedDevices: size,
       });
-    } catch (err) {
+    } catch {
       // no-op
     }
   };

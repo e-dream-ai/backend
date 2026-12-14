@@ -93,8 +93,23 @@ export class WorkOSUnavailableError extends Error {
 }
 
 // Failures to fetch the WorkOS keys that the access token is checked against
-const isKeyFetchFailure = (error: Error & { code?: string }) =>
-  error instanceof TypeError || error.code === "ERR_JWKS_TIMEOUT";
+const KEY_FETCH_FAILURE_CODES = ["ERR_JWKS_TIMEOUT", "ERR_JOSE_GENERIC"];
+
+type WorkOSFailure = Error & {
+  code?: string;
+  cause?: { name?: string; rawStatus?: number };
+};
+
+const isKeyFetchFailure = (error: WorkOSFailure) =>
+  error instanceof TypeError ||
+  (error.code !== undefined && KEY_FETCH_FAILURE_CODES.includes(error.code));
+
+const isTemporaryStatus = (status: number | undefined) =>
+  status !== undefined && (status === 408 || status === 429 || status >= 500);
+
+const isUnreadableTemporaryResponse = (error: WorkOSFailure) =>
+  error.cause?.name === "ParseError" &&
+  isTemporaryStatus(error.cause.rawStatus);
 
 // Common authentication logic
 export const authenticateWorkOS = async (
@@ -142,7 +157,7 @@ export const authenticateWorkOS = async (
     ) {
       throw e;
     }
-    if (isKeyFetchFailure(error)) {
+    if (isKeyFetchFailure(error) || isUnreadableTemporaryResponse(error)) {
       throw new WorkOSUnavailableError(error.message);
     }
 

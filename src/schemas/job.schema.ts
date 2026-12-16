@@ -199,7 +199,7 @@ export const JOB_PARAM_SCHEMAS: Record<SupportedAlgorithm, Joi.ObjectSchema> = {
     high_noise_loras: loras,
     low_noise_loras: loras,
   }),
-  "minimax-h3": Joi.object({
+  "minimax-h3-animatediff-lora": Joi.object({
     images: Joi.array()
       .items(mediaReference)
       .min(MIN_KEYFRAMES)

@@ -3,6 +3,7 @@ export enum EditorId {
   ACTION = "action",
   ENHANCE = "enhance",
   DEFORUM = "deforum",
+  MORPH = "morph",
 }
 
 export type EditorProjectState = Record<string, unknown>;

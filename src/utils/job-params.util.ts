@@ -53,7 +53,7 @@ export const assertSourceDreamsVisible = async (
 ): Promise<void> => {
   const uuids = [
     ...new Set(
-      SOURCE_DREAM_FIELDS.map((field) => params[field])
+      SOURCE_DREAM_FIELDS.flatMap((field) => params[field])
         .filter(isDreamUuid)
         .map((uuid) => uuid.toLowerCase()),
     ),

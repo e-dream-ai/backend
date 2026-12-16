@@ -8,6 +8,8 @@ const MAX_DURATION_SEC = 60;
 const MAX_STEPS = 200;
 const MAX_LORAS = 8;
 const MAX_ANIMATION_PROMPTS = 500;
+const MIN_KEYFRAMES = 2;
+const MAX_KEYFRAMES = 8;
 const EMPTY_VALUES = ["", null];
 
 export const RESERVED_JOB_FIELDS = [
@@ -29,6 +31,7 @@ export const SOURCE_DREAM_FIELDS = [
   "source_dream_uuid",
   "end_source_uuid",
   "image",
+  "images",
   "last_image",
   "video_uuid",
 ] as const;
@@ -59,12 +62,11 @@ const duration = numberBetween(1, MAX_DURATION_SEC);
 const steps = integerBetween(1, MAX_STEPS);
 const guidance = numberBetween(0, 100);
 const sourceDream = optional(dreamUuidSchema);
-const sourceMedia = optional(
-  Joi.alternatives().try(
-    dreamUuidSchema,
-    Joi.string().uri({ scheme: "https" }).max(MAX_URL_LENGTH),
-  ),
+const mediaReference = Joi.alternatives().try(
+  dreamUuidSchema,
+  Joi.string().uri({ scheme: "https" }).max(MAX_URL_LENGTH),
 );
+const sourceMedia = optional(mediaReference);
 const loras = optional(
   Joi.array()
     .max(MAX_LORAS)
@@ -196,6 +198,28 @@ export const JOB_PARAM_SCHEMAS: Record<SupportedAlgorithm, Joi.ObjectSchema> = {
     lora_strength: numberBetween(-10, 10),
     high_noise_loras: loras,
     low_noise_loras: loras,
+  }),
+  "minimax-h3": Joi.object({
+    images: Joi.array()
+      .items(mediaReference)
+      .min(MIN_KEYFRAMES)
+      .max(MAX_KEYFRAMES)
+      .required(),
+    prompt: text,
+    prompts: optional(
+      Joi.array()
+        .items(Joi.string().allow("").max(MAX_TEXT_LENGTH))
+        .max(MAX_KEYFRAMES),
+    ),
+    audio_prompt: text,
+    width: dimension,
+    height: dimension,
+    length: numberIn(56, 73, 90, 107, 124),
+    loop: flag,
+    seed,
+    turbo: flag,
+    realism: flag,
+    motion_strength: numberBetween(0, 2),
   }),
   "kling-i2v": falVideo,
   "kling-25-i2v": falVideo,

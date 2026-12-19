@@ -1,3 +1,180 @@
+---
+lockfileVersion: '9.0'
+
+importers:
+
+  .:
+    configDependencies: {}
+    packageManagerDependencies:
+      pnpm:
+        specifier: 12.25.1
+        version: 12.25.1
+
+packages:
+
+  '@pnpm/exe.android-arm64@12.25.1':
+    resolution: {integrity: sha512-QHXIyWMsuntq05xq9twYS6upQZS2TYeJIfmBWDFw1Xyi8XQxiaD06DSTWwZYjR38GwOP/dveeMC2jk2Y68IAAg==}
+    cpu: [arm64]
+    os: [android]
+
+  '@pnpm/exe.android-x64@12.25.1':
+    resolution: {integrity: sha512-bOJZTzi5c0MrI8xn6qU+0QzYu3gHMUtwLxb8ZRzuk/by7u6XhGXpn+gfppw7BF3te+rxpqK/mSR2PXb40d/7kg==}
+    cpu: [x64]
+    os: [android]
+
+  '@pnpm/exe.darwin-arm64@12.25.1':
+    resolution: {integrity: sha512-NXG2kaXA7ui3T7aznhAmG8AwWZ/BmKkxqT9DIIQJ0jU1jLKkRhGce1gbyJ+RAeGKx0HcRHAJbRi38lcHgpCteA==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@pnpm/exe.darwin-x64@12.25.1':
+    resolution: {integrity: sha512-cDnnUeocsg6ESvgjxTs9az5SUt9MEaINaMKGzAEqrfFMCRvaYgkC+0Ct7eYb/41i9WYPvd9DFv8H29LHECwcVA==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@pnpm/exe.freebsd-x64@12.25.1':
+    resolution: {integrity: sha512-LEDM+BE5BdYEetfEHKSD9f5IhOWmMAHix9bMqhds6dn3cMICNQeJZQaoimwUDeVVAR8yMtvaDwRZGuWXOq5gJw==}
+    cpu: [x64]
+    os: [freebsd]
+
+  '@pnpm/exe.linux-arm64-musl@12.25.1':
+    resolution: {integrity: sha512-LtURUp1sJoS0ENQtKLk+oTI7oSlcEDHl3SOxxS8AUD/FTmP1AM1htwYwxi+91J+MTinOYqcUFrgb1f87Zn1Vfw==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@pnpm/exe.linux-arm64@12.25.1':
+    resolution: {integrity: sha512-55Ni6+zebnL2zdvKq23tZCEWbtPSMKeQ1MwJAwqDqS/VjD/Z6hT0BlJSTFvHKUgrWOBxnH501iTIyQgLVD+Cfw==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@pnpm/exe.linux-loong64@12.25.1':
+    resolution: {integrity: sha512-52Fzal3IdcqsJ1kChNZC00JoFcwA9tDem/qTuZxpeJcc0KTALXTI5U/LbVF1+OXBfn72ADjS0Hxewkng7Q1iBA==}
+    cpu: [loong64]
+    os: [linux]
+    libc: [glibc]
+
+  '@pnpm/exe.linux-ppc64@12.25.1':
+    resolution: {integrity: sha512-x3b9VQyrmHi1IIejDGqZWrdmgbtTV/qgE3Sca0NVYmY6gT1cAvkKFq6tQvHJEgeEdny7hGKl+1sk6YkKRs1Sfg==}
+    cpu: [ppc64]
+    os: [linux]
+    libc: [glibc]
+
+  '@pnpm/exe.linux-riscv64@12.25.1':
+    resolution: {integrity: sha512-lPQ5PjYog/N07VsOBEZr661GgZ7y39wQLRCviHcL4RfpMBpe4XeJKK3W7YKl9NJz6+5/nzMYYfTcvZPFLWuMvA==}
+    cpu: [riscv64]
+    os: [linux]
+    libc: [glibc]
+
+  '@pnpm/exe.linux-s390x@12.25.1':
+    resolution: {integrity: sha512-5kdJeOXns1O/PYqdR2Zk/0ci/0mCz1LhaJDIA6NiqNdgFxwCC6ufRTBiu9u4FB/F2MWBLPDtyHxwzpcbBFCP9Q==}
+    cpu: [s390x]
+    os: [linux]
+    libc: [glibc]
+
+  '@pnpm/exe.linux-x64-musl@12.25.1':
+    resolution: {integrity: sha512-GRsFj54bSmdhceZwrA+zReMfGJw6X6qpC4pJh6iLaUcy3p0fG7A7Zqr70AKmtzvW1Zm2VGkeeIzja6QSkN09Vw==}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@pnpm/exe.linux-x64@12.25.1':
+    resolution: {integrity: sha512-Db2T6CtSNO8hjG6FISkOaZ2PW/OpynoXcT+jWEh44xDgSBt68rgbjGIbzjXSKJ+vH2mkoUxaUZCcLLusBVqelw==}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@pnpm/exe.netbsd-x64@12.25.1':
+    resolution: {integrity: sha512-2hU5yNM/C8FT5eqbrNzB+0yGw/SS3oMJ1afk8pXEDsGU4vWdiiWxSqQ0kM8GHIvCDa/qRyw9ns98XWu5KZxxiA==}
+    cpu: [x64]
+    os: [netbsd]
+
+  '@pnpm/exe.win32-arm64@12.25.1':
+    resolution: {integrity: sha512-v7YduE+TgEid1AiIThVBmYBnF0dj6vtk3ymcCkcM5FvanAM8MXoZhSiQYayQruh8xDwTXf5n8Zgn1OOi8WtqDg==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@pnpm/exe.win32-x64@12.25.1':
+    resolution: {integrity: sha512-cMfLsOE4zxSYBZYWyK1tr6BvCKVDyC81CnZg953t/6MEL592D8gk0eGdHQilEcd+yO+o6Ey1W9LLQdjl7pglsQ==}
+    cpu: [x64]
+    os: [win32]
+
+  pnpm@12.25.1:
+    resolution: {integrity: sha512-psZ31wNNPXmvE28z2zPNbUEz1z+lZaBr1kqPCW0lN92HoI1o4Y/zd3cf9RwY4uwxvgO0RnDrGeJBiQ6uOu0Bag==}
+    engines: {node: '>=18'}
+    hasBin: true
+
+snapshots:
+
+  '@pnpm/exe.android-arm64@12.25.1':
+    optional: true
+
+  '@pnpm/exe.android-x64@12.25.1':
+    optional: true
+
+  '@pnpm/exe.darwin-arm64@12.25.1':
+    optional: true
+
+  '@pnpm/exe.darwin-x64@12.25.1':
+    optional: true
+
+  '@pnpm/exe.freebsd-x64@12.25.1':
+    optional: true
+
+  '@pnpm/exe.linux-arm64-musl@12.25.1':
+    optional: true
+
+  '@pnpm/exe.linux-arm64@12.25.1':
+    optional: true
+
+  '@pnpm/exe.linux-loong64@12.25.1':
+    optional: true
+
+  '@pnpm/exe.linux-ppc64@12.25.1':
+    optional: true
+
+  '@pnpm/exe.linux-riscv64@12.25.1':
+    optional: true
+
+  '@pnpm/exe.linux-s390x@12.25.1':
+    optional: true
+
+  '@pnpm/exe.linux-x64-musl@12.25.1':
+    optional: true
+
+  '@pnpm/exe.linux-x64@12.25.1':
+    optional: true
+
+  '@pnpm/exe.netbsd-x64@12.25.1':
+    optional: true
+
+  '@pnpm/exe.win32-arm64@12.25.1':
+    optional: true
+
+  '@pnpm/exe.win32-x64@12.25.1':
+    optional: true
+
+  pnpm@12.25.1:
+    optionalDependencies:
+      '@pnpm/exe.android-arm64': 12.25.1
+      '@pnpm/exe.android-x64': 12.25.1
+      '@pnpm/exe.darwin-arm64': 12.25.1
+      '@pnpm/exe.darwin-x64': 12.25.1
+      '@pnpm/exe.freebsd-x64': 12.25.1
+      '@pnpm/exe.linux-arm64': 12.25.1
+      '@pnpm/exe.linux-arm64-musl': 12.25.1
+      '@pnpm/exe.linux-loong64': 12.25.1
+      '@pnpm/exe.linux-ppc64': 12.25.1
+      '@pnpm/exe.linux-riscv64': 12.25.1
+      '@pnpm/exe.linux-s390x': 12.25.1
+      '@pnpm/exe.linux-x64': 12.25.1
+      '@pnpm/exe.linux-x64-musl': 12.25.1
+      '@pnpm/exe.netbsd-x64': 12.25.1
+      '@pnpm/exe.win32-arm64': 12.25.1
+      '@pnpm/exe.win32-x64': 12.25.1
+
+---
 lockfileVersion: '9.0'
 
 settings:
@@ -48,19 +225,19 @@ importers:
         version: 8.8.0(@bugsnag/core@8.6.0)
       '@socket.io/redis-adapter':
         specifier: ^8.3.0
-        version: 8.3.0(socket.io-adapter@2.5.9)
+        version: 8.3.0(socket.io-adapter@2.5.9(supports-color@5.5.0))(supports-color@5.5.0)
       '@workos-inc/node':
         specifier: ^11.0.0
         version: 11.0.0
       axios:
         specifier: ^1.21.1
-        version: 1.21.1
+        version: 1.21.1(debug@4.4.3(supports-color@5.5.0))(supports-color@5.5.0)
       body-parser:
         specifier: ^1.20.9
-        version: 1.20.9
+        version: 1.20.9(supports-color@5.5.0)
       bullmq:
         specifier: ^5.81.6
-        version: 5.81.6(redis@5.11.0)
+        version: 5.81.6(supports-color@5.5.0)
       cookie-parser:
         specifier: ^1.4.6
         version: 1.4.7
@@ -75,10 +252,10 @@ importers:
         version: 8.1.0
       express:
         specifier: ^5.2.1
-        version: 5.2.1
+        version: 5.2.1(supports-color@5.5.0)
       express-rate-limit:
         specifier: ^8.7.5
-        version: 8.7.5(express@5.2.1)
+        version: 8.7.5(express@5.2.1(supports-color@5.5.0))(supports-color@5.5.0)
       helmet:
         specifier: ^8.3.0
         version: 8.3.0
@@ -90,7 +267,7 @@ importers:
         version: 2.0.4
       ioredis:
         specifier: ^5.11.1
-        version: 5.11.1
+        version: 5.11.1(supports-color@5.5.0)
       joi:
         specifier: ^18.3.2
         version: 18.3.2
@@ -99,7 +276,7 @@ importers:
         version: 9.0.3
       jwks-rsa:
         specifier: ^3.2.0
-        version: 3.2.0
+        version: 3.2.0(supports-color@5.5.0)
       multer:
         specifier: ^2.5.0
         version: 2.5.0
@@ -132,7 +309,7 @@ importers:
         version: 13.1.3
       rate-limit-redis:
         specifier: ^6.0.2
-        version: 6.0.2(express-rate-limit@8.7.5(express@5.2.1))
+        version: 6.0.2(express-rate-limit@8.7.5(express@5.2.1(supports-color@5.5.0))(supports-color@5.5.0))
       redlock:
         specifier: 5.0.0-beta.2
         version: 5.0.0-beta.2
@@ -144,19 +321,19 @@ importers:
         version: 6.41.0
       socket.io:
         specifier: ^4.8.4
-        version: 4.8.4
+        version: 4.8.4(supports-color@5.5.0)
       socket.io-adapter:
         specifier: ^2.5.4
-        version: 2.5.9
+        version: 2.5.9(supports-color@5.5.0)
       swagger-jsdoc:
         specifier: ^6.2.8
         version: 6.2.8(openapi-types@12.1.3)
       swagger-ui-express:
         specifier: ^5.0.0
-        version: 5.0.1(express@5.2.1)
+        version: 5.0.1(express@5.2.1(supports-color@5.5.0))
       typeorm:
         specifier: ^1.1.4
-        version: 1.1.4(ioredis@5.11.1)(pg@8.16.3)(redis@5.11.0)(ts-node@10.9.2(@types/node@22.20.8)(typescript@6.0.3))
+        version: 1.1.4(ioredis@5.11.1(supports-color@5.5.0))(pg@8.16.3)(supports-color@5.5.0)(ts-node@10.9.2(@types/node@26.6.12)(typescript@6.0.3))
       utility-types:
         specifier: ^3.10.0
         version: 3.11.0
@@ -169,7 +346,7 @@ importers:
         version: 3.914.0
       '@eslint/js':
         specifier: ^10
-        version: 10.0.1(eslint@10.17.0)
+        version: 10.0.1(eslint@10.17.0(supports-color@5.5.0))
       '@types/body-parser':
         specifier: ^1.19.2
         version: 1.19.6
@@ -189,8 +366,8 @@ importers:
         specifier: ^1.4.8
         version: 1.4.13
       '@types/node':
-        specifier: ^22.20.8
-        version: 22.20.8
+        specifier: ^26.6.11
+        version: 26.6.12
       '@types/passport':
         specifier: ^1.0.16
         version: 1.0.17
@@ -214,16 +391,16 @@ importers:
         version: 9.0.8
       '@typescript-eslint/eslint-plugin':
         specifier: ^8.75.0
-        version: 8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(typescript@6.0.3)
+        version: 8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@6.0.3))(eslint@10.17.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@6.0.3)
       '@typescript-eslint/parser':
         specifier: ^8.75.0
-        version: 8.75.0(eslint@10.17.0)(typescript@6.0.3)
+        version: 8.75.0(eslint@10.17.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@6.0.3)
       '@vitest/coverage-v8':
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       eslint:
         specifier: ^10.17.0
-        version: 10.17.0
+        version: 10.17.0(supports-color@5.5.0)
       globals:
         specifier: ^17
         version: 17.15.0
@@ -233,6 +410,9 @@ importers:
       lint-staged:
         specifier: ^16.2.6
         version: 16.2.6
+      node:
+        specifier: runtime:^26.0.0
+        version: runtime:26.15.1
       nodemon:
         specifier: ^3.1.11
         version: 3.1.11
@@ -241,13 +421,13 @@ importers:
         version: 3.0.3
       supertest:
         specifier: ^7.1.4
-        version: 7.1.4
+        version: 7.1.4(supports-color@5.5.0)
       ts-node:
         specifier: ^10.9.1
-        version: 10.9.2(@types/node@22.20.8)(typescript@6.0.3)
+        version: 10.9.2(@types/node@26.6.12)(typescript@6.0.3)
       ts-node-dev:
         specifier: ^2.0.0
-        version: 2.0.0(@types/node@22.20.8)(typescript@6.0.3)
+        version: 2.0.0(@types/node@26.6.12)(typescript@6.0.3)
       tsconfig-paths:
         specifier: ^4.2.0
         version: 4.2.0
@@ -259,7 +439,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@22.20.8)(tsx@4.20.6)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@26.6.12)(tsx@4.20.6)(yaml@2.9.1))
 
 packages:
 
@@ -836,39 +1016,6 @@ packages:
     resolution: {integrity: sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg==}
     engines: {node: '>=14'}
 
-  '@redis/bloom@5.11.0':
-    resolution: {integrity: sha512-KYiVilAhAFN3057afUb/tfYJpsEyTkQB+tQcn5gVVA7DgcNOAj8lLxe4j8ov8BF6I9C1Fe/kwlbuAICcTMX8Lw==}
-    engines: {node: '>= 18'}
-    peerDependencies:
-      '@redis/client': ^5.11.0
-
-  '@redis/client@5.11.0':
-    resolution: {integrity: sha512-GHoprlNQD51Xq2Ztd94HHV94MdFZQ3CVrpA04Fz8MVoHM0B7SlbmPEVIjwTbcv58z8QyjnrOuikS0rWF03k5dQ==}
-    engines: {node: '>= 18'}
-    peerDependencies:
-      '@node-rs/xxhash': ^1.1.0
-    peerDependenciesMeta:
-      '@node-rs/xxhash':
-        optional: true
-
-  '@redis/json@5.11.0':
-    resolution: {integrity: sha512-1iAy9kAtcD0quB21RbPTbUqqy+T2Uu2JxucwE+B4A+VaDbIRvpZR6DMqV8Iqaws2YxJYB3GC5JVNzPYio2ErUg==}
-    engines: {node: '>= 18'}
-    peerDependencies:
-      '@redis/client': ^5.11.0
-
-  '@redis/search@5.11.0':
-    resolution: {integrity: sha512-g1l7f3Rnyk/xI99oGHIgWHSKFl45Re5YTIcO8j/JE8olz389yUFyz2+A6nqVy/Zi031VgPDWscbbgOk8hlhZ3g==}
-    engines: {node: '>= 18'}
-    peerDependencies:
-      '@redis/client': ^5.11.0
-
-  '@redis/time-series@5.11.0':
-    resolution: {integrity: sha512-TWFeOcU4xkj0DkndnOyhtxvX1KWD+78UHT3XX3x3XRBUGWeQrKo3jqzDsZwxbggUgf9yLJr/akFHXru66X5UQA==}
-    engines: {node: '>= 18'}
-    peerDependencies:
-      '@redis/client': ^5.11.0
-
   '@rolldown/binding-android-arm-eabi@1.4.0':
     resolution: {integrity: sha512-XvouOmCwiV6erLhn4u3gtzT3RE/tXmtG+0HS4r7t1sbUmSLzK4ZUsi8/dexfb/jGEgmjdh+9vWjsOz6pjpHw0Q==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -910,36 +1057,42 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
+    libc: [glibc]
 
   '@rolldown/binding-linux-arm64-musl@1.4.0':
     resolution: {integrity: sha512-m82cq/8eVjEwNHiqY50PWlMUH7H41PJVuj4B5i6oHjRLvst5uelqfE4ssd+pOcRW0bFn4cyzZ50gXimZghlwSg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
+    libc: [musl]
 
   '@rolldown/binding-linux-ppc64-gnu@1.4.0':
     resolution: {integrity: sha512-PE0c4F0YSFEu8Ce0QnCoI63gtFQqT2WrJM2PGN3lcR0iXL6CNLMx9h2NrGf4nOWurIvjKBUx8SJ0ol11jNvj+Q==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [ppc64]
     os: [linux]
+    libc: [glibc]
 
   '@rolldown/binding-linux-s390x-gnu@1.4.0':
     resolution: {integrity: sha512-dZdyz6Jopus+HPoGUnFu+y2zJoBdueWw+WV1B3nOaKi//sUnxp6gjLNYlb/srfPnFR/aSX4n3JbdhclzZgDRDA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [s390x]
     os: [linux]
+    libc: [glibc]
 
   '@rolldown/binding-linux-x64-gnu@1.4.0':
     resolution: {integrity: sha512-ORhO42q6+vHmpu9jns2WB3WoBYGLJLJYqtFJLRow0J+WqdGls0W6WTfYIPS6U0/j4JRzkcdH/KEAi1Pa83mcjQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
+    libc: [glibc]
 
   '@rolldown/binding-linux-x64-musl@1.4.0':
     resolution: {integrity: sha512-7vfFdVAExGFf2Kh9RDJKtID/M/p/BDohXjWXHonANmFu+cPgYqpTFjsm7KgBkKnBo1LYcz4yTn1QISl+W9GGzw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
+    libc: [musl]
 
   '@rolldown/binding-openharmony-arm64@1.4.0':
     resolution: {integrity: sha512-xR9cPk5OrPYlvVfbnI9VdomeeGweeuVAlcZ+KepplkhRkmG3+ySWW7tAvdPCfH0qXprZUSYUrK5zeGH8/YsyEw==}
@@ -1299,8 +1452,8 @@ packages:
   '@types/multer@1.4.13':
     resolution: {integrity: sha512-bhhdtPw7JqCiEfC9Jimx5LqX9BDIPJEh2q/fQ4bqbBPtyEZYr3cvF22NwG0DmPZNYA0CAf2CnqDB4KIGGpJcaw==}
 
-  '@types/node@22.20.8':
-    resolution: {integrity: sha512-HIbu2jGjtyPQptTmB/D/rtGXwdz5ZRxQ9AkMJCT/t7jNNg/+91X+pOBGV9/PC1Qt78QXrnptUfkssoDQyWgsAA==}
+  '@types/node@26.6.12':
+    resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
 
   '@types/passport-http-bearer@1.0.42':
     resolution: {integrity: sha512-cGezyf9hy3Cth+zWS779FR9XYhIX/DExsVZURqcSeUU/nhj0Aw8PUhvCyfS35ScwOSd5AFiFhtfWmqHa/2aYZg==}
@@ -1652,10 +1805,6 @@ packages:
 
   cluster-key-slot@1.1.1:
     resolution: {integrity: sha512-rwHwUfXL40Chm1r08yrhU3qpUvdVlgkKNeyeGPOxnW8/SyVDvgRaed/Uz54AqWNaTCAThlj6QAs3TZcKI0xDEw==}
-    engines: {node: '>=0.10.0'}
-
-  cluster-key-slot@1.1.2:
-    resolution: {integrity: sha512-RMr0FhtfXemyinomL4hrWcYJxmX6deFdCxpJzhDttxgO1+bcCnkk+9drydLVDmAMG7NE6aN/fl4F7ucU/90gAA==}
     engines: {node: '>=0.10.0'}
 
   color-convert@2.0.1:
@@ -2343,24 +2492,28 @@ packages:
     engines: {node: '>= 12.0.0'}
     cpu: [arm64]
     os: [linux]
+    libc: [glibc]
 
   lightningcss-linux-arm64-musl@1.33.0:
     resolution: {integrity: sha512-yiO5ROMuYQgXbC60yjZU5CYSFZGKXL0HFATXt9mHJn1+zW55oCtMI9NfcVhYLMFDL7gV7oBPon/EmMMGg2OvtQ==}
     engines: {node: '>= 12.0.0'}
     cpu: [arm64]
     os: [linux]
+    libc: [musl]
 
   lightningcss-linux-x64-gnu@1.33.0:
     resolution: {integrity: sha512-ar+Ju7LmcN0Jo4FpL4hpFybwNG9/3A/Br5KW2n2jyODg3MEZXaDYADdemoNS+BDNfMgKvylJLj4S5tyRActuAg==}
     engines: {node: '>= 12.0.0'}
     cpu: [x64]
     os: [linux]
+    libc: [glibc]
 
   lightningcss-linux-x64-musl@1.33.0:
     resolution: {integrity: sha512-RYiYbkokw0trfKqqzfF55lginwEPrD3OJDfTuJzFs1MK6iFnDenaz1fqLLtX4ITG3OktJQXOeTaw1awrBAlZPw==}
     engines: {node: '>= 12.0.0'}
     cpu: [x64]
     os: [linux]
+    libc: [musl]
 
   lightningcss-win32-arm64-msvc@1.33.0:
     resolution: {integrity: sha512-1K+MPfLSFVpphzpdbfkhlWk6wBrTObBzS2T6db10PNOZgR9GoVsAWzwNyuhUYYbTp23j+4RrncfujZ4uAzXvwA==}
@@ -2577,6 +2730,138 @@ packages:
 
   node-gyp-build-optional-packages@5.2.2:
     resolution: {integrity: sha512-s+w+rBWnpTMwSFbaE0UXsRlg7hU4FjekKU4eyAih5T8nJuNZT1nNsskXpxmeqSK9UzkBl6UgRlnKc8hz8IEqOw==}
+    hasBin: true
+
+  node@runtime:26.15.1:
+    resolution:
+      type: variations
+      variants:
+        - resolution:
+            archive: tarball
+            bin:
+              node: bin/node
+            integrity: sha256-7y03F482gtceMo/hva/NWWNMuqaGdd7Ltcm2Eo4CT/M=
+            type: binary
+            url: https://nodejs.org/download/release/v26.15.1/node-v26.15.1-aix-ppc64.tar.gz
+          targets:
+            - cpu: ppc64
+              os: aix
+        - resolution:
+            archive: tarball
+            bin:
+              node: bin/node
+            integrity: sha256-YXNrZRmtzDFCq6Wnz/4HY811D5a1iifqTJXxCdn+ZRU=
+            type: binary
+            url: https://nodejs.org/download/release/v26.15.1/node-v26.15.1-darwin-arm64.tar.gz
+          targets:
+            - cpu: arm64
+              os: darwin
+        - resolution:
+            archive: tarball
+            bin:
+              node: bin/node
+            integrity: sha256-4Duu2evfdNmJh7/xM5hNNUZFis5Rf+ZmnG6ZX/DGGjI=
+            type: binary
+            url: https://nodejs.org/download/release/v26.15.1/node-v26.15.1-darwin-x64.tar.gz
+          targets:
+            - cpu: x64
+              os: darwin
+        - resolution:
+            archive: tarball
+            bin:
+              node: bin/node
+            integrity: sha256-RFy+IPjdEG2r1HDIG8sPd1hoTayB3Cto3/y4r23pJ7U=
+            type: binary
+            url: https://nodejs.org/download/release/v26.15.1/node-v26.15.1-linux-arm64.tar.gz
+          targets:
+            - cpu: arm64
+              os: linux
+        - resolution:
+            archive: tarball
+            bin:
+              node: bin/node
+            integrity: sha256-LmljgyEDTlkxOzpfi57rm57vlkGCXMUNVqUWrg4pcEY=
+            type: binary
+            url: https://nodejs.org/download/release/v26.15.1/node-v26.15.1-linux-ppc64le.tar.gz
+          targets:
+            - cpu: ppc64le
+              os: linux
+        - resolution:
+            archive: tarball
+            bin:
+              node: bin/node
+            integrity: sha256-bvfBCnX4yg2YNjnAiLaSqmohsZYNbcy6O4A0C4j8U7M=
+            type: binary
+            url: https://nodejs.org/download/release/v26.15.1/node-v26.15.1-linux-s390x.tar.gz
+          targets:
+            - cpu: s390x
+              os: linux
+        - resolution:
+            archive: tarball
+            bin:
+              node: bin/node
+            integrity: sha256-xz07ySrehxtdeh8yXet+pBFQOztwlLcYM/dWKlt78N0=
+            type: binary
+            url: https://nodejs.org/download/release/v26.15.1/node-v26.15.1-linux-x64-musl.tar.gz
+          targets:
+            - cpu: x64
+              os: linux
+              libc: musl
+        - resolution:
+            archive: tarball
+            bin:
+              node: bin/node
+            integrity: sha256-GGa05aARbgBs3/1AwymAQpdgYTQG3xj6XokA79CmYs0=
+            type: binary
+            url: https://nodejs.org/download/release/v26.15.1/node-v26.15.1-linux-x64.tar.gz
+          targets:
+            - cpu: x64
+              os: linux
+        - resolution:
+            archive: zip
+            bin:
+              node: node.exe
+            integrity: sha256-QTGcwe0J/y7HhfzCM0OGfQPpR5xevtNUan+lD7Igcpo=
+            prefix: node-v26.15.1-win-arm64
+            type: binary
+            url: https://nodejs.org/download/release/v26.15.1/node-v26.15.1-win-arm64.zip
+          targets:
+            - cpu: arm64
+              os: win32
+        - resolution:
+            archive: zip
+            bin:
+              node: node.exe
+            integrity: sha256-0lR/EdX5udInxzrjLOfEfqms/fH+d0ISaJCcXgw33h4=
+            prefix: node-v26.15.1-win-x64
+            type: binary
+            url: https://nodejs.org/download/release/v26.15.1/node-v26.15.1-win-x64.zip
+          targets:
+            - cpu: x64
+              os: win32
+        - resolution:
+            archive: tarball
+            bin:
+              node: bin/node
+            integrity: sha256-J9QPfVuT7+3Xr1b8AO4eRkb/CjP2WT1ifBw7Hqa/0o8=
+            type: binary
+            url: https://unofficial-builds.nodejs.org/download/release/v26.15.1/node-v26.15.1-linux-arm64-musl.tar.gz
+          targets:
+            - cpu: arm64
+              os: linux
+              libc: musl
+        - resolution:
+            archive: tarball
+            bin:
+              node: bin/node
+            integrity: sha256-7+5PBk3KdEWxAod5SICGWBR3R9uUCo+gt4bGTFQ+N6Q=
+            type: binary
+            url: https://unofficial-builds.nodejs.org/download/release/v26.15.1/node-v26.15.1-linux-x64-musl.tar.gz
+          targets:
+            - cpu: x64
+              os: linux
+              libc: musl
+    version: 26.15.1
     hasBin: true
 
   nodemon@3.1.11:
@@ -2872,10 +3157,6 @@ packages:
   redis-parser@3.0.0:
     resolution: {integrity: sha512-DJnGAeenTdpMEH6uAJRK/uiyEIH9WVsUmoLwzudwGJUwZPp80PDBWPHXSAGNPwNvIXAbe7MSUB1zQFugFml66A==}
     engines: {node: '>=4'}
-
-  redis@5.11.0:
-    resolution: {integrity: sha512-YwXjATVDT+AuxcyfOwZn046aml9jMlQPvU1VXIlLDVAExe0u93aTfPYSeRgG4p9Q/Jlkj+LXJ1XEoFV+j2JKcQ==}
-    engines: {node: '>= 18'}
 
   redlock@5.0.0-beta.2:
     resolution: {integrity: sha512-2RDWXg5jgRptDrB1w9O/JgSZC0j7y4SlaXnor93H/UJm/QyDiFgBKNtrh0TI6oCXqYSaSoXxFh6Sd3VtYfhRXw==}
@@ -3306,8 +3587,8 @@ packages:
   undefsafe@2.0.5:
     resolution: {integrity: sha512-WxONCrssBM8TSPRqN5EmsjVrsv4A8X12J4ArBiiayv3DyyG3ZlIg6yysuuSYdZsVz3TKcTg2fd//Ujd4CHV1iA==}
 
-  undici-types@6.21.0:
-    resolution: {integrity: sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==}
+  undici-types@8.9.0:
+    resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
 
   unpipe@1.0.0:
     resolution: {integrity: sha512-pjy2bYhSsufwWlKwPc+l3cN7+wuJlK6uz0YdJEOlQDbl6jo/YlPi4mb8agUkVC8BF7V8NuzeyPNqRksA3hztKQ==}
@@ -4317,14 +4598,14 @@ snapshots:
   '@esbuild/win32-x64@0.25.11':
     optional: true
 
-  '@eslint-community/eslint-utils@4.10.1(eslint@10.17.0)':
+  '@eslint-community/eslint-utils@4.10.1(eslint@10.17.0(supports-color@5.5.0))':
     dependencies:
-      eslint: 10.17.0
+      eslint: 10.17.0(supports-color@5.5.0)
       eslint-visitor-keys: 3.4.3
 
   '@eslint-community/regexpp@4.12.2': {}
 
-  '@eslint/config-array@0.23.7':
+  '@eslint/config-array@0.23.7(supports-color@5.5.0)':
     dependencies:
       '@eslint/object-schema': 3.0.5
       debug: 4.4.3(supports-color@5.5.0)
@@ -4340,9 +4621,9 @@ snapshots:
     dependencies:
       '@types/json-schema': 7.0.15
 
-  '@eslint/js@10.0.1(eslint@10.17.0)':
+  '@eslint/js@10.0.1(eslint@10.17.0(supports-color@5.5.0))':
     optionalDependencies:
-      eslint: 10.17.0
+      eslint: 10.17.0(supports-color@5.5.0)
 
   '@eslint/object-schema@3.0.5': {}
 
@@ -4451,31 +4732,6 @@ snapshots:
   '@pinojs/redact@0.4.0': {}
 
   '@pkgjs/parseargs@0.11.0':
-    optional: true
-
-  '@redis/bloom@5.11.0(@redis/client@5.11.0)':
-    dependencies:
-      '@redis/client': 5.11.0
-    optional: true
-
-  '@redis/client@5.11.0':
-    dependencies:
-      cluster-key-slot: 1.1.2
-    optional: true
-
-  '@redis/json@5.11.0(@redis/client@5.11.0)':
-    dependencies:
-      '@redis/client': 5.11.0
-    optional: true
-
-  '@redis/search@5.11.0(@redis/client@5.11.0)':
-    dependencies:
-      '@redis/client': 5.11.0
-    optional: true
-
-  '@redis/time-series@5.11.0(@redis/client@5.11.0)':
-    dependencies:
-      '@redis/client': 5.11.0
     optional: true
 
   '@rolldown/binding-android-arm-eabi@1.4.0':
@@ -4872,11 +5128,11 @@ snapshots:
 
   '@socket.io/component-emitter@3.1.2': {}
 
-  '@socket.io/redis-adapter@8.3.0(socket.io-adapter@2.5.9)':
+  '@socket.io/redis-adapter@8.3.0(socket.io-adapter@2.5.9(supports-color@5.5.0))(supports-color@5.5.0)':
     dependencies:
-      debug: 4.3.7
+      debug: 4.3.7(supports-color@5.5.0)
       notepack.io: 3.0.1
-      socket.io-adapter: 2.5.9
+      socket.io-adapter: 2.5.9(supports-color@5.5.0)
       uid2: 1.0.0
     transitivePeerDependencies:
       - supports-color
@@ -4897,12 +5153,12 @@ snapshots:
 
   '@types/accepts@1.3.7':
     dependencies:
-      '@types/node': 22.20.8
+      '@types/node': 26.6.12
 
   '@types/body-parser@1.19.6':
     dependencies:
       '@types/connect': 3.4.38
-      '@types/node': 22.20.8
+      '@types/node': 26.6.12
 
   '@types/chai@5.2.3':
     dependencies:
@@ -4911,7 +5167,7 @@ snapshots:
 
   '@types/connect@3.4.38':
     dependencies:
-      '@types/node': 22.20.8
+      '@types/node': 26.6.12
 
   '@types/content-disposition@0.5.9': {}
 
@@ -4926,11 +5182,11 @@ snapshots:
       '@types/connect': 3.4.38
       '@types/express': 5.0.6
       '@types/keygrip': 1.0.6
-      '@types/node': 22.20.8
+      '@types/node': 26.6.12
 
   '@types/cors@2.8.19':
     dependencies:
-      '@types/node': 22.20.8
+      '@types/node': 26.6.12
 
   '@types/deep-eql@4.0.2': {}
 
@@ -4938,14 +5194,14 @@ snapshots:
 
   '@types/express-serve-static-core@4.19.9':
     dependencies:
-      '@types/node': 22.20.8
+      '@types/node': 26.6.12
       '@types/qs': 6.14.0
       '@types/range-parser': 1.2.7
       '@types/send': 1.2.1
 
   '@types/express-serve-static-core@5.1.4':
     dependencies:
-      '@types/node': 22.20.8
+      '@types/node': 26.6.12
       '@types/qs': 6.14.0
       '@types/range-parser': 1.2.7
       '@types/send': 1.2.1
@@ -4972,7 +5228,7 @@ snapshots:
   '@types/jsonwebtoken@9.0.10':
     dependencies:
       '@types/ms': 2.1.0
-      '@types/node': 22.20.8
+      '@types/node': 26.6.12
 
   '@types/keygrip@1.0.6': {}
 
@@ -4989,7 +5245,7 @@ snapshots:
       '@types/http-errors': 2.0.5
       '@types/keygrip': 1.0.6
       '@types/koa-compose': 3.2.9
-      '@types/node': 22.20.8
+      '@types/node': 26.6.12
 
   '@types/methods@1.1.4': {}
 
@@ -5001,9 +5257,9 @@ snapshots:
     dependencies:
       '@types/express': 5.0.6
 
-  '@types/node@22.20.8':
+  '@types/node@26.6.12':
     dependencies:
-      undici-types: 6.21.0
+      undici-types: 8.9.0
 
   '@types/passport-http-bearer@1.0.42':
     dependencies:
@@ -5033,22 +5289,22 @@ snapshots:
   '@types/send@0.17.6':
     dependencies:
       '@types/mime': 1.3.5
-      '@types/node': 22.20.8
+      '@types/node': 26.6.12
 
   '@types/send@1.2.1':
     dependencies:
-      '@types/node': 22.20.8
+      '@types/node': 26.6.12
 
   '@types/serve-static@1.15.10':
     dependencies:
       '@types/http-errors': 2.0.5
-      '@types/node': 22.20.8
+      '@types/node': 26.6.12
       '@types/send': 0.17.6
 
   '@types/serve-static@2.2.0':
     dependencies:
       '@types/http-errors': 2.0.5
-      '@types/node': 22.20.8
+      '@types/node': 26.6.12
 
   '@types/strip-bom@3.0.0': {}
 
@@ -5058,7 +5314,7 @@ snapshots:
     dependencies:
       '@types/cookiejar': 2.1.5
       '@types/methods': 1.1.4
-      '@types/node': 22.20.8
+      '@types/node': 26.6.12
       form-data: 4.0.6
 
   '@types/supertest@6.0.3':
@@ -5077,17 +5333,17 @@ snapshots:
 
   '@types/ws@8.18.2':
     dependencies:
-      '@types/node': 22.20.8
+      '@types/node': 26.6.12
 
-  '@typescript-eslint/eslint-plugin@8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(typescript@6.0.3)':
+  '@typescript-eslint/eslint-plugin@8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@6.0.3))(eslint@10.17.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@6.0.3)':
     dependencies:
       '@eslint-community/regexpp': 4.12.2
-      '@typescript-eslint/parser': 8.75.0(eslint@10.17.0)(typescript@6.0.3)
+      '@typescript-eslint/parser': 8.75.0(eslint@10.17.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@6.0.3)
       '@typescript-eslint/scope-manager': 8.75.0
-      '@typescript-eslint/type-utils': 8.75.0(eslint@10.17.0)(typescript@6.0.3)
-      '@typescript-eslint/utils': 8.75.0(eslint@10.17.0)(typescript@6.0.3)
+      '@typescript-eslint/type-utils': 8.75.0(eslint@10.17.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@6.0.3)
+      '@typescript-eslint/utils': 8.75.0(eslint@10.17.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@6.0.3)
       '@typescript-eslint/visitor-keys': 8.75.0
-      eslint: 10.17.0
+      eslint: 10.17.0(supports-color@5.5.0)
       ignore: 7.0.17
       natural-compare: 1.4.0
       ts-api-utils: 2.5.0(typescript@6.0.3)
@@ -5096,20 +5352,20 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@typescript-eslint/parser@8.75.0(eslint@10.17.0)(typescript@6.0.3)':
+  '@typescript-eslint/parser@8.75.0(eslint@10.17.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@6.0.3)':
     dependencies:
       '@typescript-eslint/scope-manager': 8.75.0
       '@typescript-eslint/types': 8.75.0
-      '@typescript-eslint/typescript-estree': 8.75.0(typescript@6.0.3)
+      '@typescript-eslint/typescript-estree': 8.75.0(supports-color@5.5.0)(typescript@6.0.3)
       '@typescript-eslint/visitor-keys': 8.75.0
       debug: 4.4.3(supports-color@5.5.0)
-      eslint: 10.17.0
+      eslint: 10.17.0(supports-color@5.5.0)
       typescript: 6.0.3
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
 
-  '@typescript-eslint/project-service@8.75.0(typescript@6.0.3)':
+  '@typescript-eslint/project-service@8.75.0(supports-color@5.5.0)(typescript@6.0.3)':
     dependencies:
       '@typescript-eslint/tsconfig-utils': 8.75.0(typescript@6.0.3)
       '@typescript-eslint/types': 8.75.0
@@ -5127,13 +5383,13 @@ snapshots:
     dependencies:
       typescript: 6.0.3
 
-  '@typescript-eslint/type-utils@8.75.0(eslint@10.17.0)(typescript@6.0.3)':
+  '@typescript-eslint/type-utils@8.75.0(eslint@10.17.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@6.0.3)':
     dependencies:
       '@typescript-eslint/types': 8.75.0
-      '@typescript-eslint/typescript-estree': 8.75.0(typescript@6.0.3)
-      '@typescript-eslint/utils': 8.75.0(eslint@10.17.0)(typescript@6.0.3)
+      '@typescript-eslint/typescript-estree': 8.75.0(supports-color@5.5.0)(typescript@6.0.3)
+      '@typescript-eslint/utils': 8.75.0(eslint@10.17.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@6.0.3)
       debug: 4.4.3(supports-color@5.5.0)
-      eslint: 10.17.0
+      eslint: 10.17.0(supports-color@5.5.0)
       ts-api-utils: 2.5.0(typescript@6.0.3)
       typescript: 6.0.3
     transitivePeerDependencies:
@@ -5142,9 +5398,9 @@ snapshots:
 
   '@typescript-eslint/types@8.75.0': {}
 
-  '@typescript-eslint/typescript-estree@8.75.0(typescript@6.0.3)':
+  '@typescript-eslint/typescript-estree@8.75.0(supports-color@5.5.0)(typescript@6.0.3)':
     dependencies:
-      '@typescript-eslint/project-service': 8.75.0(typescript@6.0.3)
+      '@typescript-eslint/project-service': 8.75.0(supports-color@5.5.0)(typescript@6.0.3)
       '@typescript-eslint/tsconfig-utils': 8.75.0(typescript@6.0.3)
       '@typescript-eslint/types': 8.75.0
       '@typescript-eslint/visitor-keys': 8.75.0
@@ -5157,13 +5413,13 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/utils@8.75.0(eslint@10.17.0)(typescript@6.0.3)':
+  '@typescript-eslint/utils@8.75.0(eslint@10.17.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@6.0.3)':
     dependencies:
-      '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0)
+      '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0(supports-color@5.5.0))
       '@typescript-eslint/scope-manager': 8.75.0
       '@typescript-eslint/types': 8.75.0
-      '@typescript-eslint/typescript-estree': 8.75.0(typescript@6.0.3)
-      eslint: 10.17.0
+      '@typescript-eslint/typescript-estree': 8.75.0(supports-color@5.5.0)(typescript@6.0.3)
+      eslint: 10.17.0(supports-color@5.5.0)
       typescript: 6.0.3
     transitivePeerDependencies:
       - '@typescript/native'
@@ -5184,7 +5440,7 @@ snapshots:
       obug: 3.0.0
       std-env: 4.3.0
       tinyrainbow: 3.2.1
-      vitest: 5.1.2(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@22.20.8)(tsx@4.20.6)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@26.6.12)(tsx@4.20.6)(yaml@2.9.1))
 
   '@vitest/istanbul-lib-coverage@2.1.2': {}
 
@@ -5192,14 +5448,14 @@ snapshots:
     dependencies:
       '@vitest/istanbul-lib-coverage': 2.1.2
 
-  '@vitest/mocker@5.1.2(vite@8.4.2(@types/node@22.20.8)(tsx@4.20.6)(yaml@2.9.1))':
+  '@vitest/mocker@5.1.2(vite@8.4.2(@types/node@26.6.12)(tsx@4.20.6)(yaml@2.9.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 8.4.2(@types/node@22.20.8)(tsx@4.20.6)(yaml@2.9.1)
+      vite: 8.4.2(@types/node@26.6.12)(tsx@4.20.6)(yaml@2.9.1)
 
   '@vitest/spy@5.1.2': {}
 
@@ -5231,7 +5487,7 @@ snapshots:
 
   acorn@8.19.2: {}
 
-  agent-base@6.0.2:
+  agent-base@6.0.2(supports-color@5.5.0):
     dependencies:
       debug: 4.4.3(supports-color@5.5.0)
     transitivePeerDependencies:
@@ -5287,11 +5543,11 @@ snapshots:
 
   atomic-sleep@1.0.0: {}
 
-  axios@1.21.1:
+  axios@1.21.1(debug@4.4.3(supports-color@5.5.0))(supports-color@5.5.0):
     dependencies:
-      follow-redirects: 1.16.3
+      follow-redirects: 1.16.3(debug@4.4.3(supports-color@5.5.0))
       form-data: 4.0.6
-      https-proxy-agent: 5.0.1
+      https-proxy-agent: 5.0.1(supports-color@5.5.0)
       proxy-from-env: 2.1.0
     transitivePeerDependencies:
       - debug
@@ -5303,11 +5559,11 @@ snapshots:
 
   binary-extensions@2.3.0: {}
 
-  body-parser@1.20.9:
+  body-parser@1.20.9(supports-color@5.5.0):
     dependencies:
       bytes: 3.1.2
       content-type: 1.0.5
-      debug: 2.6.9
+      debug: 2.6.9(supports-color@5.5.0)
       depd: 2.0.0
       destroy: 1.2.0
       http-errors: 2.0.1
@@ -5320,7 +5576,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  body-parser@2.4.0:
+  body-parser@2.4.0(supports-color@5.5.0):
     dependencies:
       bytes: 3.1.2
       content-type: 2.1.0
@@ -5353,16 +5609,14 @@ snapshots:
       base64-js: 1.5.1
       ieee754: 1.2.1
 
-  bullmq@5.81.6(redis@5.11.0):
+  bullmq@5.81.6(supports-color@5.5.0):
     dependencies:
       cron-parser: 4.9.0
-      ioredis: 5.11.1
+      ioredis: 5.11.1(supports-color@5.5.0)
       msgpackr: 2.0.5
       node-abort-controller: 3.1.1
       semver: 7.8.5
       tslib: 2.8.1
-    optionalDependencies:
-      redis: 5.11.0
     transitivePeerDependencies:
       - supports-color
 
@@ -5427,9 +5681,6 @@ snapshots:
 
   cluster-key-slot@1.1.1: {}
 
-  cluster-key-slot@1.1.2:
-    optional: true
-
   color-convert@2.0.1:
     dependencies:
       color-name: 1.1.4
@@ -5491,13 +5742,17 @@ snapshots:
 
   dayjs@1.11.23: {}
 
-  debug@2.6.9:
+  debug@2.6.9(supports-color@5.5.0):
     dependencies:
       ms: 2.0.0
+    optionalDependencies:
+      supports-color: 5.5.0
 
-  debug@4.3.7:
+  debug@4.3.7(supports-color@5.5.0):
     dependencies:
       ms: 2.1.3
+    optionalDependencies:
+      supports-color: 5.5.0
 
   debug@4.4.3(supports-color@5.5.0):
     dependencies:
@@ -5564,10 +5819,10 @@ snapshots:
 
   engine.io-parser@5.2.3: {}
 
-  engine.io@6.6.13:
+  engine.io@6.6.13(supports-color@5.5.0):
     dependencies:
       '@types/cors': 2.8.19
-      '@types/node': 22.20.8
+      '@types/node': 26.6.12
       '@types/ws': 8.18.2
       accepts: 1.3.8
       cookie: 0.7.2
@@ -5651,11 +5906,11 @@ snapshots:
 
   eslint-visitor-keys@5.0.1: {}
 
-  eslint@10.17.0:
+  eslint@10.17.0(supports-color@5.5.0):
     dependencies:
-      '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0)
+      '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0(supports-color@5.5.0))
       '@eslint-community/regexpp': 4.12.2
-      '@eslint/config-array': 0.23.7
+      '@eslint/config-array': 0.23.7(supports-color@5.5.0)
       '@eslint/config-helpers': 0.7.0
       '@eslint/core': 1.2.1
       '@eslint/plugin-kit': 0.7.3
@@ -5714,18 +5969,18 @@ snapshots:
 
   expect-type@1.4.0: {}
 
-  express-rate-limit@8.7.5(express@5.2.1):
+  express-rate-limit@8.7.5(express@5.2.1(supports-color@5.5.0))(supports-color@5.5.0):
     dependencies:
       debug: 4.4.3(supports-color@5.5.0)
-      express: 5.2.1
+      express: 5.2.1(supports-color@5.5.0)
       ip-address: 10.7.7
     transitivePeerDependencies:
       - supports-color
 
-  express@5.2.1:
+  express@5.2.1(supports-color@5.5.0):
     dependencies:
       accepts: 2.0.0
-      body-parser: 2.4.0
+      body-parser: 2.4.0(supports-color@5.5.0)
       content-disposition: 1.0.1
       content-type: 1.0.5
       cookie: 0.7.2
@@ -5735,7 +5990,7 @@ snapshots:
       encodeurl: 2.0.0
       escape-html: 1.0.3
       etag: 1.8.1
-      finalhandler: 2.1.1
+      finalhandler: 2.1.1(supports-color@5.5.0)
       fresh: 2.0.0
       http-errors: 2.0.0
       merge-descriptors: 2.0.0
@@ -5746,9 +6001,9 @@ snapshots:
       proxy-addr: 2.0.8
       qs: 6.17.1
       range-parser: 1.2.1
-      router: 2.2.0
-      send: 1.2.1
-      serve-static: 2.2.1
+      router: 2.2.0(supports-color@5.5.0)
+      send: 1.2.1(supports-color@5.5.0)
+      serve-static: 2.2.1(supports-color@5.5.0)
       statuses: 2.0.1
       type-is: 2.0.1
       vary: 1.1.2
@@ -5795,7 +6050,7 @@ snapshots:
     dependencies:
       to-regex-range: 5.0.1
 
-  finalhandler@2.1.1:
+  finalhandler@2.1.1(supports-color@5.5.0):
     dependencies:
       debug: 4.4.3(supports-color@5.5.0)
       encodeurl: 2.0.0
@@ -5819,7 +6074,9 @@ snapshots:
 
   flatted@3.4.2: {}
 
-  follow-redirects@1.16.3: {}
+  follow-redirects@1.16.3(debug@4.4.3(supports-color@5.5.0)):
+    optionalDependencies:
+      debug: 4.4.3(supports-color@5.5.0)
 
   foreground-child@3.3.1:
     dependencies:
@@ -5948,9 +6205,9 @@ snapshots:
 
   http-status@2.1.0: {}
 
-  https-proxy-agent@5.0.1:
+  https-proxy-agent@5.0.1(supports-color@5.5.0):
     dependencies:
-      agent-base: 6.0.2
+      agent-base: 6.0.2(supports-color@5.5.0)
       debug: 4.4.3(supports-color@5.5.0)
     transitivePeerDependencies:
       - supports-color
@@ -5979,7 +6236,7 @@ snapshots:
 
   inherits@2.0.4: {}
 
-  ioredis@5.11.1:
+  ioredis@5.11.1(supports-color@5.5.0):
     dependencies:
       '@ioredis/commands': 1.10.0
       cluster-key-slot: 1.1.1
@@ -6076,7 +6333,7 @@ snapshots:
       ecdsa-sig-formatter: 1.0.11
       safe-buffer: 5.2.1
 
-  jwks-rsa@3.2.0:
+  jwks-rsa@3.2.0(supports-color@5.5.0):
     dependencies:
       '@types/express': 4.17.25
       '@types/jsonwebtoken': 9.0.10
@@ -6322,6 +6579,8 @@ snapshots:
     dependencies:
       detect-libc: 2.1.2
     optional: true
+
+  node@runtime:26.15.1: {}
 
   nodemon@3.1.11:
     dependencies:
@@ -6589,9 +6848,9 @@ snapshots:
 
   range-parser@1.2.1: {}
 
-  rate-limit-redis@6.0.2(express-rate-limit@8.7.5(express@5.2.1)):
+  rate-limit-redis@6.0.2(express-rate-limit@8.7.5(express@5.2.1(supports-color@5.5.0))(supports-color@5.5.0)):
     dependencies:
-      express-rate-limit: 8.7.5(express@5.2.1)
+      express-rate-limit: 8.7.5(express@5.2.1(supports-color@5.5.0))(supports-color@5.5.0)
 
   raw-body@2.5.3:
     dependencies:
@@ -6626,17 +6885,6 @@ snapshots:
   redis-parser@3.0.0:
     dependencies:
       redis-errors: 1.2.0
-
-  redis@5.11.0:
-    dependencies:
-      '@redis/bloom': 5.11.0(@redis/client@5.11.0)
-      '@redis/client': 5.11.0
-      '@redis/json': 5.11.0(@redis/client@5.11.0)
-      '@redis/search': 5.11.0(@redis/client@5.11.0)
-      '@redis/time-series': 5.11.0(@redis/client@5.11.0)
-    transitivePeerDependencies:
-      - '@node-rs/xxhash'
-    optional: true
 
   redlock@5.0.0-beta.2:
     dependencies:
@@ -6690,7 +6938,7 @@ snapshots:
       '@rolldown/binding-win32-arm64-msvc': 1.4.0
       '@rolldown/binding-win32-x64-msvc': 1.4.0
 
-  router@2.2.0:
+  router@2.2.0(supports-color@5.5.0):
     dependencies:
       debug: 4.4.3(supports-color@5.5.0)
       depd: 2.0.0
@@ -6712,7 +6960,7 @@ snapshots:
 
   semver@7.8.5: {}
 
-  send@1.2.1:
+  send@1.2.1(supports-color@5.5.0):
     dependencies:
       debug: 4.4.3(supports-color@5.5.0)
       encodeurl: 2.0.0
@@ -6728,12 +6976,12 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  serve-static@2.2.1:
+  serve-static@2.2.1(supports-color@5.5.0):
     dependencies:
       encodeurl: 2.0.0
       escape-html: 1.0.3
       parseurl: 1.3.3
-      send: 1.2.1
+      send: 1.2.1(supports-color@5.5.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -6784,7 +7032,7 @@ snapshots:
       ansi-styles: 6.2.3
       is-fullwidth-code-point: 5.1.0
 
-  socket.io-adapter@2.5.9:
+  socket.io-adapter@2.5.9(supports-color@5.5.0):
     dependencies:
       debug: 4.4.3(supports-color@5.5.0)
       ws: 8.23.1
@@ -6793,21 +7041,21 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  socket.io-parser@4.2.7:
+  socket.io-parser@4.2.7(supports-color@5.5.0):
     dependencies:
       '@socket.io/component-emitter': 3.1.2
       debug: 4.4.3(supports-color@5.5.0)
     transitivePeerDependencies:
       - supports-color
 
-  socket.io@4.8.4:
+  socket.io@4.8.4(supports-color@5.5.0):
     dependencies:
       accepts: 1.3.8
       cors: 2.8.5
       debug: 4.4.3(supports-color@5.5.0)
-      engine.io: 6.6.13
-      socket.io-adapter: 2.5.9
-      socket.io-parser: 4.2.7
+      engine.io: 6.6.13(supports-color@5.5.0)
+      socket.io-adapter: 2.5.9(supports-color@5.5.0)
+      socket.io-parser: 4.2.7(supports-color@5.5.0)
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -6907,7 +7155,7 @@ snapshots:
     dependencies:
       anynum: 1.0.1
 
-  superagent@10.2.3:
+  superagent@10.2.3(supports-color@5.5.0):
     dependencies:
       component-emitter: 1.3.1
       cookiejar: 2.1.4
@@ -6921,10 +7169,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  supertest@7.1.4:
+  supertest@7.1.4(supports-color@5.5.0):
     dependencies:
       methods: 1.1.2
-      superagent: 10.2.3
+      superagent: 10.2.3(supports-color@5.5.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -6955,9 +7203,9 @@ snapshots:
     dependencies:
       '@scarf/scarf': 1.4.0
 
-  swagger-ui-express@5.0.1(express@5.2.1):
+  swagger-ui-express@5.0.1(express@5.2.1(supports-color@5.5.0)):
     dependencies:
-      express: 5.2.1
+      express: 5.2.1(supports-color@5.5.0)
       swagger-ui-dist: 5.29.5
 
   thread-stream@2.7.0:
@@ -6993,7 +7241,7 @@ snapshots:
     dependencies:
       typescript: 6.0.3
 
-  ts-node-dev@2.0.0(@types/node@22.20.8)(typescript@6.0.3):
+  ts-node-dev@2.0.0(@types/node@26.6.12)(typescript@6.0.3):
     dependencies:
       chokidar: 3.6.0
       dynamic-dedupe: 0.3.0
@@ -7003,7 +7251,7 @@ snapshots:
       rimraf: 2.7.1
       source-map-support: 0.5.21
       tree-kill: 1.2.2
-      ts-node: 10.9.2(@types/node@22.20.8)(typescript@6.0.3)
+      ts-node: 10.9.2(@types/node@26.6.12)(typescript@6.0.3)
       tsconfig: 7.0.0
       typescript: 6.0.3
     transitivePeerDependencies:
@@ -7011,14 +7259,14 @@ snapshots:
       - '@swc/wasm'
       - '@types/node'
 
-  ts-node@10.9.2(@types/node@22.20.8)(typescript@6.0.3):
+  ts-node@10.9.2(@types/node@26.6.12)(typescript@6.0.3):
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
       '@tsconfig/node10': 1.0.11
       '@tsconfig/node12': 1.0.11
       '@tsconfig/node14': 1.0.3
       '@tsconfig/node16': 1.0.4
-      '@types/node': 22.20.8
+      '@types/node': 26.6.12
       acorn: 8.15.0
       acorn-walk: 8.3.4
       arg: 4.1.3
@@ -7074,7 +7322,7 @@ snapshots:
       media-typer: 1.1.0
       mime-types: 3.0.2
 
-  typeorm@1.1.4(ioredis@5.11.1)(pg@8.16.3)(redis@5.11.0)(ts-node@10.9.2(@types/node@22.20.8)(typescript@6.0.3)):
+  typeorm@1.1.4(ioredis@5.11.1(supports-color@5.5.0))(pg@8.16.3)(supports-color@5.5.0)(ts-node@10.9.2(@types/node@26.6.12)(typescript@6.0.3)):
     dependencies:
       '@sqltools/formatter': 1.2.5
       ansis: 4.5.0
@@ -7087,10 +7335,9 @@ snapshots:
       tslib: 2.9.1
       yargs: 18.2.1
     optionalDependencies:
-      ioredis: 5.11.1
+      ioredis: 5.11.1(supports-color@5.5.0)
       pg: 8.16.3
-      redis: 5.11.0
-      ts-node: 10.9.2(@types/node@22.20.8)(typescript@6.0.3)
+      ts-node: 10.9.2(@types/node@26.6.12)(typescript@6.0.3)
     transitivePeerDependencies:
       - babel-plugin-macros
       - supports-color
@@ -7101,7 +7348,7 @@ snapshots:
 
   undefsafe@2.0.5: {}
 
-  undici-types@6.21.0: {}
+  undici-types@8.9.0: {}
 
   unpipe@1.0.0: {}
 
@@ -7121,7 +7368,7 @@ snapshots:
 
   vary@1.1.2: {}
 
-  vite@8.4.2(@types/node@22.20.8)(tsx@4.20.6)(yaml@2.9.1):
+  vite@8.4.2(@types/node@26.6.12)(tsx@4.20.6)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -7129,16 +7376,16 @@ snapshots:
       rolldown: 1.4.0
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 22.20.8
+      '@types/node': 26.6.12
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
       tsx: 4.20.6
       yaml: 2.9.1
 
-  vitest@5.1.2(@types/node@22.20.8)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@22.20.8)(tsx@4.20.6)(yaml@2.9.1)):
+  vitest@5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@26.6.12)(tsx@4.20.6)(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@8.4.2(@types/node@22.20.8)(tsx@4.20.6)(yaml@2.9.1))
+      '@vitest/mocker': 5.1.2(vite@8.4.2(@types/node@26.6.12)(tsx@4.20.6)(yaml@2.9.1))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -7149,10 +7396,10 @@ snapshots:
       tinybench: 6.2.5
       tinyexec: 1.5.1
       tinyglobby: 0.2.17
-      vite: 8.4.2(@types/node@22.20.8)(tsx@4.20.6)(yaml@2.9.1)
+      vite: 8.4.2(@types/node@26.6.12)(tsx@4.20.6)(yaml@2.9.1)
       why-is-node-running: 3.2.1
     optionalDependencies:
-      '@types/node': 22.20.8
+      '@types/node': 26.6.12
       '@vitest/coverage-v8': 5.1.2(vitest@5.1.2)
     transitivePeerDependencies:
       - msw

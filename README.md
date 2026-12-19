@@ -2,10 +2,10 @@
 
 ## Requeriments
 
-- node 22.x.x
-- npm 9.x.x
+- node 26.x
+- pnpm 12.x
 - [heroku-22 stack](https://devcenter.heroku.com/articles/heroku-22-stack) (only for deploys, not need to install locally)
-- [heroku buildpack pnpm](https://github.com/unfold/heroku-buildpack-pnpm)
+- `heroku/nodejs` buildpack (only for deploys)
 
 ## Related repositories
 
@@ -77,7 +77,7 @@ pnpm run dev
 
 ### Test
 
-We have unit tests, lint tests, and integration tests. They need the Node version in `.nvmrc` (`nvm use`). Run them all:
+We have unit tests, lint tests, and integration tests. pnpm downloads the Node version they need and uses it. Run them all:
 
 ```bash
 cp .env.test .env

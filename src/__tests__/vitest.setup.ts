@@ -7,7 +7,6 @@ process.env.SECRET_CIPHER_KEY ||= "0".repeat(64);
 
 vi.mock("ioredis", () => {
   class MockRedis {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     constructor(..._args: unknown[]) {}
     ping = vi.fn().mockResolvedValue("PONG");
     duplicate = vi.fn().mockImplementation(() => new MockRedis());

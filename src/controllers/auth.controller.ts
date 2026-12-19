@@ -784,6 +784,7 @@ export const handleSignUpV2 = async (
       );
     }
 
+    // eslint-disable-next-line no-unassigned-vars -- assigned by the code that is commented out below
     let pendingAuthenticationToken: string | undefined;
 
     /**

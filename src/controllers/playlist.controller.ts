@@ -647,7 +647,7 @@ export const handleGetPlaylists = async (
   const searchILike = searchTerm ? ILike(`%${searchTerm}%`) : undefined;
 
   const ownerUUID = getListOwnerUUID(currentUser, req.query.userUUID);
-  const ownerCondition = ownerUUID && { user: { uuid: ownerUUID } };
+  const ownerCondition = ownerUUID ? { user: { uuid: ownerUUID } } : {};
   const where = whereVisible<Playlist>(
     currentUser,
     searchILike
@@ -655,7 +655,7 @@ export const handleGetPlaylists = async (
         { ...ownerCondition, name: searchILike },
         { ...ownerCondition, displayedOwner: { name: searchILike } },
       ]
-      : { ...ownerCondition },
+      : ownerCondition,
   );
 
   try {

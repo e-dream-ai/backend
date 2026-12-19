@@ -5,7 +5,7 @@
   "main": "dist/index.js",
   "packageManager": "pnpm@9.15.9",
   "engines": {
-    "node": "22.x",
+    "node": "^22.13.0",
     "npm": ">=9.0.0",
     "pnpm": "9.15.9"
   },
@@ -86,7 +86,7 @@
     "passport-headerapikey": "^1.2.2",
     "passport-http-bearer": "^1.0.1",
     "passport-local": "^1.0.0",
-    "pg": "^8.4.0",
+    "pg": "^8.5.1",
     "pino": "^8.15.0",
     "pino-http": "^10.2.0",
     "pino-pretty": "^13.1.3",

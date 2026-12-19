@@ -21,6 +21,8 @@ updates:
     target-branch: "stage"
     cooldown:
       default-days: 7
+    # The default of 5 lets waiting major updates block the routine ones.
+    open-pull-requests-limit: 20
     # Minor and patch updates come in one weekly pull request. Major ones come separately.
     groups:
       routine:

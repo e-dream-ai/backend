@@ -100,6 +100,7 @@ import {
   transformPlaylistKeyframeEntitiesWithSignedUrls,
   transformDreamsWithSignedUrls,
 } from "utils/transform.util";
+import { findAndCountRecords } from "utils/find-and-count.util";
 
 /**
  * Handles get playlist
@@ -645,21 +646,20 @@ export const handleGetPlaylists = async (
   const searchTerm = req.query?.search ? String(req.query.search) : undefined;
   const searchILike = searchTerm ? ILike(`%${searchTerm}%`) : undefined;
 
-  const userCondition = {
-    uuid: getListOwnerUUID(currentUser, req.query.userUUID),
-  };
+  const ownerUUID = getListOwnerUUID(currentUser, req.query.userUUID);
+  const ownerCondition = ownerUUID && { user: { uuid: ownerUUID } };
   const where = whereVisible<Playlist>(
     currentUser,
     searchILike
       ? [
-        { user: userCondition, name: searchILike },
-        { user: userCondition, displayedOwner: { name: searchILike } },
+        { ...ownerCondition, name: searchILike },
+        { ...ownerCondition, displayedOwner: { name: searchILike } },
       ]
-      : { user: userCondition },
+      : { ...ownerCondition },
   );
 
   try {
-    const [playlists, count] = await playlistRepository.findAndCount({
+    const [playlists, count] = await findAndCountRecords(playlistRepository, {
       where,
       select: getPlaylistSelectedColumns(),
       order: { updated_at: "DESC", id: "DESC" },

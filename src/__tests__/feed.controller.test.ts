@@ -32,7 +32,8 @@ describe("feed.controller", () => {
     req.query = { take: "10", skip: "0", search: "abc", onlyHidden: "false" };
 
     const feedItemRepository = {
-      findAndCount: vi.fn().mockResolvedValue([[{ id: 1 }], 1]),
+      find: vi.fn().mockResolvedValue([{ id: 1 }]),
+      count: vi.fn().mockResolvedValue(1),
     };
     vi.doMock("database/repositories", () => ({
       feedItemRepository,
@@ -56,7 +57,7 @@ describe("feed.controller", () => {
 
     const { handleGetFeed } = await import("controllers/feed.controller");
     await handleGetFeed(req, res);
-    expect(feedItemRepository.findAndCount).toHaveBeenCalled();
+    expect(feedItemRepository.find).toHaveBeenCalled();
     expect(status).toHaveBeenCalledWith(200);
     expect(json).toHaveBeenCalledWith({
       success: true,
@@ -68,7 +69,8 @@ describe("feed.controller", () => {
     const { req, res, json, status } = createReqRes();
     req.query = { take: "5", skip: "0" };
     const feedItemRepository = {
-      findAndCount: vi.fn().mockResolvedValue([[{ id: 2 }], 1]),
+      find: vi.fn().mockResolvedValue([{ id: 2 }]),
+      count: vi.fn().mockResolvedValue(1),
     };
     vi.doMock("database/repositories", () => ({
       feedItemRepository,
@@ -91,7 +93,7 @@ describe("feed.controller", () => {
 
     const { handleGetRankedFeed } = await import("controllers/feed.controller");
     await handleGetRankedFeed(req, res);
-    expect(feedItemRepository.findAndCount).toHaveBeenCalled();
+    expect(feedItemRepository.find).toHaveBeenCalled();
     expect(status).toHaveBeenCalledWith(200);
     expect(json).toHaveBeenCalledWith({
       success: true,

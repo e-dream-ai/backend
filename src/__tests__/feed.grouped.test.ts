@@ -37,7 +37,8 @@ describe("feed grouped endpoint", () => {
     ];
 
     const feedItemRepository = {
-      findAndCount: vi.fn().mockResolvedValue([rawFeed, 2]),
+      find: vi.fn().mockResolvedValue(rawFeed),
+      count: vi.fn().mockResolvedValue(2),
     };
     vi.doMock("database/repositories", () => ({
       feedItemRepository,
@@ -86,7 +87,8 @@ describe("feed grouped endpoint", () => {
     req.query = { orphans: "only", type: "playlist" };
 
     const feedItemRepository = {
-      findAndCount: vi.fn().mockResolvedValue([[], 0]),
+      find: vi.fn().mockResolvedValue([]),
+      count: vi.fn().mockResolvedValue(0),
     };
     vi.doMock("database/repositories", () => ({
       feedItemRepository,

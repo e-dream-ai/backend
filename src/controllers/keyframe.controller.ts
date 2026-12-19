@@ -47,6 +47,7 @@ import {
   transformKeyframesWithSignedUrls,
   transformKeyframeWithSignedUrls,
 } from "utils/transform.util";
+import { findAndCountRecords } from "utils/find-and-count.util";
 
 /**
  * Handles get keyframe
@@ -120,8 +121,11 @@ export const handleGetKeyframes = async (
     : undefined;
 
   try {
-    const [keyframes, count] = await keyframeRepository.findAndCount({
-      where: { user: { uuid: userUUID }, ...search },
+    const [keyframes, count] = await findAndCountRecords(keyframeRepository, {
+      where: {
+        ...(userUUID && { user: { uuid: userUUID } }),
+        ...search,
+      },
       select: getKeyframeSelectedColumns(),
       order: { updated_at: "DESC" },
       relations: getKeyframeFindOptionsRelations(),

@@ -55,6 +55,7 @@ import {
   transformDreamsWithSignedUrls,
   transformCurrentPlaylistWithSignedUrls,
 } from "utils/transform.util";
+import { findAndCountRecords } from "utils/find-and-count.util";
 
 export const handleDeleteAccount = async (
   req: RequestType,
@@ -106,7 +107,7 @@ export const handleGetRoles = async (req: RequestType, res: ResponseType) => {
     const whereSentence = {
       name: ILike(`%${search}%`),
     } as FindOptionsWhere<Role>;
-    const [roles, count] = await roleRepository.findAndCount({
+    const [roles, count] = await findAndCountRecords(roleRepository, {
       where: search ? whereSentence : undefined,
       select: getRoleSelectedColumns(),
       order: { created_at: "DESC" },
@@ -182,7 +183,7 @@ export const handleGetUsers = async (
         [column]: ILike(`%${search}%`),
       }))
       : [baseConditions];
-    const [users, count] = await userRepository.findAndCount({
+    const [users, count] = await findAndCountRecords(userRepository, {
       where: whereSentence,
       select: canSeePrivateFields
         ? getUserSelectedColumns()

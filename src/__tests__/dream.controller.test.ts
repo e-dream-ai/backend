@@ -134,7 +134,8 @@ describe("dream controller", () => {
     req.query = { take: "99999", skip: "0" };
 
     const dreamRepository = {
-      findAndCount: vi.fn().mockResolvedValue([[{ id: 1 }], 1]),
+      find: vi.fn().mockResolvedValue([{ id: 1 }]),
+      count: vi.fn().mockResolvedValue(1),
     };
 
     vi.doMock("database/repositories", () => ({

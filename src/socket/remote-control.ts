@@ -481,12 +481,14 @@ export const handleNewControlEvent = ({
      */
     if (event === REMOTE_CONTROLS.LIKE_DREAM) {
       const uuid = data.uuid;
-      const dream = await findOneDream({
-        where: {
-          uuid,
-        },
-        select: getDreamSelectedColumns(),
-      });
+      const dream = uuid
+        ? await findOneDream({
+          where: {
+            uuid,
+          },
+          select: getDreamSelectedColumns(),
+        })
+        : null;
 
       if (!dream) {
         socket.emit(GENERAL_MESSAGES.ERROR, {
@@ -505,12 +507,14 @@ export const handleNewControlEvent = ({
      */
     if (event === REMOTE_CONTROLS.DISLIKE_DREAM) {
       const uuid = data.uuid;
-      const dream = await findOneDream({
-        where: {
-          uuid,
-        },
-        select: getDreamSelectedColumns(),
-      });
+      const dream = uuid
+        ? await findOneDream({
+          where: {
+            uuid,
+          },
+          select: getDreamSelectedColumns(),
+        })
+        : null;
 
       if (!dream) {
         socket.emit(GENERAL_MESSAGES.ERROR, {

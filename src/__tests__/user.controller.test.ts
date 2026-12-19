@@ -34,7 +34,8 @@ describe("user.controller", () => {
     req.query = { take: "2", skip: "0", search: "adm" };
 
     const roleRepository = {
-      findAndCount: vi.fn().mockResolvedValue([[{ id: 1, name: "admin" }], 1]),
+      find: vi.fn().mockResolvedValue([{ id: 1, name: "admin" }]),
+      count: vi.fn().mockResolvedValue(1),
     };
     vi.doMock("database/repositories", () => ({
       roleRepository,
@@ -60,7 +61,8 @@ describe("user.controller", () => {
     req.query = { take: "2", skip: "0", search: "jo", role: "user" };
 
     const userRepository = {
-      findAndCount: vi.fn().mockResolvedValue([[{ id: 1 }], 1]),
+      find: vi.fn().mockResolvedValue([{ id: 1 }]),
+      count: vi.fn().mockResolvedValue(1),
     };
     vi.doMock("database/repositories", () => ({
       userRepository,

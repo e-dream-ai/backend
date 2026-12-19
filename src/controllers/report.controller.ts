@@ -32,6 +32,7 @@ import {
   jsonResponse,
   handleInternalServerError,
 } from "utils/responses.util";
+import { findAndCountRecords } from "utils/find-and-count.util";
 
 /**
  * Handles get report
@@ -124,7 +125,7 @@ export const handleGetReports = async (
   const skip = Number(req.query.skip) || PAGINATION.SKIP;
 
   try {
-    const [reports, count] = await reportRepository.findAndCount({
+    const [reports, count] = await findAndCountRecords(reportRepository, {
       select: getReportSelectedColumns(),
       order: { updated_at: "DESC" },
       relations: getReportFindOptionsRelations(),

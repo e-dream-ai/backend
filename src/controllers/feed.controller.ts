@@ -19,6 +19,7 @@ import {
 import { handleInternalServerError, jsonResponse } from "utils/responses.util";
 import { isAdmin } from "utils/user.util";
 import { transformFeedItemsWithSignedUrls } from "utils/transform.util";
+import { findAndCountRecords } from "utils/find-and-count.util";
 
 /**
  * Handles get ranked feed
@@ -60,7 +61,7 @@ export const handleGetRankedFeed = async (
       ranked: true,
     });
 
-    const [rawFeed, count] = await feedItemRepository.findAndCount({
+    const [rawFeed, count] = await findAndCountRecords(feedItemRepository, {
       where: whereSentence,
       select: getFeedSelectedColumns(),
       relations: getFeedFindOptionsRelations(),
@@ -138,8 +139,8 @@ export const handleGetFeed = async (
   try {
     // Base query options
     const baseOptions: FindOptionsWhere<FeedItem> = {
-      user: userUUID ? { uuid: userUUID } : undefined,
-      type: type,
+      ...(userUUID && { user: { uuid: userUUID } }),
+      ...(type && { type }),
     };
 
     // Get where conditions with appropriate hidden item handling
@@ -152,7 +153,7 @@ export const handleGetFeed = async (
       mediaType,
     });
 
-    const [rawFeed, count] = await feedItemRepository.findAndCount({
+    const [rawFeed, count] = await findAndCountRecords(feedItemRepository, {
       where: whereSentence,
       select: getFeedSelectedColumns(),
       relations: getFeedFindOptionsRelations(),
@@ -228,7 +229,7 @@ export const handleGetMyDreams = async (
       userId: user.id,
     });
 
-    const [rawFeed, count] = await feedItemRepository.findAndCount({
+    const [rawFeed, count] = await findAndCountRecords(feedItemRepository, {
       where: whereSentence,
       select: getFeedSelectedColumns(),
       relations: getFeedFindOptionsRelations(),
@@ -298,12 +299,14 @@ export const handleGetGroupedFeed = async (
   const onlyHidden = req.query.onlyHidden === "true";
   const orphans = req.query.orphans;
   const isUserAdmin = isAdmin(user);
+  // Orphans are dreams so "only" leaves out playlists
+  const feedItemType = orphans === "only" ? FeedItemType.DREAM : type;
 
   try {
-    // Base query options, orphans are dreams so "only" leaves out playlists
+    // Base query options
     const baseOptions: FindOptionsWhere<FeedItem> = {
-      user: userUUID ? { uuid: userUUID } : undefined,
-      type: orphans === "only" ? FeedItemType.DREAM : type,
+      ...(userUUID && { user: { uuid: userUUID } }),
+      ...(feedItemType && { type: feedItemType }),
     };
 
     // Get where conditions with appropriate hidden item handling
@@ -317,7 +320,7 @@ export const handleGetGroupedFeed = async (
       orphans,
     });
 
-    const [rawFeed, count] = await feedItemRepository.findAndCount({
+    const [rawFeed, count] = await findAndCountRecords(feedItemRepository, {
       where: whereSentence,
       select: getFeedSelectedColumns(),
       relations: getFeedFindOptionsRelations(),

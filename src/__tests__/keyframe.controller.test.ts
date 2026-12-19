@@ -72,7 +72,8 @@ describe("keyframe.controller", () => {
     const { req, res, json, status } = createReqRes();
     req.query = { userUUID: "u1", take: "2", skip: "0" };
     const keyframeRepository = {
-      findAndCount: vi.fn().mockResolvedValue([[{ id: 1 }], 1]),
+      find: vi.fn().mockResolvedValue([{ id: 1 }]),
+      count: vi.fn().mockResolvedValue(1),
     };
     vi.doMock("database/repositories", () => ({
       keyframeRepository,

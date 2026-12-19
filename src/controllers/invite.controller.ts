@@ -16,6 +16,7 @@ import {
   handleInternalServerError,
   handleNotFound,
 } from "utils/responses.util";
+import { findAndCountRecords } from "utils/find-and-count.util";
 
 /**
  * Handles get invites
@@ -39,7 +40,7 @@ export const handleGetInvites = async (
     );
     const skip = Number(req.query.skip) || PAGINATION.SKIP;
 
-    const [invites, count] = await inviteRepository.findAndCount({
+    const [invites, count] = await findAndCountRecords(inviteRepository, {
       select: getInviteSelectedColumns(),
       relations: getInviteFindOptionsRelations(),
       order: { size: "DESC" },

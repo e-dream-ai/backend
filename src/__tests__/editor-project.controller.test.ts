@@ -259,7 +259,8 @@ describe("editor-project.controller", () => {
     const { req, res, status } = createReqRes();
 
     const editorProjectRepository = {
-      findAndCount: vi.fn().mockResolvedValue([[{ uuid: "p1" }], 1]),
+      find: vi.fn().mockResolvedValue([{ uuid: "p1" }]),
+      count: vi.fn().mockResolvedValue(1),
     };
     vi.doMock("database/repositories", () => ({
       editorProjectRepository,
@@ -273,7 +274,7 @@ describe("editor-project.controller", () => {
     );
     await handleGetEditorProjects(req, res);
 
-    const args = editorProjectRepository.findAndCount.mock.calls[0][0];
+    const args = editorProjectRepository.find.mock.calls[0][0];
     expect(args.where).toEqual({ userId: USER_ID });
     expect(args.select.state).toBeUndefined();
     expect(status).toHaveBeenCalledWith(200);
@@ -284,7 +285,8 @@ describe("editor-project.controller", () => {
     req.query = { archived: "true" };
 
     const editorProjectRepository = {
-      findAndCount: vi.fn().mockResolvedValue([[], 0]),
+      find: vi.fn().mockResolvedValue([]),
+      count: vi.fn().mockResolvedValue(0),
     };
     vi.doMock("database/repositories", () => ({
       editorProjectRepository,
@@ -297,7 +299,7 @@ describe("editor-project.controller", () => {
     const { IsNull, Not } = await import("typeorm");
     await handleGetEditorProjects(req, res);
 
-    const args = editorProjectRepository.findAndCount.mock.calls[0][0];
+    const args = editorProjectRepository.find.mock.calls[0][0];
     expect(args.where).toEqual({
       userId: USER_ID,
       archivedAt: Not(IsNull()),

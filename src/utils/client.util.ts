@@ -98,7 +98,7 @@ export const populateDefautPlaylist = async (
       mediaType: Not(DreamMediaType.IMAGE),
     },
     relations: { user: true, playlistItems: true },
-    select: ["uuid", "updated_at"],
+    select: { uuid: true, updated_at: true },
   });
 
   const orderedDreams = uuids.map(

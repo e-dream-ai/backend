@@ -95,6 +95,7 @@ import {
   setFilmstripVersion,
   setThumbVersion,
 } from "utils/uploadVersion.util";
+import { findAndCountRecords } from "utils/find-and-count.util";
 import {
   attachDreamProgress,
   getDreamProgressSnapshots,
@@ -151,9 +152,9 @@ export const handleGetDreams = async (
         .json(jsonResponse({ success: true, data: { dreams: [], count: 0 } }));
     }
 
-    const [dreams, count] = await dreamRepository.findAndCount({
+    const [dreams, count] = await findAndCountRecords(dreamRepository, {
       where: whereVisible<Dream>(viewer, {
-        user: { uuid: ownerUUID },
+        ...(ownerUUID && { user: { uuid: ownerUUID } }),
         status,
       }),
       relations: { user: true, displayedOwner: true },
@@ -1029,7 +1030,7 @@ export const handleGetMyDreams = async (
       : { id: user?.id };
 
   try {
-    const [dreams, count] = await dreamRepository.findAndCount({
+    const [dreams, count] = await findAndCountRecords(dreamRepository, {
       where: {
         user: userFilter,
         ...(mediaType && { mediaType }),

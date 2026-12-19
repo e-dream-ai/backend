@@ -46,6 +46,7 @@ import {
   jsonResponse,
 } from "utils/responses.util";
 import { escapeLikePattern } from "utils/like-pattern.util";
+import { findAndCountRecords } from "utils/find-and-count.util";
 
 const isLockHeldByAnotherSession = (
   project: Pick<EditorProject, "lockedBy" | "lockedAt">,
@@ -191,21 +192,24 @@ export const handleGetEditorProjects = async (
       );
     }
 
-    const [projects, count] = await editorProjectRepository.findAndCount({
-      where: {
-        ...scope,
-        ...(editorId ? { editorId } : {}),
-        ...(search ? { name: ILike(`%${escapeLikePattern(search)}%`) } : {}),
-        ...(archived
-          ? { archivedAt: archived === "true" ? Not(IsNull()) : IsNull() }
-          : {}),
+    const [projects, count] = await findAndCountRecords(
+      editorProjectRepository,
+      {
+        where: {
+          ...scope,
+          ...(editorId ? { editorId } : {}),
+          ...(search ? { name: ILike(`%${escapeLikePattern(search)}%`) } : {}),
+          ...(archived
+            ? { archivedAt: archived === "true" ? Not(IsNull()) : IsNull() }
+            : {}),
+        },
+        select: getEditorProjectSummaryColumns(),
+        relations: getEditorProjectRelations(),
+        order: { updated_at: "DESC" },
+        take,
+        skip,
       },
-      select: getEditorProjectSummaryColumns(),
-      relations: getEditorProjectRelations(),
-      order: { updated_at: "DESC" },
-      take,
-      skip,
-    });
+    );
 
     await fillEditorProjectPlaylistThumbnails(projects, {
       userId: user.id,

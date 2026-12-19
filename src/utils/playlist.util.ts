@@ -19,6 +19,7 @@ import appDataSource from "database/app-data-source";
 import { DreamMediaType, DreamStatusType } from "types/dream.types";
 import { PlaylistItemType } from "types/playlist.types";
 import { playlistKeyframeRepository } from "database/repositories";
+import { findAndCountRecords } from "utils/find-and-count.util";
 
 export interface GetPlaylistFilterOptions {
   // userId from the user that is requesting the playlist
@@ -597,7 +598,8 @@ export const getPaginatedPlaylistKeyframes = async ({
   search?: string;
   order?: "asc" | "desc";
 }) => {
-  const [keyframes, totalCount] = await playlistKeyframeRepository.findAndCount(
+  const [keyframes, totalCount] = await findAndCountRecords(
+    playlistKeyframeRepository,
     {
       where: {
         playlist: { id: playlistId },

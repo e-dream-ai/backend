@@ -1,4 +1,5 @@
 import { getOwnerId } from "utils/ownership.util";
+import { findAndCountRecords } from "utils/find-and-count.util";
 import { Dream, FeedItem, PlaylistItem, User, Vote } from "entities";
 import appDataSource from "database/app-data-source";
 import { FindOptionsSelect, FindOptionsWhere, ILike } from "typeorm";
@@ -557,7 +558,7 @@ export const getVotedDreams = async (
   );
   const where = dreamWhere.map((dream) => ({ ...baseWhere, dream }));
 
-  const [votes, count] = await voteRepository.findAndCount({
+  const [votes, count] = await findAndCountRecords(voteRepository, {
     where,
     relations: {
       dream: {

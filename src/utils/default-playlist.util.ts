@@ -123,7 +123,6 @@ export const computeAllUsersDefaultPlaylist = async () => {
   const BATCH_SIZE = 100;
 
   let offset = 0;
-  // eslint-disable-next-line no-constant-condition
   while (true) {
     const users = await userRepository.find({
       relations: {

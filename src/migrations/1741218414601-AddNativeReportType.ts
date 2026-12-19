@@ -1,28 +1,15 @@
-import { ReportType } from "entities/ReportType.entity";
 import { MigrationInterface, QueryRunner } from "typeorm";
 
 export class AddNativeReportType1741218414601 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
-    const TYPES = [{ type: "Native" }];
-
-    await Promise.all(
-      TYPES.map((typeData) =>
-        queryRunner.manager.save(
-          queryRunner.manager.create(ReportType, {
-            description: typeData.type,
-          }),
-        ),
-      ),
+    await queryRunner.query(
+      `INSERT INTO "report_type" ("description") VALUES ('Native')`,
     );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    const type = await queryRunner.manager.findOne<ReportType>(ReportType, {
-      where: { description: "Native" },
-    });
-
-    if (type) {
-      await queryRunner.manager.softDelete(ReportType, type);
-    }
+    await queryRunner.query(
+      `UPDATE "report_type" SET "deleted_at" = now(), "updated_at" = now() WHERE "description" = 'Native' AND "deleted_at" IS NULL`,
+    );
   }
 }

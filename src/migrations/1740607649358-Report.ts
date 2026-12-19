@@ -1,4 +1,3 @@
-import { ReportType } from "entities/ReportType.entity";
 import { MigrationInterface, QueryRunner } from "typeorm";
 
 export class Report1740607649358 implements MigrationInterface {
@@ -27,23 +26,14 @@ export class Report1740607649358 implements MigrationInterface {
       `ALTER TABLE "report" ADD CONSTRAINT "FK_492dd809a417d02e2cf41347f9f" FOREIGN KEY ("processedById") REFERENCES "user"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`,
     );
 
-    const TYPES = [
-      { type: "Spam content" },
-      { type: "Not safe for work (NSFW)" },
-      { type: "Contains visible title, watermark, or bug" },
-      { type: "Potentially unlicensed (original source needed)" },
-      { type: "Illegal or harassing material" },
-      { type: "Other content issue" },
-    ];
-
-    await Promise.all(
-      TYPES.map((typeData) =>
-        queryRunner.manager.save(
-          queryRunner.manager.create(ReportType, {
-            description: typeData.type,
-          }),
-        ),
-      ),
+    await queryRunner.query(
+      `INSERT INTO "report_type" ("description") VALUES
+        ('Spam content'),
+        ('Not safe for work (NSFW)'),
+        ('Contains visible title, watermark, or bug'),
+        ('Potentially unlicensed (original source needed)'),
+        ('Illegal or harassing material'),
+        ('Other content issue')`,
     );
   }
 

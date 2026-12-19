@@ -1,5 +1,3 @@
-import { ROLES } from "constants/role.constants";
-import { Role } from "entities/Role.entity";
 import { MigrationInterface, QueryRunner } from "typeorm";
 
 export class Role1701813035391 implements MigrationInterface {
@@ -14,22 +12,8 @@ export class Role1701813035391 implements MigrationInterface {
       `ALTER TABLE "user" ADD CONSTRAINT "FK_c28e52f758e7bbc53828db92194" FOREIGN KEY ("roleId") REFERENCES "role"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`,
     );
 
-    await queryRunner.manager.save(
-      queryRunner.manager.create(Role, {
-        name: ROLES.ADMIN_GROUP,
-      }),
-    );
-
-    await queryRunner.manager.save(
-      queryRunner.manager.create(Role, {
-        name: ROLES.USER_GROUP,
-      }),
-    );
-
-    await queryRunner.manager.save(
-      queryRunner.manager.create(Role, {
-        name: ROLES.CREATOR_GROUP,
-      }),
+    await queryRunner.query(
+      `INSERT INTO "role" ("name") VALUES ('admin-group'), ('user-group'), ('creator-group')`,
     );
   }
 

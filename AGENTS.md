@@ -6,7 +6,7 @@ Main API server for infinidream.ai. Handles authentication, dream CRUD, job orch
 
 ## Stack
 
-- **Runtime:** Node 22.x, TypeScript
+- **Runtime:** Node 26.x, TypeScript
 - **Framework:** Express
 - **Database:** PostgreSQL via TypeORM (entities in `src/entities/`, migrations in `src/migrations/`)
 - **Queue:** BullMQ + Redis (via ioredis)
@@ -14,7 +14,7 @@ Main API server for infinidream.ai. Handles authentication, dream CRUD, job orch
 - **Real-time:** Socket.IO with Redis adapter
 - **Storage:** AWS S3 + Cloudflare R2 (via @aws-sdk)
 - **Monitoring:** Bugsnag
-- **Package manager:** pnpm
+- **Package manager:** pnpm 12. Overrides and supply-chain rules are in `pnpm-workspace.yaml`. Use `pnpm exec`, not `npx`
 
 ## Project Structure
 
@@ -45,6 +45,7 @@ pnpm run test:coverage      # Unit tests with coverage; details in coverage/inde
 pnpm run lint:fix           # Auto-fix ESLint issues
 pnpm run typecheck          # TypeScript type checking
 pnpm run migration:show     # List migrations: [X] applied, [ ] pending
+pnpm run migration:check    # Fail if the database schema differs from the entities (read-only)
 pnpm run migration:run      # Apply pending migrations — SEE WARNING BELOW
 pnpm run migration:generate # Generate migration from entity changes
 pnpm run migration:revert   # Revert last migration

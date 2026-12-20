@@ -40,7 +40,7 @@ pnpm run dev                # Dev server with hot reload
 pnpm run build              # Compile TypeScript
 pnpm run test               # All tests (Vitest)
 pnpm run test:unit          # Unit tests only
-pnpm run test:integration   # Integration tests only
+pnpm run test:integration   # Integration tests only; need a local Postgres, see README.md
 pnpm run test:coverage      # Unit tests with coverage; details in coverage/index.html
 pnpm run lint:fix           # Auto-fix ESLint issues
 pnpm run typecheck          # TypeScript type checking
@@ -71,6 +71,16 @@ genuine `[ ]`, normally a migration you just generated yourself.
 Note that `src/migrations/` is the authority on schema, not `src/entities/` alone:
 some indexes are marked `{ synchronize: false }` (e.g. `IDX_USER_EMAIL_LOWER`, a
 functional index on `lower(email)`) and exist only because a migration created them.
+
+## Controller Tests
+
+Test controllers as integration tests (`src/__tests__/*.integration.test.ts`): real
+routes, middlewares and SQL on a local Postgres, with no mocked repositories.
+`src/__tests__/integration/` has the helpers: `api.ts` starts the app and signs in
+with an API key (import it first), `factories.ts` makes rows, `fakes.ts` stands in
+for Redis, BullMQ and R2. Tests share the database and never clean it, so make your
+own users and content and only check those. Name the commit of a past bug above its
+regression test.
 
 ## Key Patterns
 

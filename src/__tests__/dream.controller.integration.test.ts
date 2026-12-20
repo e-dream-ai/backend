@@ -225,6 +225,8 @@ describe("GET /dream/:uuid", () => {
 describe("dream lists", () => {
   const names = (body: { data: { dreams: { name: string }[] } }) =>
     body.data.dreams.map((dream) => dream.name).sort();
+  const namesFor = async (actor: Actor, route: string) =>
+    names((await as(actor).get(route).expect(200)).body);
 
   // badd1bb: the list had every dream of the user.
   it("leaves out hidden, nsfw and unfinished dreams of someone else", async () => {
@@ -241,21 +243,13 @@ describe("dream lists", () => {
     const seen = (await as(stranger).get(list).expect(200)).body;
     expect(names(seen)).toEqual(["public"]);
     expect(seen.data.count).toBe(1);
-    expect(names((await as(adult).get(list)).body)).toEqual(["nsfw", "public"]);
-    expect(names((await as(owner).get(list)).body)).toEqual([
-      "hidden",
-      "nsfw",
-      "public",
-    ]);
-    expect(names((await as(admin).get(list)).body)).toEqual([
-      "hidden",
-      "nsfw",
-      "public",
-    ]);
+    expect(await namesFor(adult, list)).toEqual(["nsfw", "public"]);
+    expect(await namesFor(owner, list)).toEqual(["hidden", "nsfw", "public"]);
+    expect(await namesFor(admin, list)).toEqual(["hidden", "nsfw", "public"]);
 
     const failed = `${list}&status=failed`;
-    expect(names((await as(stranger).get(failed)).body)).toEqual([]);
-    expect(names((await as(owner).get(failed)).body)).toEqual(["failed"]);
+    expect(await namesFor(stranger, failed)).toEqual([]);
+    expect(await namesFor(owner, failed)).toEqual(["failed"]);
   });
 
   it("lists all own dreams whatever their status", async () => {
@@ -276,10 +270,8 @@ describe("dream lists", () => {
     await createDream(stranger, { name: "of the stranger" });
     const route = `/dream/my-dreams?userUUID=${owner.user.uuid}`;
 
-    expect(names((await as(admin).get(route)).body)).toEqual(["of the owner"]);
-    expect(names((await as(stranger).get(route)).body)).toEqual([
-      "of the stranger",
-    ]);
+    expect(await namesFor(admin, route)).toEqual(["of the owner"]);
+    expect(await namesFor(stranger, route)).toEqual(["of the stranger"]);
   });
 
   it("pages, searches and filters own dreams", async () => {
@@ -897,7 +889,9 @@ describe("dream votes", () => {
     await vote(dream, "unvote");
     expect(await counts(dream)).toEqual([1, 0]);
 
-    const { body } = await as(owner).get(`/dream/${dream.uuid}/vote`);
+    const { body } = await as(owner)
+      .get(`/dream/${dream.uuid}/vote`)
+      .expect(200);
     expect(body.data.vote.vote).toBe(VoteType.UPVOTE);
   });
 
@@ -936,11 +930,13 @@ describe("dream images", () => {
   it("shows the preview of a job to those who may see the dream", async () => {
     const dream = await createDream(owner, { hidden: true });
     const route = `/dream/${dream.uuid}/preview`;
+    const preview = async () =>
+      (await as(owner).get(route).expect(200)).body.data.preview_frame;
 
-    expect((await as(owner).get(route)).body.data.preview_frame).toBeNull();
+    expect(await preview()).toBeNull();
     fakeRedis.entries.set(`job:preview:${dream.uuid}`, "frame");
 
-    expect((await as(owner).get(route)).body.data.preview_frame).toBe("frame");
+    expect(await preview()).toBe("frame");
     await as(stranger).get(route).expect(404);
   });
 

@@ -21,6 +21,9 @@ export const disconnectRoom = (room: string): void => {
   try {
     io?.of(REMOTE_CONTROL_NAMESPACE).in(room).disconnectSockets(true);
   } catch (error) {
-    APP_LOGGER.error(`Failed to disconnect sockets in room ${room}`, error);
+    APP_LOGGER.error(
+      { err: error },
+      `Failed to disconnect sockets in room ${room}`,
+    );
   }
 };

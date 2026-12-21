@@ -64,7 +64,10 @@ export async function startServer(): Promise<ServerResources> {
     await appDataSource.initialize();
     APP_LOGGER.info(`Worker ${process.pid}: Connected with postgres`);
   } catch (err) {
-    APP_LOGGER.error(`Worker ${process.pid}: Database connection error:`, err);
+    APP_LOGGER.error(
+      { err },
+      `Worker ${process.pid}: Database connection error`,
+    );
     throw err;
   }
 

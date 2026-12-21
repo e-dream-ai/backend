@@ -67,7 +67,10 @@ if (cluster.isPrimary) {
       serverResources = resources;
     })
     .catch((err) => {
-      APP_LOGGER.error(`Worker ${process.pid}: Failed to start server:`, err);
+      APP_LOGGER.error(
+        { err },
+        `Worker ${process.pid}: Failed to start server`,
+      );
       process.exit(1);
     });
 
@@ -80,7 +83,10 @@ if (cluster.isPrimary) {
         await shutdownServer(serverResources);
         APP_LOGGER.info(`Worker ${process.pid} shutdown complete`);
       } catch (err) {
-        APP_LOGGER.error(`Worker ${process.pid} error during shutdown:`, err);
+        APP_LOGGER.error(
+          { err },
+          `Worker ${process.pid} error during shutdown`,
+        );
       }
     }
 

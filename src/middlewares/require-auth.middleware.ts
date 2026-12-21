@@ -125,7 +125,7 @@ const workOSAuth = async (
     if (e instanceof AccountUnavailableError) {
       return handleWorkOSAuthFailure(res);
     }
-    APP_LOGGER.error("workOSAuth error", e);
+    APP_LOGGER.error({ err: e }, "workOSAuth error");
 
     // Transient errors: return 503 without clearing the cookie
     const err = e as Error;

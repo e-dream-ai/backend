@@ -107,7 +107,10 @@ export const remoteControlConnectionListener = async (socket: Socket) => {
       }
       next();
     } catch (error) {
-      APP_LOGGER.error("Could not verify socket account status", error);
+      APP_LOGGER.error(
+        { err: error },
+        "Could not verify socket account status",
+      );
       next();
     }
   });
@@ -240,8 +243,8 @@ export const remoteControlConnectionListener = async (socket: Socket) => {
         );
       } catch (err) {
         APP_LOGGER.error(
-          `[Socket] Error hydrating progress for ${dreamUuid}:`,
-          err,
+          { err },
+          `[Socket] Error hydrating progress for ${dreamUuid}`,
         );
       }
     }
@@ -619,7 +622,7 @@ export const handlePingEvent = ({
       // Update presence (best-effort)
       await emitPresence();
     } catch (error) {
-      APP_LOGGER.error("Error handling client ping", error);
+      APP_LOGGER.error({ err: error }, "Error handling client ping");
     }
   };
 };

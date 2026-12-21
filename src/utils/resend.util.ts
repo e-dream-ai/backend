@@ -44,7 +44,7 @@ export const sendTemplateEmail = async ({
   });
 
   if (error) {
-    APP_LOGGER.error("Failed to send email with Resend:", error);
+    APP_LOGGER.error({ err: error }, "Failed to send email with Resend");
     const statusCode =
       typeof (error as { statusCode?: unknown }).statusCode === "number"
         ? ((error as { statusCode?: number }).statusCode as number)

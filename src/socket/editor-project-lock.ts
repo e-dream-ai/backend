@@ -45,7 +45,10 @@ export const editorProjectLockConnectionListener = (socket: Socket) => {
       joined.set(uuid, { projectId: project.id, sessionId });
       cancelEditorProjectLockRelease(project.id, sessionId);
     } catch (error) {
-      APP_LOGGER.error(`[EditorProjectLock] Failed to join ${uuid}`, error);
+      APP_LOGGER.error(
+        { err: error },
+        `[EditorProjectLock] Failed to join ${uuid}`,
+      );
     }
   });
 

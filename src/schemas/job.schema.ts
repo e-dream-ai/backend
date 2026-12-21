@@ -146,7 +146,7 @@ export const JOB_PARAM_SCHEMAS: Record<SupportedAlgorithm, Joi.ObjectSchema> = {
     interpolation_factor: numberIn(1, 2, 4, 8),
     output_fps: numberBetween(0, 120),
     // RIFE's working scale; 0 lets the container pick it from the motion
-    rife_scale: numberIn(0, 0.25, 0.5, 1, 2, 4),
+    rife_scale: numberIn(0, 0.25, 0.5, 1, 2),
     output_format: textIn("mp4", "webm", "avi"),
     tile_size: numberIn(256, 512, 1024, 2048),
     tile_padding: integerBetween(0, 50),

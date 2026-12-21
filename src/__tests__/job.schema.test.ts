@@ -70,7 +70,7 @@ describe("discodiffusion job params", () => {
 });
 
 describe("enhance job params", () => {
-  test.each([0, 0.25, 0.5, 1, 2, 4])("keeps rife_scale %s", (scale) => {
+  test.each([0, 0.25, 0.5, 1, 2])("keeps rife_scale %s", (scale) => {
     const { value, error } = validate("enhance", {
       video_uuid: SOURCE,
       rife_scale: scale,
@@ -79,7 +79,7 @@ describe("enhance job params", () => {
     expect(value).toEqual({ video_uuid: SOURCE, rife_scale: scale });
   });
 
-  test.each([0.3, 8, "fast"])("rejects rife_scale %s", (scale) => {
+  test.each([0.3, 4, "fast"])("rejects rife_scale %s", (scale) => {
     expect(
       validate("enhance", { video_uuid: SOURCE, rife_scale: scale }).error,
     ).toBeDefined();

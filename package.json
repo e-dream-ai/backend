@@ -86,7 +86,7 @@
     "ioredis": "^5.11.1",
     "joi": "^18.3.2",
     "jsonwebtoken": "^9.0.3",
-    "jwks-rsa": "^3.2.0",
+    "jwks-rsa": "^4.1.0",
     "multer": "^2.5.0",
     "node-cache": "^5.1.2",
     "passport": "^0.7.0",

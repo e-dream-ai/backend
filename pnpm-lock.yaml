@@ -237,7 +237,7 @@ importers:
         version: 2.4.0(supports-color@5.5.0)
       bullmq:
         specifier: ^6.7.14
-        version: 6.7.14(ioredis@5.11.1(supports-color@5.5.0))(pg@8.23.1)
+        version: 6.7.14(ioredis@6.2.0(supports-color@5.5.0))(pg@8.23.1)
       cookie-parser:
         specifier: ^1.4.6
         version: 1.4.7
@@ -266,8 +266,8 @@ importers:
         specifier: ^2.3.0
         version: 2.3.0
       ioredis:
-        specifier: ^5.11.1
-        version: 5.11.1(supports-color@5.5.0)
+        specifier: ^6.2.0
+        version: 6.2.0(supports-color@5.5.0)
       joi:
         specifier: ^18.3.2
         version: 18.3.2
@@ -333,7 +333,7 @@ importers:
         version: 5.0.1(express@5.3.0(supports-color@5.5.0))
       typeorm:
         specifier: ^1.1.4
-        version: 1.1.4(ioredis@5.11.1(supports-color@5.5.0))(pg@8.23.1)(supports-color@5.5.0)(ts-node@10.9.2(@types/node@26.6.12)(typescript@6.0.3))
+        version: 1.1.4(ioredis@6.2.0(supports-color@5.5.0))(pg@8.23.1)(supports-color@5.5.0)(ts-node@10.9.2(@types/node@26.6.12)(typescript@6.0.3))
       utility-types:
         specifier: ^3.10.0
         version: 3.11.0
@@ -844,8 +844,8 @@ packages:
     resolution: {integrity: sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==}
     engines: {node: '>=18.18'}
 
-  '@ioredis/commands@1.10.0':
-    resolution: {integrity: sha512-UmeW7z4LfctwoQ5wkhVzgq8tXkreED2xZGpX+Bg+zA+WJFZCT6c062AfCK/Dfk81xZnnwdhJCUMkitihRaoC2Q==}
+  '@ioredis/commands@2.4.0':
+    resolution: {integrity: sha512-fyu7ZM5RvtsYZ3pz4DFlPqSGB3aoVD9ir0vL6/TLtRo8EMuC7f0Z+qGBskDkUL/gJs5fzelxityZAfNNUCrVrQ==}
 
   '@isaacs/cliui@8.0.2':
     resolution: {integrity: sha512-O8jcjabXaleOG9DQ0+ARXWZBTfnP4WNAqzuiJK7ll44AmxGKv/J2M4TPjxjY3znBCfvBXFzucm1twdyFybFqEA==}
@@ -1500,10 +1500,6 @@ packages:
     resolution: {integrity: sha512-3Pe/CF1Nn94hyhIYpjtiLhdCoEoz0DqQ+988E9gmeEdQZlojxnOb74wctFyuwWQHzqyf9X7C7MG8juUpqBJT8w==}
     engines: {node: '>=0.8'}
 
-  cluster-key-slot@1.1.1:
-    resolution: {integrity: sha512-rwHwUfXL40Chm1r08yrhU3qpUvdVlgkKNeyeGPOxnW8/SyVDvgRaed/Uz54AqWNaTCAThlj6QAs3TZcKI0xDEw==}
-    engines: {node: '>=0.10.0'}
-
   color-convert@2.0.1:
     resolution: {integrity: sha512-RRECPsj7iu/xb5oKYcsFHSppFNnsj/52OVTRKb4zP5onXwVF3zVmmToNcOfGC+CRDpfK/U584fMg38ZHCaElKQ==}
     engines: {node: '>=7.0.0'}
@@ -1989,9 +1985,9 @@ packages:
   inherits@2.0.4:
     resolution: {integrity: sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ==}
 
-  ioredis@5.11.1:
-    resolution: {integrity: sha512-ehuGcf94bQXhfagULNXrJdfnWO38v070jxSx/qE87Kjzmu2fU7ro5EFAb+OPituLqgfyuQaym5DlrNydW2sJ9A==}
-    engines: {node: '>=12.22.0'}
+  ioredis@6.2.0:
+    resolution: {integrity: sha512-83CkI1bvtxX/Cw02kXUpLe4vrc5UX1N4q3iQawwXTiM2/+G0zSzkvUrTxn8fW4dCuWe5yDOd/HoYfmGLtk4Nfg==}
+    engines: {node: '>=20.0.0'}
 
   ip-address@10.7.7:
     resolution: {integrity: sha512-He15rAs4jip5AEAz7XM9L+S6Y8LBMIDj6YewbYuJfmDnOCKWb+3TLOGnHFBTAIW7wpm5ohtZ+Xyo5PEaG+O2vQ==}
@@ -2719,10 +2715,6 @@ packages:
 
   redis-errors@1.2.0:
     resolution: {integrity: sha512-1qny3OExCf0UvUV/5wpYKf2YwPcOqXzkwKKSmKHiE6ZMQs5heeE/c8eXK+PNllPvmjgAbfnsbpkGZWy8cBpn9w==}
-    engines: {node: '>=4'}
-
-  redis-parser@3.0.0:
-    resolution: {integrity: sha512-DJnGAeenTdpMEH6uAJRK/uiyEIH9WVsUmoLwzudwGJUwZPp80PDBWPHXSAGNPwNvIXAbe7MSUB1zQFugFml66A==}
     engines: {node: '>=4'}
 
   redlock@5.0.0-beta.2:
@@ -3768,7 +3760,7 @@ snapshots:
 
   '@humanwhocodes/retry@0.4.3': {}
 
-  '@ioredis/commands@1.10.0': {}
+  '@ioredis/commands@2.4.0': {}
 
   '@isaacs/cliui@8.0.2':
     dependencies:
@@ -4366,7 +4358,7 @@ snapshots:
 
   buffer-from@1.1.2: {}
 
-  bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0))(pg@8.23.1):
+  bullmq@6.7.14(ioredis@6.2.0(supports-color@5.5.0))(pg@8.23.1):
     dependencies:
       cron-parser: 5.10.7
       msgpackr: 2.1.4
@@ -4374,7 +4366,7 @@ snapshots:
       semver: 7.8.6
       tslib: 2.9.1
     optionalDependencies:
-      ioredis: 5.11.1(supports-color@5.5.0)
+      ioredis: 6.2.0(supports-color@5.5.0)
       pg: 8.23.1
 
   busboy@1.6.0:
@@ -4426,8 +4418,6 @@ snapshots:
       wrap-ansi: 9.0.2
 
   clone@2.1.2: {}
-
-  cluster-key-slot@1.1.1: {}
 
   color-convert@2.0.1:
     dependencies:
@@ -4927,14 +4917,12 @@ snapshots:
 
   inherits@2.0.4: {}
 
-  ioredis@5.11.1(supports-color@5.5.0):
+  ioredis@6.2.0(supports-color@5.5.0):
     dependencies:
-      '@ioredis/commands': 1.10.0
-      cluster-key-slot: 1.1.1
+      '@ioredis/commands': 2.4.0
       debug: 4.4.3(supports-color@5.5.0)
       denque: 2.1.0
       redis-errors: 1.2.0
-      redis-parser: 3.0.0
       standard-as-callback: 2.1.0
     transitivePeerDependencies:
       - supports-color
@@ -5499,10 +5487,6 @@ snapshots:
 
   redis-errors@1.2.0: {}
 
-  redis-parser@3.0.0:
-    dependencies:
-      redis-errors: 1.2.0
-
   redlock@5.0.0-beta.2:
     dependencies:
       node-abort-controller: 3.1.1
@@ -5900,7 +5884,7 @@ snapshots:
       media-typer: 1.1.0
       mime-types: 3.0.2
 
-  typeorm@1.1.4(ioredis@5.11.1(supports-color@5.5.0))(pg@8.23.1)(supports-color@5.5.0)(ts-node@10.9.2(@types/node@26.6.12)(typescript@6.0.3)):
+  typeorm@1.1.4(ioredis@6.2.0(supports-color@5.5.0))(pg@8.23.1)(supports-color@5.5.0)(ts-node@10.9.2(@types/node@26.6.12)(typescript@6.0.3)):
     dependencies:
       '@sqltools/formatter': 1.2.5
       ansis: 4.5.0
@@ -5913,7 +5897,7 @@ snapshots:
       tslib: 2.9.1
       yargs: 18.2.1
     optionalDependencies:
-      ioredis: 5.11.1(supports-color@5.5.0)
+      ioredis: 6.2.0(supports-color@5.5.0)
       pg: 8.23.1
       ts-node: 10.9.2(@types/node@26.6.12)(typescript@6.0.3)
     transitivePeerDependencies:

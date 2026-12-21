@@ -67,7 +67,7 @@
     "@aws-sdk/client-sqs": "^3.1189.0",
     "@aws-sdk/s3-presigned-post": "^3.1189.0",
     "@aws-sdk/s3-request-presigner": "^3.1189.0",
-    "@bugsnag/js": "^8.6.0",
+    "@bugsnag/js": "^9.1.0",
     "@bugsnag/plugin-express": "^8.8.0",
     "@socket.io/redis-adapter": "^8.3.0",
     "@workos-inc/node": "^12.5.0",

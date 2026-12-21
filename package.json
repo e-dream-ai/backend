@@ -106,7 +106,7 @@
     "swagger-ui-express": "^5.0.0",
     "typeorm": "^1.1.4",
     "utility-types": "^3.10.0",
-    "uuid": "^13.0.2"
+    "uuid": "^14.0.3"
   },
   "devDependencies": {
     "@aws-sdk/types": "^3.975.2",

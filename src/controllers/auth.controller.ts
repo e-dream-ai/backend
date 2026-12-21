@@ -12,7 +12,6 @@ import {
   UserCallbackV2,
   UserLoginCredentials,
   UserLoginCredentialsV2,
-  UserLoginWithEmailVerificationV2,
   UserMagicLoginCredentialsV2,
   UserSignUpCredentialsV2,
 } from "types/auth.types";
@@ -46,10 +45,7 @@ import {
   isAccountDeleted,
 } from "utils/account-status.util";
 import env from "shared/env";
-import {
-  // GenericServerException,
-  RefreshSessionFailureReason,
-} from "@workos-inc/node";
+import { RefreshSessionFailureReason } from "@workos-inc/node";
 import { tracker } from "clients/google-analytics";
 import {
   applySimulatedAuthFailure,
@@ -736,19 +732,6 @@ export const handleSignUpV2 = async (
       return respondInvalidInvite();
     }
 
-    /**
-     * Email the code. The page that asks for it signs the user in with
-     * authenticateWithMagicAuth, which takes only a Magic Auth code and not the
-     * code of sendVerificationEmail. Signing in with it also verifies the email.
-     */
-    await workos.userManagement.createMagicAuth({ email: email! });
-
-    logWorkOS({
-      action: "createMagicAuth",
-      email,
-      workosUserId: workOSUser.id,
-    });
-
     const userRole = await getSignupRole(invite);
 
     // send invitation email to bind user to org with a role
@@ -784,39 +767,25 @@ export const handleSignUpV2 = async (
       );
     }
 
-    // eslint-disable-next-line no-unassigned-vars -- assigned by the code that is commented out below
-    let pendingAuthenticationToken: string | undefined;
-
     /**
-     * Force to send invite to get pendingAuthenticationToken to use it on loginWithEmailVerification
-     * https://workos.com/docs/reference/user-management/authentication/email-verification
+     * Email the code. The page that asks for it signs the user in with
+     * authenticateWithMagicAuth, which takes only a Magic Auth code and not the
+     * code of sendVerificationEmail. Signing in with it also verifies the email.
      */
-    // try {
-    //   await workos.userManagement.authenticateWithPassword({
-    //     clientId: env.WORKOS_CLIENT_ID,
-    //     email: email!,
-    //     password: password!,
-    //     session: {
-    //       sealSession: true,
-    //       cookiePassword: env.WORKOS_COOKIE_PASSWORD,
-    //     },
-    //   });
-    // } catch (error) {
-    //   if (error instanceof GenericServerException) {
-    //     const rawData = error.rawData as Record<string, unknown>;
-    //     pendingAuthenticationToken =
-    //       "pending_authentication_token" in rawData &&
-    //       typeof rawData.pending_authentication_token === "string"
-    //         ? rawData.pending_authentication_token
-    //         : undefined;
-    //   }
-    // }
+    const magicAuth = await workos.userManagement.createMagicAuth({
+      email: email!,
+    });
+
+    logWorkOSReply({
+      action: "createMagicAuth",
+      email,
+      response: magicAuth,
+    });
 
     return res.status(httpStatus.OK).json(
       jsonResponse({
         success: true,
         message: AUTH_MESSAGES.USER_CREATED,
-        data: { pendingAuthenticationToken },
       }),
     );
   } catch (error) {
@@ -857,50 +826,6 @@ export const handleCreatePasswordReset = async (
         message: AUTH_MESSAGES.PASSWORD_RESET_CREATED,
       }),
     );
-  } catch (error) {
-    return handleWorkosError(error, req, res);
-  }
-};
-
-/**
- * Handles login with email verification
- *
- * @param {RequestType} req - Request object
- * @param {Response} res - Response object
- *
- * @returns {Response} Returns response
- * OK 200 - user logged in
- * BAD_REQUEST 400 - error on email verification
- *
- */
-export const loginWithEmailVerification = async (
-  req: RequestType<UserLoginWithEmailVerificationV2>,
-  res: ResponseType,
-) => {
-  try {
-    const code = req.body.code!;
-    const pendingAuthenticationToken = req.body.pendingAuthenticationToken!;
-
-    const workOSResponse =
-      await workos.userManagement.authenticateWithEmailVerification({
-        clientId: env.WORKOS_CLIENT_ID,
-        code,
-        pendingAuthenticationToken,
-      });
-
-    logWorkOSReply({
-      action: "authenticateWithEmailVerification",
-      response: workOSResponse,
-    });
-
-    const { sealedSession, user: workOSUser } = workOSResponse;
-
-    const user = await syncWorkOSUser(workOSUser);
-
-    return handleWorkosAuthenticatedResponse(req, res, {
-      sealedSession,
-      user,
-    });
   } catch (error) {
     return handleWorkosError(error, req, res);
   }

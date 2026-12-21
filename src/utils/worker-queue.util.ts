@@ -56,7 +56,10 @@ const enqueueJob = async (
 
     return { success: true, jobId: job.id };
   } catch (error) {
-    APP_LOGGER.error(`Failed to queue ${label} to ${queueName}:`, error);
+    APP_LOGGER.error(
+      { err: error },
+      `Failed to queue ${label} to ${queueName}`,
+    );
     return {
       success: false,
       error: error instanceof Error ? error.message : "Unknown error",
@@ -100,8 +103,8 @@ export const queueImageNormalizeJob = async (
     return { success: true, jobId: job.id };
   } catch (error) {
     APP_LOGGER.error(
-      `Failed to queue image normalize job for ${jobData.object_key}:`,
-      error,
+      { err: error },
+      `Failed to queue image normalize job for ${jobData.object_key}`,
     );
     return {
       success: false,

@@ -262,7 +262,10 @@ export const handleSendMarketingEmails = async (
     const result = await enqueueMarketingEmails(jobs);
 
     if (!result.success) {
-      APP_LOGGER.error("Failed to enqueue marketing emails", result.error);
+      APP_LOGGER.error(
+        { err: result.error },
+        "Failed to enqueue marketing emails",
+      );
       return res.status(httpStatus.INTERNAL_SERVER_ERROR).json(
         jsonResponse({
           success: false,

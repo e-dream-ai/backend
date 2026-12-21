@@ -1869,10 +1869,8 @@ export const handleCancelDreamJob = async (
       );
     } catch (statusError: unknown) {
       APP_LOGGER.error(
-        `Failed to restore dream ${dreamUUID} status:`,
-        statusError instanceof Error
-          ? statusError.message
-          : String(statusError),
+        { err: statusError },
+        `Failed to restore dream ${dreamUUID} status`,
       );
     }
 
@@ -1884,8 +1882,8 @@ export const handleCancelDreamJob = async (
       });
     } catch (redisError) {
       APP_LOGGER.error(
-        `Failed to clear cached progress for dream ${dreamUUID}:`,
-        redisError,
+        { err: redisError },
+        `Failed to clear cached progress for dream ${dreamUUID}`,
       );
     }
 
@@ -1906,8 +1904,8 @@ export const handleCancelDreamJob = async (
   } catch (err) {
     const error = err as Error;
     APP_LOGGER.error(
-      `Error cancelling job for dream ${dreamUUID}:`,
-      error.message || error,
+      { err: error },
+      `Error cancelling job for dream ${dreamUUID}`,
     );
     return handleInternalServerError(error, req as RequestType, res);
   }
@@ -1954,8 +1952,8 @@ export const handleGetDreamPreview = async (
   } catch (err) {
     const error = err as Error;
     APP_LOGGER.error(
-      `Error getting preview for dream ${dreamUUID}:`,
-      error.message || error,
+      { err: error },
+      `Error getting preview for dream ${dreamUUID}`,
     );
     return handleInternalServerError(error, req as RequestType, res);
   }

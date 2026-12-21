@@ -66,8 +66,8 @@ export const recordClientPing = async (
     // Keep entry.at: a failed write also waits for the next interval, so a
     // struggling database isn't retried on every ping.
     APP_LOGGER.error(
+      { err: error },
       `Could not save last client ping for user ${user.id}`,
-      error,
     );
   } finally {
     entry.inFlight = false;

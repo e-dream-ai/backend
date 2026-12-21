@@ -81,8 +81,8 @@ export const socketAuthMiddleware = async (
     return next();
   } catch (error) {
     APP_LOGGER.error(
+      { err: error },
       "Socket connection attempt failed: not authorized connection",
-      error,
     );
 
     return next(authError);

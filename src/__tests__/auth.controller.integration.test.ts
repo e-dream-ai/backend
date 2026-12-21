@@ -591,6 +591,9 @@ describe("POST /signup", () => {
 
   // badd1bb: people who signed up at the same moment could share the last place.
   it("gives the last place of an invite to one person", async () => {
+    // With codes off, a person who arrives after the place is gone would be
+    // let in without a code, so the result would depend on timing.
+    await requireInviteCode(true);
     const invite = await createInvite(1);
     workosFake.createUser.mockReset();
     const people = [

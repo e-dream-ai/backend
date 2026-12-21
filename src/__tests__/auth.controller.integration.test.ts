@@ -507,7 +507,7 @@ describe("POST /signup", () => {
     workosFake.listUsers.mockResolvedValue({ data: [] });
     workosFake.createUser.mockResolvedValue(created);
     workosFake.deleteUser.mockResolvedValue(undefined);
-    workosFake.sendVerificationEmail.mockResolvedValue({});
+    workosFake.createMagicAuth.mockResolvedValue({ id: "magic" });
     workosFake.createOrganizationMembership.mockResolvedValue({});
     return {
       email,
@@ -538,7 +538,7 @@ describe("POST /signup", () => {
   beforeEach(() => requireInviteCode(false));
   afterEach(() => requireInviteCode(false));
 
-  it("creates the user here and at WorkOS, and asks to verify the email", async () => {
+  it("creates the user here and at WorkOS, and emails a sign-in code", async () => {
     const { email, created, send } = signup();
     await send().expect(200);
 
@@ -549,9 +549,12 @@ describe("POST /signup", () => {
       role: { name: ROLES.USER_GROUP },
       signupInvite: null,
     });
-    expect(workosFake.sendVerificationEmail).toHaveBeenCalledWith({
-      userId: created.id,
+    // The page signs in with authenticateWithMagicAuth, which refuses the
+    // code of sendVerificationEmail.
+    expect(workosFake.createMagicAuth).toHaveBeenCalledExactlyOnceWith({
+      email,
     });
+    expect(workosFake.sendVerificationEmail).not.toHaveBeenCalled();
     expect(workosFake.createOrganizationMembership).toHaveBeenCalledWith({
       userId: created.id,
       organizationId: env.WORKOS_ORGANIZATION_ID,

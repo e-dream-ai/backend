@@ -80,7 +80,7 @@
     "envalid": "^8.1.0",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.6",
-    "helmet": "^8.3.0",
+    "helmet": "^9.0.0",
     "http-status": "^2.1.0",
     "image-size": "^2.3.0",
     "ioredis": "^5.11.1",

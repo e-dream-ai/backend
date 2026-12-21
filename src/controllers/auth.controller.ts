@@ -737,14 +737,14 @@ export const handleSignUpV2 = async (
     }
 
     /**
-     * Sending invite
+     * Email the code. The page that asks for it signs the user in with
+     * authenticateWithMagicAuth, which takes only a Magic Auth code and not the
+     * code of sendVerificationEmail. Signing in with it also verifies the email.
      */
-    await workos.userManagement.sendVerificationEmail({
-      userId: workOSUser.id,
-    });
+    await workos.userManagement.createMagicAuth({ email: email! });
 
     logWorkOS({
-      action: "sendVerificationEmail",
+      action: "createMagicAuth",
       email,
       workosUserId: workOSUser.id,
     });

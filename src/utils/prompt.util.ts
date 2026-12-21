@@ -96,8 +96,8 @@ export const parsePromptJson = (entity: PromptCarrier): PromptJson | null => {
     return parsed as PromptJson;
   } catch (error) {
     APP_LOGGER.error(
-      `Failed to parse prompt JSON for entity ${entity.uuid}:`,
-      error,
+      { err: error },
+      `Failed to parse prompt JSON for entity ${entity.uuid}`,
     );
     return null;
   }

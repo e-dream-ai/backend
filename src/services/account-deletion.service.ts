@@ -59,8 +59,8 @@ export const softDeleteAccount = async (user: User): Promise<void> => {
       await softDeleteWorkOSAccount(user.workOSId, deletedAt);
     } catch (error) {
       APP_LOGGER.error(
+        { err: error },
         `Failed to soft-delete WorkOS account ${user.workOSId} for user ${user.id}`,
-        error,
       );
     }
   }

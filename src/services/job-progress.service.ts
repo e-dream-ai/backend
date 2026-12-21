@@ -163,7 +163,7 @@ export async function getDreamProgressSnapshots(
       });
     }
   } catch (error) {
-    APP_LOGGER.error("Could not read dream progress snapshots:", error);
+    APP_LOGGER.error({ err: error }, "Could not read dream progress snapshots");
   }
 
   return snapshots;
@@ -220,8 +220,8 @@ export async function emitDreamJobStatus({
     );
   } catch (error) {
     APP_LOGGER.error(
-      `Error emitting dream job status for ${dreamUuid}:`,
-      error,
+      { err: error },
+      `Error emitting dream job status for ${dreamUuid}`,
     );
   }
 }
@@ -240,7 +240,7 @@ export class JobProgressService {
       });
 
       events.on("error", (error) =>
-        APP_LOGGER.error(`QueueEvents error on ${name}:`, error),
+        APP_LOGGER.error({ err: error }, `QueueEvents error on ${name}`),
       );
       events.on("progress", ({ jobId, data }) =>
         this.relayProgress(queue, jobId, data),
@@ -317,7 +317,10 @@ export class JobProgressService {
           : undefined,
       );
     } catch (error) {
-      APP_LOGGER.error(`Error relaying job progress for ${jobId}:`, error);
+      APP_LOGGER.error(
+        { err: error },
+        `Error relaying job progress for ${jobId}`,
+      );
     }
   }
 
@@ -346,7 +349,10 @@ export class JobProgressService {
           : undefined,
       );
     } catch (error) {
-      APP_LOGGER.error(`Error relaying job failure for ${jobId}:`, error);
+      APP_LOGGER.error(
+        { err: error },
+        `Error relaying job failure for ${jobId}`,
+      );
     }
   }
 

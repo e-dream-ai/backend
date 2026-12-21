@@ -87,8 +87,8 @@ export const cancelJobsByDreamUuids = async (
       const outcome = outcomes[index];
       if (outcome.status === "fulfilled") return [job.data.dream_uuid];
       APP_LOGGER.error(
-        `Failed to cancel job ${job.id} for dream ${job.data?.dream_uuid} in queue ${queueName}:`,
-        outcome.reason,
+        { err: outcome.reason },
+        `Failed to cancel job ${job.id} for dream ${job.data?.dream_uuid} in queue ${queueName}`,
       );
       return [];
     });
@@ -152,8 +152,8 @@ export const cancelJobByDreamUuid = async (
     };
   } catch (error) {
     APP_LOGGER.error(
-      `Failed to cancel job for dream ${dreamUuid} in queue ${queueName}:`,
-      error,
+      { err: error },
+      `Failed to cancel job for dream ${dreamUuid} in queue ${queueName}`,
     );
     throw error;
   } finally {
@@ -185,8 +185,8 @@ export const cancelJobAcrossQueues = async (
     } catch (error: unknown) {
       // Log full error for debugging
       APP_LOGGER.error(
-        `Error checking queue ${queueName} for dream ${dreamUuid}:`,
-        error,
+        { err: error },
+        `Error checking queue ${queueName} for dream ${dreamUuid}`,
       );
     }
   }

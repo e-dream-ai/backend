@@ -51,7 +51,7 @@ export const enqueueMarketingEmails = async (
 
     return { success: true, count: jobs.length };
   } catch (error) {
-    APP_LOGGER.error("Failed to queue marketing emails:", error);
+    APP_LOGGER.error({ err: error }, "Failed to queue marketing emails");
     return {
       success: false,
       count: 0,

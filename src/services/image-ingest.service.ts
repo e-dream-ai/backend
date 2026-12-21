@@ -107,8 +107,8 @@ export const finalizeUploadedImageDream = async ({
     });
   } catch (error) {
     APP_LOGGER.error(
+      { err: error },
       `Inline image finalize failed for dream ${dream.uuid}, falling back to queue`,
-      error,
     );
     return null;
   }

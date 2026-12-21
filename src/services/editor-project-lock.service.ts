@@ -114,8 +114,8 @@ export const scheduleEditorProjectLockRelease = ({
       }
     } catch (error) {
       APP_LOGGER.error(
+        { err: error },
         `[EditorProjectLock] Failed to release ${uuid} for ${sessionId}`,
-        error,
       );
     }
   }, EDITOR_PROJECT_LOCK_GRACE_MS);

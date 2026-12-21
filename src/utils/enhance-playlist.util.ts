@@ -299,8 +299,8 @@ const cancelReplacedJobs = async (dreams: Dream[]): Promise<void> => {
     [...uuidsByQueue].map(([queueName, uuids]) =>
       cancelJobsByDreamUuids(queueName, uuids).catch((error) =>
         APP_LOGGER.error(
-          `Failed to cancel replaced enhance jobs in queue ${queueName}:`,
-          error,
+          { err: error },
+          `Failed to cancel replaced enhance jobs in queue ${queueName}`,
         ),
       ),
     ),
@@ -459,8 +459,8 @@ export const runEnhancePlaylist = async (
       }
     } catch (error) {
       APP_LOGGER.error(
-        `Failed to enqueue enhance job for dream ${dream.uuid} in playlist ${playlist.uuid}:`,
-        error,
+        { err: error },
+        `Failed to enqueue enhance job for dream ${dream.uuid} in playlist ${playlist.uuid}`,
       );
     }
   }
@@ -505,8 +505,8 @@ export const cancelEnhancePlaylist = async ({
         return true;
       } catch (error) {
         APP_LOGGER.error(
-          `Failed to cancel enhance job for dream ${dream.uuid}:`,
-          error,
+          { err: error },
+          `Failed to cancel enhance job for dream ${dream.uuid}`,
         );
         return false;
       }

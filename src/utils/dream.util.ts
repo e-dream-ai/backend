@@ -178,8 +178,8 @@ export const processDreamRequest = async (
           result = await queueWorkerJob(queueName, jobData);
         } catch (queueError) {
           APP_LOGGER.error(
-            `queueWorkerJob threw for dream ${dream.uuid}:`,
-            queueError,
+            { err: queueError },
+            `queueWorkerJob threw for dream ${dream.uuid}`,
           );
           if (chargedUsd != null) {
             await refundProviderCredits(getOwnerId(dream), chargedUsd);

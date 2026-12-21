@@ -111,6 +111,18 @@ const acceptSession = (user: WorkOSUser) => {
 const getSignedIn = (route: string) =>
   asAnonymous().get(`/api/v2/auth${route}`).set("Cookie", "wos-session=sealed");
 
+const signedInData = async (route: string) =>
+  (await getSignedIn(route).expect(200)).body.data;
+
+const arriveTogether = (count: number) => {
+  let waiting = 0;
+  const { promise, resolve } = Promise.withResolvers<void>();
+  return () => {
+    if (++waiting === count) resolve();
+    return promise;
+  };
+};
+
 const requireInviteCode = (isActive: boolean) =>
   appDataSource
     .getRepository(Feature)
@@ -118,7 +130,15 @@ const requireInviteCode = (isActive: boolean) =>
 
 beforeAll(async () => {
   await startTestApi();
-  Object.assign(workos.userManagement, workosFake);
+  Object.assign(workos, {
+    userManagement: new Proxy(workosFake, {
+      get: (fake, name) =>
+        Reflect.get(fake, name) ??
+        (() => {
+          throw new Error(`unexpected ${String(name)}`);
+        }),
+    }),
+  });
 });
 afterAll(stopTestApi);
 
@@ -227,12 +247,13 @@ describe("signing in", () => {
 });
 
 describe("matching a WorkOS user to an account", () => {
+  const callback = () => asAnonymous().get("/api/v2/auth/callback?code=abc");
   const signIn = (user: WorkOSUser) => {
     workosFake.authenticateWithCode.mockResolvedValue({
       user,
       sealedSession: "sealed",
     });
-    return asAnonymous().get("/api/v2/auth/callback?code=abc");
+    return callback();
   };
 
   // 974f5c1: the email was matched first, so changing it there lost the account.
@@ -284,9 +305,13 @@ describe("matching a WorkOS user to an account", () => {
   // 974f5c1: two first requests at the same moment made two accounts.
   it("makes one account when someone new arrives twice at once", async () => {
     const newcomer = workOSUser();
-    const responses = await Promise.all(
-      [1, 2, 3, 4].map(() => signIn(newcomer)),
-    );
+    const together = arriveTogether(4);
+    workosFake.authenticateWithCode.mockImplementation(async () => {
+      await together();
+      return { user: newcomer, sealedSession: "sealed" };
+    });
+
+    const responses = await Promise.all([1, 2, 3, 4].map(callback));
 
     expect(responses.map(({ status }) => status)).toEqual([200, 200, 200, 200]);
     expect(await usersByEmail(newcomer.email)).toHaveLength(1);
@@ -597,9 +622,12 @@ describe("POST /signup", () => {
       signup({ code: invite.code }),
       signup({ code: invite.code }),
     ];
+    const together = arriveTogether(people.length);
     workosFake.createUser.mockImplementation(
-      async ({ email }: { email: string }) =>
-        people.find((person) => person.email === email)!.created,
+      async ({ email }: { email: string }) => {
+        await together();
+        return people.find((person) => person.email === email)!.created;
+      },
     );
 
     const responses = await Promise.all(people.map(({ send }) => send()));
@@ -626,12 +654,8 @@ describe("the signed-in user", () => {
   it("gets the current dream and playlist, or null", async () => {
     const actor = await createActor();
     acceptSession(workOSUserOf(actor.user));
-    expect(
-      (await getSignedIn("/dream/current").expect(200)).body.data.dream,
-    ).toBeNull();
-    expect(
-      (await getSignedIn("/playlist/current").expect(200)).body.data.playlist,
-    ).toBeNull();
+    expect((await signedInData("/dream/current")).dream).toBeNull();
+    expect((await signedInData("/playlist/current")).playlist).toBeNull();
 
     const dream = await createDream(actor);
     const playlist = await createPlaylist(actor);
@@ -639,12 +663,10 @@ describe("the signed-in user", () => {
       currentDream: { id: dream.id },
       currentPlaylist: { id: playlist.id },
     });
-    expect((await getSignedIn("/dream/current")).body.data.dream.uuid).toBe(
-      dream.uuid,
+    expect((await signedInData("/dream/current")).dream.uuid).toBe(dream.uuid);
+    expect((await signedInData("/playlist/current")).playlist.uuid).toBe(
+      playlist.uuid,
     );
-    expect(
-      (await getSignedIn("/playlist/current")).body.data.playlist.uuid,
-    ).toBe(playlist.uuid);
   });
 
   // cc13618
@@ -659,11 +681,9 @@ describe("the signed-in user", () => {
     });
     acceptSession(workOSUserOf(actor.user));
 
-    expect((await getSignedIn("/dream/current")).body.data.dream).toBeNull();
-    expect(
-      (await getSignedIn("/playlist/current")).body.data.playlist,
-    ).toBeNull();
-    expect(JSON.stringify((await getSignedIn("/user")).body)).not.toContain(
+    expect((await signedInData("/dream/current")).dream).toBeNull();
+    expect((await signedInData("/playlist/current")).playlist).toBeNull();
+    expect(JSON.stringify(await signedInData("/user"))).not.toContain(
       playlist.uuid,
     );
   });
@@ -683,7 +703,7 @@ describe("the signed-in user", () => {
     acceptSession(workOSUserOf(actor.user));
 
     expect(
-      (await getSignedIn("/playlist/current")).body.data.playlist.thumbnail,
+      (await signedInData("/playlist/current")).playlist.thumbnail,
     ).toBeFalsy();
 
     await fillPlaylist(playlist, [
@@ -691,7 +711,7 @@ describe("the signed-in user", () => {
       await createDream(actor, { thumbnail: "safe.png" }),
     ]);
     expect(
-      (await getSignedIn("/playlist/current")).body.data.playlist.thumbnail,
+      (await signedInData("/playlist/current")).playlist.thumbnail,
     ).toContain("safe.png");
   });
 });

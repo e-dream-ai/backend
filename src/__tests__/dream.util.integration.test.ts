@@ -114,12 +114,15 @@ describe("canViewDream", () => {
     expect(await seenBy(nsfw.uuid)).toEqual([true, true, false]);
   });
 
-  it.each([undefined, 7, "not-a-uuid", { uuid: "x" }, randomUUID()])(
-    "is false for %j instead of an error",
-    async (uuid) => {
-      expect(await canViewDream(owner.user, uuid)).toBe(false);
-    },
-  );
+  it.each([
+    ["nothing", undefined],
+    ["a number", 7],
+    ["a string that is no UUID", "not-a-uuid"],
+    ["an object", { uuid: "x" }],
+    ["the UUID of no dream", randomUUID()],
+  ])("is false for %s instead of an error", async (_name, uuid) => {
+    expect(await canViewDream(owner.user, uuid)).toBe(false);
+  });
 });
 
 describe("processDreamRequest", () => {
@@ -301,24 +304,29 @@ describe("votes", () => {
 
 describe("getTopDreams", () => {
   it("gives the most upvoted finished videos", async () => {
-    // Above the dreams that earlier runs left in this database.
-    const upvotes = Math.floor(Date.now() / 1000);
-    const [second, first] = [
-      await createDream(owner, { upvotes }),
-      await createDream(owner, { upvotes: upvotes + 1 }),
-    ];
-    const deleted = await createDream(owner, { upvotes: upvotes + 2 });
+    const second = await createDream(owner, { upvotes: 1 });
+    const first = await createDream(owner, { upvotes: 2 });
+    const deleted = await createDream(owner, { upvotes: 3 });
     await dreamRepository.softDelete(deleted.id);
-    await createDream(owner, {
-      upvotes: upvotes + 2,
+    const failed = await createDream(owner, {
+      upvotes: 3,
       status: DreamStatusType.FAILED,
     });
-    await createDream(owner, {
-      upvotes: upvotes + 2,
+    const image = await createDream(owner, {
+      upvotes: 3,
       mediaType: DreamMediaType.IMAGE,
     });
+    const mine = new Set(
+      [second, first, deleted, failed, image].map(({ uuid }) => uuid),
+    );
 
-    expect(await getTopDreams(2)).toEqual([first.uuid, second.uuid]);
+    const top = await getTopDreams(Number.MAX_SAFE_INTEGER);
+
+    expect(top.filter((uuid) => mine.has(uuid))).toEqual([
+      first.uuid,
+      second.uuid,
+    ]);
+    expect(await getTopDreams(1)).toHaveLength(1);
   });
 });
 

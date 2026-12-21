@@ -47,7 +47,7 @@
     "extract-object-keys": "ts-node -r tsconfig-paths/register src/script/extract-object-keys.ts",
     "fix-image-content-types": "ts-node -r tsconfig-paths/register src/script/fix-image-content-types.ts",
     "cron:default-playlist": "NODE_PATH=dist node dist/script/default-playlist.js",
-    "husky-install": "husky install",
+    "husky-install": "husky",
     "lint-staged": "lint-staged"
   },
   "repository": {
@@ -130,7 +130,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
     "globals": "^17",
-    "husky": "^8.0.3",
+    "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
     "nodemon": "^3.1.14",
     "prettier": "3.10.2",

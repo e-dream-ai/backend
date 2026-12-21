@@ -73,6 +73,11 @@ const docsContentSecurityPolicy = helmet.contentSecurityPolicy({
   directives: { upgradeInsecureRequests: null },
 });
 
+const defaultEmptyBody = (req: Request, _res: Response, next: NextFunction) => {
+  req.body ??= {};
+  next();
+};
+
 export const registerMiddlewares = (app: express.Application) => {
   const version = env.npm_package_version;
 
@@ -97,6 +102,7 @@ export const registerMiddlewares = (app: express.Application) => {
     bodyParser.json({ limit: EDITOR_PROJECT_BODY_LIMIT }),
   );
   app.use(bodyParser.json());
+  app.use(defaultEmptyBody);
 
   // cors middleware
   app.use(

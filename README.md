@@ -104,6 +104,20 @@ pnpm run lint
 pnpm run typecheck
 ```
 
+#### Integration tests
+
+The controller integration tests send requests through the real routes and SQL to
+a local Postgres. Redis, the job queues and R2 are replaced by in-memory fakes.
+Start an empty database first; the tests apply the migrations themselves:
+
+```bash
+docker run --rm -d --name edream-test-db -p 5432:5432 \
+  -e POSTGRES_USER=user -e POSTGRES_PASSWORD=pass -e POSTGRES_DB=testdb postgres:15
+```
+
+They take the connection from `.env.test`, and refuse to run on any other
+database than `testdb` on localhost, so they can not write to staging.
+
 ### Run with docker
 
 Copy env file

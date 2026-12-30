@@ -2,7 +2,10 @@ import { describe, expect, test } from "vitest";
 import { JOB_PARAM_SCHEMAS } from "schemas/job.schema";
 
 const SOURCE = "0b6f3c2e-8d1a-4c5b-9e7f-1a2b3c4d5e6f";
-const validate = (algorithm: "deforum" | "discodiffusion", prompt: object) =>
+const validate = (
+  algorithm: "deforum" | "discodiffusion" | "enhance",
+  prompt: object,
+) =>
   JOB_PARAM_SCHEMAS[algorithm].validate(prompt, {
     abortEarly: false,
     stripUnknown: true,
@@ -62,6 +65,23 @@ describe("discodiffusion job params", () => {
       validate("discodiffusion", {
         source_dream_uuid: "https://media.infinidream.ai/a.mp4",
       }).error,
+    ).toBeDefined();
+  });
+});
+
+describe("enhance job params", () => {
+  test.each([0, 0.25, 0.5, 1, 2])("keeps rife_scale %s", (scale) => {
+    const { value, error } = validate("enhance", {
+      video_uuid: SOURCE,
+      rife_scale: scale,
+    });
+    expect(error).toBeUndefined();
+    expect(value).toEqual({ video_uuid: SOURCE, rife_scale: scale });
+  });
+
+  test.each([0.3, 4, "fast"])("rejects rife_scale %s", (scale) => {
+    expect(
+      validate("enhance", { video_uuid: SOURCE, rife_scale: scale }).error,
     ).toBeDefined();
   });
 });
